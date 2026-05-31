@@ -1,0 +1,48 @@
+---
+interface Props {
+  siteName: string;
+  phone: string;
+  email: string;
+  whatsapp: string;
+  telegram: string;
+}
+
+const { siteName, phone, email, whatsapp, telegram } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-neutral-900 text-white py-16 px-6 md:px-16">
+  <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 mb-12">
+
+    <div>
+      <p class="font-semibold mb-3">{siteName}</p>
+      <p class="text-neutral-400 text-sm leading-relaxed">
+        Профессиональные горные туры на Кавказе с 2015 года.
+      </p>
+    </div>
+
+    <div>
+      <p class="font-semibold mb-3">Разделы</p>
+      <ul class="space-y-2 text-sm text-neutral-400">
+        <li><a href="#tours" class="hover:text-white transition-colors">Туры</a></li>
+        <li><a href="#about" class="hover:text-white transition-colors">О нас</a></li>
+        <li><a href="#gallery" class="hover:text-white transition-colors">Галерея</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <p class="font-semibold mb-3">Контакты</p>
+      <ul class="space-y-2 text-sm text-neutral-400">
+        <li><a href={`tel:${phone.replace(/\D/g,'')}`} class="hover:text-white transition-colors">{phone}</a></li>
+        <li><a href={`mailto:${email}`} class="hover:text-white transition-colors">{email}</a></li>
+        <li><a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">WhatsApp</a></li>
+        <li><a href={`https://t.me/${telegram}`} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Telegram</a></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="border-t border-neutral-800 pt-8 text-center text-neutral-600 text-sm">
+    © {year} {siteName}
+  </div>
+</footer>

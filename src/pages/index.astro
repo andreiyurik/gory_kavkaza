@@ -1,0 +1,76 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import Tours from '../components/Tours.astro';
+import About from '../components/About.astro';
+import Gallery from '../components/Gallery.astro';
+import Footer from '../components/Footer.astro';
+import { safeFetch, urlFor } from '../lib/sanity';
+import {
+  fallbackHero,
+  fallbackTours,
+  fallbackAbout,
+  fallbackGallery,
+  fallbackSettings,
+} from '../lib/fallback';
+
+// Загрузка данных из Sanity (или fallback если не настроен)
+const [heroData, toursData, aboutData, galleryData, settingsData] = await Promise.all([
+  safeFetch(`*[_type == "hero"][0]`, fallbackHero),
+  safeFetch(`*[_type == "tour"] | order(order asc)`, fallbackTours),
+  safeFetch(`*[_type == "about"][0]`, fallbackAbout),
+  safeFetch(`*[_type == "galleryImage"] | order(order asc)`, fallbackGallery),
+  safeFetch(`*[_type == "settings"][0]`, fallbackSettings),
+]);
+
+const hero = heroData || fallbackHero;
+const tours = (toursData?.length ? toursData : fallbackTours).map((t: any) => ({
+  ...t,
+  imageUrl: t.image ? urlFor(t.image).width(800).height(500).url() : null,
+}));
+const about = aboutData || fallbackAbout;
+const gallery = (galleryData?.length ? galleryData : fallbackGallery).map((g: any) => ({
+  ...g,
+  imageUrl: g.image ? urlFor(g.image).width(600).url() : null,
+}));
+const settings = settingsData || fallbackSettings;
+
+const heroImageUrl = hero.image ? urlFor(hero.image).width(1920).height(1080).url() : null;
+const aboutImageUrl = about.image ? urlFor(about.image).width(800).height(1000).url() : null;
+---
+
+<Layout
+  title={`${hero.title} — горные туры и восхождения на Кавказе`}
+  description={hero.subtitle}
+>
+  <Hero
+    title={hero.title}
+    subtitle={hero.subtitle}
+    whatsapp={hero.whatsapp || settings.whatsapp}
+    telegram={hero.telegram || settings.telegram}
+    imageUrl={heroImageUrl}
+  />
+
+  <Tours
+    tours={tours}
+    whatsapp={settings.whatsapp}
+    telegram={settings.telegram}
+  />
+
+  <About
+    title={about.title}
+    description={about.description}
+    imageUrl={aboutImageUrl}
+    stats={about.stats}
+  />
+
+  <Gallery images={gallery} />
+
+  <Footer
+    siteName={settings.siteName}
+    phone={settings.phone}
+    email={settings.email}
+    whatsapp={settings.whatsapp}
+    telegram={settings.telegram}
+  />
+</Layout>
