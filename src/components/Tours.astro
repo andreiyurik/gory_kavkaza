@@ -27,6 +27,7 @@ interface Tour {
   highlights?: string[];
   photo?: string;
   imageUrl?: string | null;
+  href?: string | null;
 }
 
 interface Props {
@@ -84,6 +85,7 @@ const filters = [
           highlights={tour.highlights}
           whatsapp={whatsapp}
           category={tour.category}
+          href={tour.href}
           index={i}
         />
       ))}

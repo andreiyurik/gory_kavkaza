@@ -9,6 +9,7 @@ import Gallery from '../components/Gallery.astro';
 import ContactCTA from '../components/ContactCTA.astro';
 import Footer from '../components/Footer.astro';
 import heroFallback from '../assets/hero/hero-main.jpg';
+import { getCollection } from 'astro:content';
 import { safeFetch, urlFor } from '../lib/sanity';
 import {
   fallbackHero,
@@ -35,9 +36,11 @@ const stats = fallbackStats;
 const guides = fallbackGuides;
 const reviews = fallbackReviews;
 
+const tourPageSlugs = new Set((await getCollection('tours')).map((t) => t.slug));
 const tours = (toursData?.length ? toursData : fallbackTours).map((t: any) => ({
   ...t,
   imageUrl: t.image ? urlFor(t.image).width(800).height(450).url() : t.imageUrl ?? null,
+  href: t.photo && tourPageSlugs.has(t.photo) ? `/tours/${t.photo}/` : null,
 }));
 
 const about = aboutData || fallbackAbout;

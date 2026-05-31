@@ -1,0 +1,228 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import PageLayout from '../../layouts/PageLayout.astro';
+import { fallbackSettings } from '../../lib/fallback';
+
+export async function getStaticPaths() {
+  const tours = await getCollection('tours');
+  return tours.map((tour) => ({ params: { slug: tour.slug }, props: { tour } }));
+}
+
+const { tour } = Astro.props;
+const { data } = tour;
+const { Content } = await tour.render();
+const s = fallbackSettings;
+
+const fmt = (n: number) => n.toLocaleString('ru-RU');
+const currencyCode = data.currency === '$' ? 'USD' : data.currency === '€' ? 'EUR' : 'RUB';
+
+const waText = encodeURIComponent(`Здравствуйте! Хочу записаться на тур «${data.title}».`);
+const waLink = `https://wa.me/${s.whatsapp}?text=${waText}`;
+const tgLink = `https://t.me/${s.telegram}`;
+
+const diffColor: Record<string, string> = {
+  'Лёгкий': 'text-emerald-400',
+  'Средний': 'text-amber-400',
+  'Сложный': 'text-red-400',
+};
+
+const facts = [
+  data.altitude ? { label: 'Высота', value: `${fmt(data.altitude)} м` } : null,
+  { label: 'Длительность', value: data.duration },
+  { label: 'Сложность', value: data.difficulty, cls: diffColor[data.difficulty] },
+  { label: 'Цена', value: `от ${fmt(data.priceEarly)} ${data.currency}` },
+].filter(Boolean) as { label: string; value: string; cls?: string }[];
+
+const pageUrl = new URL(`/tours/${tour.slug}/`, Astro.site).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TouristTrip',
+  name: data.title,
+  description: data.summary,
+  url: pageUrl,
+  touristType: 'Альпинизм, горный туризм',
+  itinerary: {
+    '@type': 'ItemList',
+    numberOfItems: data.program.length,
+    itemListElement: data.program.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: p.day,
+      description: p.text,
+    })),
+  },
+  offers: {
+    '@type': 'Offer',
+    price: data.priceEarly,
+    priceCurrency: currencyCode,
+    availability: 'https://schema.org/InStock',
+    url: pageUrl,
+  },
+  provider: { '@type': 'TouristInformationCenter', name: 'Горы Кавказа', url: 'https://gorykavkaza.ru' },
+};
+
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Главная', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Туры', item: new URL('/#tours', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: data.title, item: pageUrl },
+  ],
+};
+---
+
+<PageLayout
+  title={`${data.seoTitle || data.title} — Горы Кавказа`}
+  description={data.seoDescription || data.summary}
+>
+  <article>
+    <!-- Hero -->
+    <header class="relative min-h-[60vh] md:min-h-[70vh] flex items-end overflow-hidden">
+      <Image
+        src={data.heroImage}
+        alt={data.title}
+        width={1920}
+        format="webp"
+        quality={82}
+        loading="eager"
+        fetchpriority="high"
+        class="absolute inset-0 w-full h-full object-cover"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/30"></div>
+
+      <div class="relative z-10 w-full max-w-6xl mx-auto px-6 md:px-12 pb-12 pt-28">
+        <nav aria-label="Хлебные крошки" class="text-sm text-white/60 mb-5">
+          <a href="/" class="hover:text-cloud transition-colors">Главная</a>
+          <span class="mx-2 text-white/30">/</span>
+          <a href="/#tours" class="hover:text-cloud transition-colors">Туры</a>
+          <span class="mx-2 text-white/30">/</span>
+          <span class="text-white/80">{data.title}</span>
+        </nav>
+
+        <p class="section-label mb-4">{data.region}</p>
+        <h1 class="font-display text-5xl md:text-7xl font-black text-cloud mb-8">{data.title}</h1>
+
+        <dl class="flex flex-wrap gap-x-10 gap-y-4">
+          {facts.map((f) => (
+            <div>
+              <dt class="text-xs uppercase tracking-wider text-white/50 mb-1">{f.label}</dt>
+              <dd class={`text-xl font-semibold ${f.cls || 'text-cloud'}`}>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </header>
+
+    <!-- Контент -->
+    <div class="bg-paper text-paper-ink">
+      <div class="max-w-6xl mx-auto px-6 md:px-12 py-16 md:py-20 grid lg:grid-cols-[1fr_320px] gap-12 lg:gap-16 items-start">
+        <!-- Левая колонка -->
+        <div class="min-w-0">
+          <div class="prose-intro text-lg leading-relaxed text-paper-ink/80 space-y-5 mb-14">
+            <Content />
+          </div>
+
+          <!-- Программа -->
+          <section class="mb-14">
+            <h2 class="font-display text-3xl md:text-4xl font-bold mb-8">Программа по дням</h2>
+            <ol class="relative border-l border-black/10 ml-3">
+              {data.program.map((p) => (
+                <li class="relative pl-8 pb-7 last:pb-0">
+                  <span class="absolute -left-[7px] top-1.5 w-3.5 h-3.5 rounded-full bg-accent ring-4 ring-paper"></span>
+                  <p class="text-sm font-semibold uppercase tracking-wider text-accent mb-1">{p.day}</p>
+                  <p class="text-paper-ink/80 leading-relaxed">{p.text}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <!-- Входит / Не входит -->
+          <section class="grid sm:grid-cols-2 gap-8 mb-4">
+            <div>
+              <h3 class="font-display text-xl font-bold mb-4">Входит в тур</h3>
+              <ul class="space-y-2.5">
+                {data.includes.map((it) => (
+                  <li class="flex gap-3 text-paper-ink/80">
+                    <span class="text-emerald-600 mt-0.5 shrink-0">✓</span>
+                    <span>{it}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 class="font-display text-xl font-bold mb-4">Не входит</h3>
+              <ul class="space-y-2.5">
+                {data.excludes.map((it) => (
+                  <li class="flex gap-3 text-paper-ink/60">
+                    <span class="text-paper-ink/30 mt-0.5 shrink-0">✕</span>
+                    <span>{it}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <!-- Правая колонка: цена + бронь (sticky) -->
+        <aside class="lg:sticky lg:top-24">
+          <div class="rounded-2xl border border-black/10 bg-white p-6 shadow-sm">
+            {data.priceFull && (
+              <p class="text-sm text-paper-ink/50 mb-1">
+                <span class="line-through">{fmt(data.priceFull)} {data.currency}</span>
+                <span class="ml-2 text-emerald-700 font-medium">раннее бронирование</span>
+              </p>
+            )}
+            <p class="font-display text-4xl font-black text-paper-ink mb-1">
+              {fmt(data.priceEarly)} {data.currency}
+            </p>
+            <p class="text-sm text-paper-ink/50 mb-5">за человека · {data.duration}</p>
+
+            <a
+              href={waLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block text-center font-semibold bg-emerald-500 text-white py-3.5 rounded-full hover:bg-emerald-400 transition-colors mb-3"
+            >
+              Записаться в WhatsApp
+            </a>
+            <a
+              href={tgLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block text-center font-semibold border border-black/15 text-paper-ink py-3.5 rounded-full hover:bg-black/5 transition-colors"
+            >
+              Написать в Telegram
+            </a>
+          </div>
+
+          {data.schedule2026.length > 0 && (
+            <div class="mt-6 rounded-2xl border border-black/10 bg-white p-6">
+              <h3 class="font-display text-lg font-bold mb-4">Расписание 2026</h3>
+              <ul class="grid grid-cols-2 gap-2 text-sm">
+                {data.schedule2026.map((d) => (
+                  <li class="text-paper-ink/70 bg-black/[0.03] rounded-lg px-3 py-1.5 text-center tabular-nums">{d}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
+
+    <!-- Финальный CTA -->
+    <section class="bg-ink py-20 px-6 md:px-12 text-center">
+      <h2 class="font-display text-4xl md:text-5xl font-bold text-cloud mb-4">Готовы пойти на {data.title}?</h2>
+      <p class="text-muted max-w-xl mx-auto mb-8">Напишите нам — ответим на вопросы и подберём удобные даты под ваш уровень подготовки.</p>
+      <div class="flex flex-wrap justify-center gap-4">
+        <a href={waLink} target="_blank" rel="noopener noreferrer" class="bg-emerald-500 text-white font-semibold px-8 py-4 rounded-full hover:bg-emerald-400 transition-colors">Записаться в WhatsApp</a>
+        <a href={tgLink} target="_blank" rel="noopener noreferrer" class="border border-white/40 text-white font-semibold px-8 py-4 rounded-full hover:bg-white/10 transition-colors">Telegram</a>
+      </div>
+    </section>
+  </article>
+
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumb)} />
+</PageLayout>
