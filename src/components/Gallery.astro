@@ -10,29 +10,44 @@ interface Props {
 }
 
 const { images } = Astro.props;
+const hasImages = images.some((img) => img.imageUrl);
+const heights = ['h-56', 'h-72', 'h-48', 'h-64', 'h-60', 'h-52', 'h-80', 'h-44'];
 ---
 
-<section id="gallery" class="py-20 px-6 md:px-16 bg-white">
-  <div class="max-w-5xl mx-auto">
+<section id="gallery" class="bg-ink py-24 px-6 md:px-12 border-t border-line">
+  <div class="max-w-6xl mx-auto">
+    <header class="reveal max-w-2xl mb-12">
+      <p class="section-label mb-4">Галерея</p>
+      <h2 class="text-4xl md:text-6xl font-bold text-cloud mb-5">Горы, которые не забыть</h2>
+      <p class="text-lg text-muted">Кадры из настоящих экспедиций нашей команды.</p>
+    </header>
 
-    <h2 class="text-3xl font-bold text-neutral-900 mb-2">Галерея</h2>
-    <p class="text-neutral-500 mb-12">Горы, которые невозможно забыть</p>
-
-    <div class="columns-2 md:columns-3 gap-4 space-y-4">
-      {images.map((item, index) => (
-        <div class="break-inside-avoid rounded-xl overflow-hidden bg-neutral-100">
+    <div class="reveal columns-2 md:columns-3 gap-3 [&>*]:mb-3">
+      {images.map((item, i) => (
+        <figure class="break-inside-avoid group relative rounded-xl overflow-hidden bg-surface">
           {item.imageUrl ? (
-            <img src={item.imageUrl} alt={item.alt} class="w-full object-cover" loading="lazy" />
+            <>
+              <img
+                src={item.imageUrl}
+                alt={item.alt}
+                loading="lazy"
+                class="w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <figcaption class="absolute inset-0 flex items-end bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-4">
+                <span class="text-sm text-white">{item.alt}</span>
+              </figcaption>
+            </>
           ) : (
-            <div
-              class="w-full flex items-center justify-center text-neutral-400 text-xs p-6 text-center"
-              style={`aspect-ratio: ${index % 3 === 0 ? '3/4' : '4/3'}`}
-            >
-              {item.alt}
+            <div class={`w-full ${heights[i % heights.length]} bg-gradient-to-br from-zinc-800 via-stone-900 to-zinc-950 flex items-center justify-center p-5`}>
+              <span class="text-xs text-white/30 text-center">{item.alt}</span>
             </div>
           )}
-        </div>
+        </figure>
       ))}
     </div>
+
+    {!hasImages && (
+      <p class="reveal text-center text-muted text-sm mt-8">Фотографии скоро появятся.</p>
+    )}
   </div>
 </section>

@@ -1,63 +1,126 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
 interface Props {
   title: string;
   subtitle: string;
   whatsapp: string;
   telegram: string;
+  image?: ImageMetadata | null;
   imageUrl?: string | null;
 }
 
-const { title, subtitle, whatsapp, telegram, imageUrl } = Astro.props;
+const { title, subtitle, whatsapp, telegram, image, imageUrl } = Astro.props;
 ---
 
-<section id="home" class="relative h-screen min-h-[560px] flex flex-col">
-
+<section id="home" class="relative h-[100dvh] min-h-[600px] overflow-hidden">
   <!-- Фон -->
-  {imageUrl ? (
-    <img src={imageUrl} alt="Горы Кавказа" class="absolute inset-0 w-full h-full object-cover" loading="eager" />
-  ) : (
-    <div class="absolute inset-0 bg-neutral-900"></div>
-  )}
-  <div class="absolute inset-0 bg-black/55"></div>
+  <div id="hero-bg" class="absolute inset-0 will-change-transform scale-110">
+    {image ? (
+      <Image
+        src={image}
+        alt="Заснеженная вершина Кавказа в облаках"
+        width={1920}
+        format="webp"
+        quality={82}
+        class="w-full h-full object-cover"
+        loading="eager"
+        fetchpriority="high"
+      />
+    ) : imageUrl ? (
+      <img
+        src={imageUrl}
+        alt="Заснеженные вершины Кавказа на рассвете"
+        width="1920"
+        height="1080"
+        class="w-full h-full object-cover"
+        loading="eager"
+        fetchpriority="high"
+      />
+    ) : (
+      <div class="w-full h-full bg-gradient-to-br from-zinc-950 via-stone-900 to-zinc-900"></div>
+    )}
+  </div>
+  <!-- Нижний скрим под заголовок -->
+  <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent"></div>
+  <!-- Верхний скрим под шапку (для светлых фото) -->
+  <div class="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/50 to-transparent"></div>
 
-  <!-- Навигация -->
-  <nav class="relative z-10 flex items-center justify-between px-6 py-6 md:px-16">
-    <span class="text-white font-semibold tracking-wide">Горы Кавказа</span>
-    <ul class="hidden md:flex items-center gap-8 text-sm text-white/70">
-      <li><a href="#tours" class="hover:text-white transition-colors">Туры</a></li>
-      <li><a href="#about" class="hover:text-white transition-colors">О нас</a></li>
-      <li><a href="#gallery" class="hover:text-white transition-colors">Галерея</a></li>
-    </ul>
-  </nav>
+  <!-- Шапка -->
+  <header class="relative z-20 flex items-center justify-between px-6 py-6 md:px-12">
+    <a href="#home" class="font-display text-xl md:text-2xl font-bold text-white tracking-tight">
+      Горы&nbsp;Кавказа
+    </a>
+    <nav aria-label="Главная навигация">
+      <ul class="hidden md:flex items-center gap-9 text-sm text-white/75">
+        <li><a href="#tours" class="hover:text-white transition-colors">Туры</a></li>
+        <li><a href="#about" class="hover:text-white transition-colors">О нас</a></li>
+        <li><a href="#reviews" class="hover:text-white transition-colors">Отзывы</a></li>
+        <li><a href="#gallery" class="hover:text-white transition-colors">Галерея</a></li>
+        <li><a href="#contact" class="hover:text-white transition-colors">Контакты</a></li>
+      </ul>
+    </nav>
+  </header>
 
   <!-- Контент -->
-  <div class="relative z-10 flex-1 flex flex-col justify-center px-6 md:px-16 max-w-3xl">
-    <h1 class="text-5xl md:text-6xl font-bold text-white mb-5 leading-tight">{title}</h1>
-    <p class="text-lg text-white/70 mb-10 leading-relaxed max-w-xl">{subtitle}</p>
-    <div class="flex flex-wrap gap-3">
-      <a
-        href={`https://wa.me/${whatsapp}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-2 bg-white text-neutral-900 font-semibold px-6 py-3 rounded-lg hover:bg-neutral-100 transition-colors text-sm"
-      >
-        WhatsApp
-      </a>
-      <a
-        href={`https://t.me/${telegram}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-2 border border-white/40 text-white font-semibold px-6 py-3 rounded-lg hover:bg-white/10 transition-colors text-sm"
-      >
-        Telegram
-      </a>
+  <div class="relative z-10 h-[calc(100%-5.5rem)] flex flex-col justify-end px-6 pb-24 md:px-12 md:pb-28">
+    <div class="max-w-4xl">
+      <p class="section-label mb-5 text-[0.7rem]" style="letter-spacing:0.25em">
+        Профессиональные восхождения • Кавказ
+      </p>
+      <h1 class="text-6xl md:text-8xl font-black text-white tracking-tight">
+        {title}
+      </h1>
+      <p class="mt-6 text-lg md:text-xl text-white/80 max-w-xl leading-relaxed">
+        {subtitle}
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a
+          href={`https://wa.me/${whatsapp}?text=${encodeURIComponent('Здравствуйте! Хочу узнать о восхождениях с «Горами Кавказа».')}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bg-emerald-500 text-white font-semibold px-8 py-4 rounded-full hover:bg-emerald-400 transition-colors"
+        >
+          Написать в WhatsApp
+        </a>
+        <a
+          href={`https://t.me/${telegram}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="border border-white/50 text-white font-semibold px-8 py-4 rounded-full hover:bg-white/10 transition-colors"
+        >
+          Telegram
+        </a>
+      </div>
     </div>
   </div>
 
-  <!-- Скролл -->
-  <a href="#tours" class="relative z-10 self-center mb-8 text-white/40 hover:text-white/80 transition-colors" aria-label="Вниз">
-    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+  <!-- Скролл вниз -->
+  <a
+    href="#stats"
+    class="absolute bottom-7 left-1/2 -translate-x-1/2 z-10 text-white/50 hover:text-white transition-colors animate-bounce"
+    aria-label="Прокрутить вниз"
+  >
+    <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
       <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
     </svg>
   </a>
 </section>
+
+<script>
+  const bg = document.getElementById('hero-bg');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (bg && !reduced) {
+    window.addEventListener(
+      'scroll',
+      () => {
+        const y = window.scrollY;
+        if (y < window.innerHeight) {
+          bg.style.transform = `translateY(${y * 0.4}px) scale(1.1)`;
+        }
+      },
+      { passive: true }
+    );
+  }
+</script>

@@ -1,20 +1,26 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
+import Stats from '../components/Stats.astro';
 import Tours from '../components/Tours.astro';
 import About from '../components/About.astro';
+import Reviews from '../components/Reviews.astro';
 import Gallery from '../components/Gallery.astro';
+import ContactCTA from '../components/ContactCTA.astro';
 import Footer from '../components/Footer.astro';
+import heroFallback from '../assets/hero/hero-main.jpg';
 import { safeFetch, urlFor } from '../lib/sanity';
 import {
   fallbackHero,
   fallbackTours,
+  fallbackStats,
   fallbackAbout,
+  fallbackGuides,
+  fallbackReviews,
   fallbackGallery,
   fallbackSettings,
 } from '../lib/fallback';
 
-// Загрузка данных из Sanity (или fallback если не настроен)
 const [heroData, toursData, aboutData, galleryData, settingsData] = await Promise.all([
   safeFetch(`*[_type == "hero"][0]`, fallbackHero),
   safeFetch(`*[_type == "tour"] | order(order asc)`, fallbackTours),
@@ -24,53 +30,69 @@ const [heroData, toursData, aboutData, galleryData, settingsData] = await Promis
 ]);
 
 const hero = heroData || fallbackHero;
+const settings = settingsData || fallbackSettings;
+const stats = fallbackStats;
+const guides = fallbackGuides;
+const reviews = fallbackReviews;
+
 const tours = (toursData?.length ? toursData : fallbackTours).map((t: any) => ({
   ...t,
-  imageUrl: t.image ? urlFor(t.image).width(800).height(500).url() : null,
+  imageUrl: t.image ? urlFor(t.image).width(800).height(450).url() : t.imageUrl ?? null,
 }));
+
 const about = aboutData || fallbackAbout;
+
 const gallery = (galleryData?.length ? galleryData : fallbackGallery).map((g: any) => ({
   ...g,
-  imageUrl: g.image ? urlFor(g.image).width(600).url() : null,
+  imageUrl: g.image ? urlFor(g.image).width(700).url() : g.imageUrl ?? null,
 }));
-const settings = settingsData || fallbackSettings;
 
 const heroImageUrl = hero.image ? urlFor(hero.image).width(1920).height(1080).url() : null;
 const aboutImageUrl = about.image ? urlFor(about.image).width(800).height(1000).url() : null;
 ---
 
 <Layout
-  title={`${hero.title} — горные туры и восхождения на Кавказе`}
+  title={`${settings.siteName} — восхождения на Эльбрус, Казбек и восьмитысячники`}
   description={hero.subtitle}
 >
   <Hero
     title={hero.title}
     subtitle={hero.subtitle}
-    whatsapp={hero.whatsapp || settings.whatsapp}
-    telegram={hero.telegram || settings.telegram}
+    whatsapp={settings.whatsapp}
+    telegram={settings.telegram}
+    image={heroImageUrl ? null : heroFallback}
     imageUrl={heroImageUrl}
   />
 
-  <Tours
-    tours={tours}
-    whatsapp={settings.whatsapp}
-    telegram={settings.telegram}
-  />
+  <Stats stats={stats} />
+
+  <Tours tours={tours} whatsapp={settings.whatsapp} />
 
   <About
     title={about.title}
     description={about.description}
+    motto={about.motto || fallbackAbout.motto}
     imageUrl={aboutImageUrl}
-    stats={about.stats}
+    guides={guides}
   />
+
+  <Reviews reviews={reviews} />
 
   <Gallery images={gallery} />
 
-  <Footer
-    siteName={settings.siteName}
-    phone={settings.phone}
-    email={settings.email}
+  <ContactCTA
     whatsapp={settings.whatsapp}
     telegram={settings.telegram}
+    phones={settings.phones}
+  />
+
+  <Footer
+    siteName={settings.siteName}
+    whatsapp={settings.whatsapp}
+    whatsapp2={settings.whatsapp2}
+    telegram={settings.telegram}
+    instagram={settings.instagram}
+    vk={settings.vk}
+    phones={settings.phones}
   />
 </Layout>

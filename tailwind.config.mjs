@@ -4,29 +4,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        peak: {
-          950: '#080f0a',
-          900: '#0f1a0e',
-          800: '#1a3320',
-          700: '#2d5a3d',
-        },
-        amber: {
-          400: '#fbbf24',
-          500: '#f59e0b',
-          600: '#d97706',
-        },
+        ink: '#0a0a0a',
+        surface: '#141414',
+        line: '#242424',
+        cloud: '#f5f5f5',
+        muted: '#737373',
+        accent: '#d4a843',
+        paper: '#fafafa',
+        'paper-ink': '#171717',
       },
       fontFamily: {
-        display: ['Georgia', 'Times New Roman', 'serif'],
-      },
-      animation: {
-        'fade-up': 'fadeUp 0.9s ease-out both',
-      },
-      keyframes: {
-        fadeUp: {
-          '0%': { opacity: '0', transform: 'translateY(24px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
+        display: ['"Playfair Display"', 'Georgia', 'Times New Roman', 'serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
     },
   },
