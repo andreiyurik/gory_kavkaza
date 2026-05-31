@@ -14,7 +14,7 @@ export default {
         'paper-ink': '#171717',
       },
       fontFamily: {
-        display: ['"Playfair Display"', 'Georgia', 'Times New Roman', 'serif'],
+        display: ['Oswald', '"PT Sans Narrow"', '"Arial Narrow"', 'sans-serif'],
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
     },
