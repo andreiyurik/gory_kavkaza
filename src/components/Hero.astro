@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import logo from '../assets/brand/logo.png';
 
 interface Props {
   title: string;
@@ -49,8 +50,8 @@ const { title, subtitle, whatsapp, telegram, image, imageUrl } = Astro.props;
 
   <!-- Шапка -->
   <header class="relative z-20 flex items-center justify-between px-6 py-6 md:px-12">
-    <a href="#home" class="font-display text-xl md:text-2xl font-bold text-white tracking-tight">
-      Горы&nbsp;Кавказа
+    <a href="#home" aria-label="Горы Кавказа — на главную">
+      <Image src={logo} alt="Горы Кавказа" height={56} format="webp" loading="eager" class="h-11 md:h-14 w-auto" />
     </a>
     <nav aria-label="Главная навигация">
       <ul class="hidden md:flex items-center gap-9 text-sm text-white/75">
