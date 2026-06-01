@@ -1,0 +1,26 @@
+---
+// Минимальный лейаут без оформления — чистый каркас для главной.
+// Только структура головы (SEO-минимум) + контент. Никаких шрифтов и стилей.
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = 'Горы Кавказа', description = '' } = Astro.props;
+const canonicalURL = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalURL} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

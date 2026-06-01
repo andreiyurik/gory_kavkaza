@@ -1,5 +1,6 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import BareLayout from '../layouts/BareLayout.astro';
+import { Image } from 'astro:assets';
 import Hero from '../components/Hero.astro';
 import Stats from '../components/Stats.astro';
 import Tours from '../components/Tours.astro';
@@ -7,7 +8,7 @@ import About from '../components/About.astro';
 import Reviews from '../components/Reviews.astro';
 import Gallery from '../components/Gallery.astro';
 import ContactCTA from '../components/ContactCTA.astro';
-import Footer from '../components/Footer.astro';
+import logo from '../assets/brand/logo.png';
 import heroFallback from '../assets/hero/hero-main.jpg';
 import { getCollection } from 'astro:content';
 import { safeFetch, urlFor } from '../lib/sanity';
@@ -52,50 +53,74 @@ const gallery = (galleryData?.length ? galleryData : fallbackGallery).map((g: an
 
 const heroImageUrl = hero.image ? urlFor(hero.image).width(1920).height(1080).url() : null;
 const aboutImageUrl = about.image ? urlFor(about.image).width(800).height(1000).url() : null;
+
+const navLinks = [
+  { href: '#tours', label: 'Туры' },
+  { href: '#about', label: 'О нас' },
+  { href: '#reviews', label: 'Отзывы' },
+  { href: '#gallery', label: 'Галерея' },
+  { href: '#contact', label: 'Контакты' },
+];
 ---
 
-<Layout
+<BareLayout
   title={`${settings.siteName} — восхождения на Эльбрус, Казбек и восьмитысячники`}
   description={hero.subtitle}
 >
-  <Hero
-    title={hero.title}
-    subtitle={hero.subtitle}
-    whatsapp={settings.whatsapp}
-    telegram={settings.telegram}
-    image={heroImageUrl ? null : heroFallback}
-    imageUrl={heroImageUrl}
-  />
+  <header>
+    <a href="/">
+      <Image src={logo} alt="Горы Кавказа" height={48} format="webp" loading="eager" />
+    </a>
+    <nav>
+      <ul>
+        {navLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+  </header>
 
-  <Stats stats={stats} />
+  <main>
+    <Hero
+      title={hero.title}
+      subtitle={hero.subtitle}
+      whatsapp={settings.whatsapp}
+      image={heroImageUrl ? null : heroFallback}
+      imageUrl={heroImageUrl}
+    />
 
-  <Tours tours={tours} whatsapp={settings.whatsapp} />
+    <Stats stats={stats} />
 
-  <About
-    title={about.title}
-    description={about.description}
-    motto={about.motto || fallbackAbout.motto}
-    imageUrl={aboutImageUrl}
-    guides={guides}
-  />
+    <Tours tours={tours} whatsapp={settings.whatsapp} />
 
-  <Reviews reviews={reviews} />
+    <About
+      title={about.title}
+      description={about.description}
+      motto={about.motto || fallbackAbout.motto}
+      imageUrl={aboutImageUrl}
+      guides={guides}
+    />
 
-  <Gallery images={gallery} />
+    <Reviews reviews={reviews} />
 
-  <ContactCTA
-    whatsapp={settings.whatsapp}
-    telegram={settings.telegram}
-    phones={settings.phones}
-  />
+    <Gallery images={gallery} />
 
-  <Footer
-    siteName={settings.siteName}
-    whatsapp={settings.whatsapp}
-    whatsapp2={settings.whatsapp2}
-    telegram={settings.telegram}
-    instagram={settings.instagram}
-    vk={settings.vk}
-    phones={settings.phones}
-  />
-</Layout>
+    <ContactCTA
+      whatsapp={settings.whatsapp}
+      telegram={settings.telegram}
+      phones={settings.phones}
+    />
+  </main>
+
+  <footer>
+    <p>{settings.siteName}</p>
+    <ul>
+      {settings.phones.map((phone) => (
+        <li><a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a></li>
+      ))}
+      <li><a href={`https://wa.me/${settings.whatsapp}`}>WhatsApp</a></li>
+      <li><a href={`https://t.me/${settings.telegram}`}>Telegram</a></li>
+      <li><a href={`https://instagram.com/${settings.instagram}`}>Instagram</a></li>
+      <li><a href={`https://vk.com/${settings.vk}`}>ВКонтакте</a></li>
+    </ul>
+    <p>© 2025 {settings.siteName}</p>
+  </footer>
+</BareLayout>

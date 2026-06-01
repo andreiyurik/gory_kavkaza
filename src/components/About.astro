@@ -37,59 +37,29 @@ interface Props {
 const { title, description, motto, imageUrl, guides } = Astro.props;
 ---
 
-<section id="about" class="bg-paper text-paper-ink py-24 px-6 md:px-12">
-  <div class="max-w-6xl mx-auto">
-    <!-- Часть A — История -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center mb-28">
-      <div class="reveal">
-        <p class="section-label mb-4">О компании</p>
-        <h2 class="font-display text-4xl md:text-5xl font-bold mb-8 leading-tight">{title}</h2>
-        <p class="text-lg text-paper-ink/70 leading-relaxed mb-8">{description}</p>
-        <blockquote class="font-display text-2xl md:text-3xl italic text-paper-ink leading-snug border-l-2 border-accent pl-6">
-          «{motto}»
-        </blockquote>
-      </div>
+<section id="about">
+  <h2>{title}</h2>
+  <p>{description}</p>
+  <blockquote>«{motto}»</blockquote>
 
-      <div class="reveal aspect-[4/5] rounded-2xl overflow-hidden bg-zinc-200">
-        {imageUrl ? (
-          <img
-            src={imageUrl}
-            alt="Команда «Горы Кавказа» в горах"
-            width="800"
-            height="1000"
-            loading="lazy"
-            class="w-full h-full object-cover"
-          />
-        ) : (
-          <div class="w-full h-full bg-gradient-to-br from-stone-700 via-zinc-800 to-zinc-950 flex items-center justify-center">
-            <span class="font-display text-white/20 text-3xl">Хан-Тенгри</span>
-          </div>
-        )}
-      </div>
-    </div>
+  {imageUrl && (
+    <img src={imageUrl} alt="Команда «Горы Кавказа» в горах" width="800" height="1000" loading="lazy" />
+  )}
 
-    <!-- Часть B — Команда -->
-    <div class="text-center reveal mb-14">
-      <p class="section-label mb-4">Команда</p>
-      <h2 class="font-display text-4xl md:text-5xl font-bold">Ваши гиды</h2>
-      <p class="text-lg text-paper-ink/60 mt-4 max-w-xl mx-auto">
-        КМС, спасатели, медики — люди, которым можно доверить свою жизнь в горах.
-      </p>
-    </div>
+  <h2>Ваши гиды</h2>
+  <p>КМС, спасатели, медики — люди, которым можно доверить свою жизнь в горах.</p>
 
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
-      {guides.map((guide, i) => (
-        <GuideCard
-          name={guide.name}
-          role={guide.role}
-          credential={guide.credential}
-          note={guide.note}
-          experience={guide.experience}
-          image={resolvePhoto(guide.photo)}
-          imageUrl={guide.imageUrl}
-          index={i}
-        />
-      ))}
-    </div>
+  <div>
+    {guides.map((guide) => (
+      <GuideCard
+        name={guide.name}
+        role={guide.role}
+        credential={guide.credential}
+        note={guide.note}
+        experience={guide.experience}
+        image={resolvePhoto(guide.photo)}
+        imageUrl={guide.imageUrl}
+      />
+    ))}
   </div>
 </section>

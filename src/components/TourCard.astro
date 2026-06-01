@@ -15,7 +15,6 @@ interface Props {
   whatsapp: string;
   category?: string;
   href?: string | null;
-  index?: number;
 }
 
 const {
@@ -29,93 +28,32 @@ const {
   imageUrl,
   highlights = [],
   whatsapp,
-  category = '',
   href,
-  index = 0,
 } = Astro.props;
-
-const difficultyColor: Record<string, string> = {
-  'Лёгкий': 'bg-emerald-500/15 text-emerald-400 ring-emerald-500/30',
-  'Средний': 'bg-amber-500/15 text-amber-400 ring-amber-500/30',
-  'Сложный': 'bg-red-500/15 text-red-400 ring-red-500/30',
-};
-const badge = difficultyColor[difficulty] || 'bg-white/10 text-white/70 ring-white/20';
 
 const formattedPrice = price.toLocaleString('ru-RU');
 const waText = encodeURIComponent(`Здравствуйте! Хочу узнать подробнее о туре «${name}».`);
 const waLink = `https://wa.me/${whatsapp}?text=${waText}`;
+const link = href || waLink;
 ---
 
-<article
-  class="tour-card reveal group flex flex-col bg-surface border border-line rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-black/40 hover:border-white/15"
-  data-category={category}
-  style={`animation-delay:${index * 0.1}s`}
->
-  <div class="relative aspect-video overflow-hidden bg-zinc-900">
-    {image ? (
-      <Image
-        src={image}
-        alt={name}
-        width={800}
-        height={450}
-        format="webp"
-        quality={78}
-        loading="lazy"
-        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-      />
-    ) : imageUrl ? (
-      <img
-        src={imageUrl}
-        alt={name}
-        width="800"
-        height="450"
-        loading="lazy"
-        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-      />
-    ) : (
-      <div class="w-full h-full bg-gradient-to-br from-zinc-800 via-stone-900 to-zinc-950 flex items-center justify-center">
-        <span class="font-display text-white/15 text-2xl">Горы Кавказа</span>
-      </div>
-    )}
-    <span class={`absolute top-3 left-3 text-xs font-medium px-3 py-1 rounded-full ring-1 backdrop-blur-sm ${badge}`}>
-      {difficulty}
-    </span>
-  </div>
+<article>
+  {image ? (
+    <Image src={image} alt={name} width={600} height={400} format="webp" loading="lazy" />
+  ) : imageUrl ? (
+    <img src={imageUrl} alt={name} width="600" height="400" loading="lazy" />
+  ) : null}
 
-  <div class="flex flex-col flex-1 p-6">
-    <div class="flex items-start justify-between gap-4 mb-3">
-      <h3 class="font-display text-xl font-bold text-cloud leading-snug">{name}</h3>
-      <div class="text-right shrink-0">
-        <span class="block text-lg font-bold text-accent whitespace-nowrap">от {formattedPrice} {currency}</span>
-      </div>
-    </div>
+  <h3>{name}</h3>
+  <p>от {formattedPrice} {currency}</p>
+  <p>{duration} · {difficulty}</p>
+  <p>{description}</p>
 
-    <p class="text-sm text-muted leading-relaxed mb-4">{description}</p>
+  {highlights.length > 0 && (
+    <ul>
+      {highlights.map((h) => <li>{h}</li>)}
+    </ul>
+  )}
 
-    {highlights.length > 0 && (
-      <ul class="flex flex-wrap gap-2 mb-5">
-        {highlights.map((h) => (
-          <li class="text-xs text-white/60 bg-white/5 border border-line rounded-full px-2.5 py-1">{h}</li>
-        ))}
-      </ul>
-    )}
-
-    <div class="mt-auto flex items-center justify-between pt-4 border-t border-line">
-      <span class="text-sm text-muted">{duration}</span>
-      {href ? (
-        <a href={href} class="text-sm font-semibold text-cloud hover:text-accent transition-colors">
-          Программа и цены →
-        </a>
-      ) : (
-        <a
-          href={waLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-sm font-semibold text-cloud hover:text-accent transition-colors"
-        >
-          Узнать подробнее →
-        </a>
-      )}
-    </div>
-  </div>
+  <p><a href={link}>Подробнее</a></p>
 </article>

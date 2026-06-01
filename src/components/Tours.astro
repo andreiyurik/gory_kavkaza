@@ -36,97 +36,28 @@ interface Props {
 }
 
 const { tours, whatsapp } = Astro.props;
-
-const filters = [
-  { id: 'all', label: 'Все' },
-  { id: 'elbrus', label: 'Эльбрус' },
-  { id: 'kazbek', label: 'Казбек' },
-  { id: 'trekking', label: 'Треккинг' },
-  { id: 'courses', label: 'Курсы' },
-];
 ---
 
-<section id="tours" class="bg-ink py-24 px-6 md:px-12">
-  <div class="max-w-6xl mx-auto">
-    <header class="reveal max-w-2xl mb-12">
-      <p class="section-label mb-4">Маршруты</p>
-      <h2 class="text-4xl md:text-6xl font-bold text-cloud mb-5">Куда пойдём?</h2>
-      <p class="text-lg text-muted">30+ маршрутов от простых до восьмитысячников.</p>
-    </header>
+<section id="tours">
+  <h2>Маршруты</h2>
+  <p>30+ маршрутов — от простых вершин до восьмитысячников.</p>
 
-    <div class="reveal flex flex-wrap gap-3 mb-12" role="group" aria-label="Фильтр туров">
-      {filters.map((f, i) => (
-        <button
-          type="button"
-          class={`filter-pill text-sm font-medium px-5 py-2.5 rounded-full border transition-colors ${
-            i === 0
-              ? 'bg-accent text-ink border-accent'
-              : 'bg-transparent text-white/70 border-line hover:border-white/40 hover:text-white'
-          }`}
-          data-filter={f.id}
-          aria-pressed={i === 0 ? 'true' : 'false'}
-        >
-          {f.label}
-        </button>
-      ))}
-    </div>
-
-    <div id="tours-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {tours.map((tour, i) => (
-        <TourCard
-          name={tour.name}
-          duration={tour.duration}
-          difficulty={tour.difficulty}
-          price={tour.price}
-          currency={tour.currency}
-          description={tour.description}
-          image={resolvePhoto(tour.photo)}
-          imageUrl={tour.imageUrl}
-          highlights={tour.highlights}
-          whatsapp={whatsapp}
-          category={tour.category}
-          href={tour.href}
-          index={i}
-        />
-      ))}
-    </div>
-
-    <p id="tours-empty" class="hidden text-center text-muted py-16">
-      В этой категории пока нет маршрутов — напишите нам, подберём индивидуально.
-    </p>
+  <div>
+    {tours.map((tour) => (
+      <TourCard
+        name={tour.name}
+        duration={tour.duration}
+        difficulty={tour.difficulty}
+        price={tour.price}
+        currency={tour.currency}
+        description={tour.description}
+        image={resolvePhoto(tour.photo)}
+        imageUrl={tour.imageUrl}
+        highlights={tour.highlights}
+        whatsapp={whatsapp}
+        category={tour.category}
+        href={tour.href}
+      />
+    ))}
   </div>
 </section>
-
-<script>
-  const pills = document.querySelectorAll<HTMLButtonElement>('.filter-pill');
-  const cards = document.querySelectorAll<HTMLElement>('#tours-grid .tour-card');
-  const empty = document.getElementById('tours-empty');
-
-  const activeCls = ['bg-accent', 'text-ink', 'border-accent'];
-  const idleCls = ['text-white/70', 'border-line'];
-
-  pills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      const filter = pill.dataset.filter;
-
-      pills.forEach((p) => {
-        p.setAttribute('aria-pressed', p === pill ? 'true' : 'false');
-        if (p === pill) {
-          p.classList.add(...activeCls);
-          p.classList.remove(...idleCls);
-        } else {
-          p.classList.remove(...activeCls);
-          p.classList.add(...idleCls);
-        }
-      });
-
-      let visible = 0;
-      cards.forEach((card) => {
-        const show = filter === 'all' || card.dataset.category === filter;
-        card.style.display = show ? '' : 'none';
-        if (show) visible++;
-      });
-      if (empty) empty.classList.toggle('hidden', visible > 0);
-    });
-  });
-</script>
