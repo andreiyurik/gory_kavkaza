@@ -7,6 +7,7 @@ import TourCard from "../components/TourCard.astro";
 import OrderCta from "../components/OrderCta.astro";
 import Stats from "../components/Stats.astro";
 import Team from "../components/Team.astro";
+import Partners from "../components/Partners.astro";
 import site from "../data/site.json";
 import { idFor, tourBySlug, type Tour } from "../lib/media";
 
@@ -134,5 +135,6 @@ const paragraphs = (text: string) => text.split("\n");
     </div>
   </section>
 
+  <Partners />
   <OrderCta />
 </Layout>

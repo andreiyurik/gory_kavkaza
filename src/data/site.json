@@ -404,5 +404,23 @@
         ]
       }
     ]
-  }
+  },
+  "partners": [
+    {
+      "name": "Arc'teryx",
+      "file": "arcteryx"
+    },
+    {
+      "name": "Petzl",
+      "file": "petzl"
+    },
+    {
+      "name": "La Sportiva",
+      "file": "la-sportiva"
+    },
+    {
+      "name": "Blue Ice",
+      "file": "blue-ice"
+    }
+  ]
 }
