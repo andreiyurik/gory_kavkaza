@@ -1,43 +1,25 @@
 ---
-import { Image } from 'astro:assets';
-import logo from '../assets/brand/logo.png';
-
 interface Props {
-  whatsapp: string;
+  current?: string;
 }
-
-const { whatsapp } = Astro.props;
-
+const { current } = Astro.props;
 const links = [
-  { href: '/#tours', label: 'Туры' },
-  { href: '/#about', label: 'О нас' },
-  { href: '/#reviews', label: 'Отзывы' },
-  { href: '/#gallery', label: 'Галерея' },
-  { href: '/#contact', label: 'Контакты' },
+  { href: "/tours/", label: "Туры", key: "tours" },
+  { href: "/#team", label: "Гиды", key: "team" },
+  { href: "/#reviews", label: "Отзывы", key: "reviews" },
+  { href: "/equipment/", label: "Снаряжение", key: "equipment" },
 ];
 ---
-
-<header class="sticky top-0 z-50 bg-ink/90 backdrop-blur border-b border-line">
-  <div class="max-w-6xl mx-auto flex items-center justify-between px-6 py-4 md:px-12">
-    <a href="/" aria-label="Горы Кавказа — на главную">
-      <Image src={logo} alt="Горы Кавказа" height={48} format="webp" loading="eager" class="h-10 w-auto" />
+<header class="site-header" data-header>
+  <div class="wrap site-header__bar">
+    <a class="brand" href="/" aria-label="Горы Кавказа, на главную">
+      <svg viewBox="0 0 44 32" fill="none" aria-hidden="true"><path d="M1 30 15 6l7 11 5-7 16 20H1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /><path d="m12 11 3-5 3 5-3 2-3-2Zm13.500 2L27 10l3 4-2 1.500-2.500-2.500Z" fill="currentColor" /></svg>
+      <span>Горы Кавказа</span>
     </a>
-
-    <nav aria-label="Основная навигация" class="hidden md:block">
-      <ul class="flex items-center gap-8 text-sm text-white/70">
-        {links.map((l) => (
-          <li><a href={l.href} class="hover:text-cloud transition-colors">{l.label}</a></li>
-        ))}
-      </ul>
+    <button class="menu-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="nav" data-menu><span></span></button>
+    <nav class="nav" id="nav" aria-label="Основная навигация">
+      {links.map((l) => <a href={l.href} aria-current={current === l.key ? "page" : undefined}>{l.label}</a>)}
+      <a class="btn" href="#order">Оставить заявку</a>
     </nav>
-
-    <a
-      href={`https://wa.me/${whatsapp}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="text-sm font-semibold bg-emerald-500 text-white px-5 py-2 rounded-full hover:bg-emerald-400 transition-colors"
-    >
-      Написать
-    </a>
   </div>
 </header>

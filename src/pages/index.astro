@@ -1,126 +1,157 @@
 ---
-import BareLayout from '../layouts/BareLayout.astro';
-import { Image } from 'astro:assets';
-import Hero from '../components/Hero.astro';
-import Stats from '../components/Stats.astro';
-import Tours from '../components/Tours.astro';
-import About from '../components/About.astro';
-import Reviews from '../components/Reviews.astro';
-import Gallery from '../components/Gallery.astro';
-import ContactCTA from '../components/ContactCTA.astro';
-import logo from '../assets/brand/logo.png';
-import heroFallback from '../assets/hero/hero-main.jpg';
-import { getCollection } from 'astro:content';
-import { safeFetch, urlFor } from '../lib/sanity';
-import {
-  fallbackHero,
-  fallbackTours,
-  fallbackStats,
-  fallbackAbout,
-  fallbackGuides,
-  fallbackReviews,
-  fallbackGallery,
-  fallbackSettings,
-} from '../lib/fallback';
+import Layout from "../layouts/Layout.astro";
+import Img from "../components/Img.astro";
+import Icon from "../components/Icon.astro";
+import PeakChart from "../components/PeakChart.astro";
+import TourCard from "../components/TourCard.astro";
+import OrderCta from "../components/OrderCta.astro";
+import site from "../data/site.json";
+import { idFor, tourBySlug, type Tour } from "../lib/media";
 
-const [heroData, toursData, aboutData, galleryData, settingsData] = await Promise.all([
-  safeFetch(`*[_type == "hero"][0]`, fallbackHero),
-  safeFetch(`*[_type == "tour"] | order(order asc)`, fallbackTours),
-  safeFetch(`*[_type == "about"][0]`, fallbackAbout),
-  safeFetch(`*[_type == "galleryImage"] | order(order asc)`, fallbackGallery),
-  safeFetch(`*[_type == "settings"][0]`, fallbackSettings),
-]);
-
-const hero = heroData || fallbackHero;
-const settings = settingsData || fallbackSettings;
-const stats = fallbackStats;
-const guides = fallbackGuides;
-const reviews = fallbackReviews;
-
-const tourPageSlugs = new Set((await getCollection('tours')).map((t) => t.slug));
-const tours = (toursData?.length ? toursData : fallbackTours).map((t: any) => ({
-  ...t,
-  imageUrl: t.image ? urlFor(t.image).width(800).height(450).url() : t.imageUrl ?? null,
-  href: t.photo && tourPageSlugs.has(t.photo) ? `/tours/${t.photo}/` : null,
-}));
-
-const about = aboutData || fallbackAbout;
-
-const gallery = (galleryData?.length ? galleryData : fallbackGallery).map((g: any) => ({
-  ...g,
-  imageUrl: g.image ? urlFor(g.image).width(700).url() : g.imageUrl ?? null,
-}));
-
-const heroImageUrl = hero.image ? urlFor(hero.image).width(1920).height(1080).url() : null;
-const aboutImageUrl = about.image ? urlFor(about.image).width(800).height(1000).url() : null;
-
-const navLinks = [
-  { href: '#tours', label: 'Туры' },
-  { href: '#about', label: 'О нас' },
-  { href: '#reviews', label: 'Отзывы' },
-  { href: '#gallery', label: 'Галерея' },
-  { href: '#contact', label: 'Контакты' },
-];
+const heroId = idFor("main-scaled.jpg");
+const featured = site.featured.map(tourBySlug).filter((t): t is Tour => Boolean(t));
+const initials = (name: string) => name.split(" ").map((p) => p[0]).join("");
+const paragraphs = (text: string) => text.split("\n");
 ---
-
-<BareLayout
-  title={`${settings.siteName} — восхождения на Эльбрус, Казбек и восьмитысячники`}
-  description={hero.subtitle}
+<Layout
+  title="Горы Кавказа: восхождения на Эльбрус, Казбек, Арарат и вершины мира"
+  description="Организуем восхождения и треккинги с 2017 года: Эльбрус, Казбек, Арарат, Пик Ленина, Гималаи. Опытные гиды, безопасные маршруты, более 1000 довольных туристов."
+  ogImage={heroId}
+  altimeter={{ label: "Эльбрус", max: 5642 }}
 >
-  <header>
-    <a href="/">
-      <Image src={logo} alt="Горы Кавказа" height={48} format="webp" loading="eager" />
-    </a>
-    <nav>
-      <ul>
-        {navLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-      </ul>
-    </nav>
-  </header>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__media" data-parallax="hero"><Img id={heroId} alt="Заснеженная вершина в облаках на рассвете" eager sizes="100vw" /></div>
+    <div class="wrap hero__content">
+      <p class="eyebrow" data-reveal data-reveal-delay="0.2">Горный туризм · с 2017 года</p>
+      <h1 class="display h-xl hero__title" id="hero-title" data-split="load">Взойдите на вершины мира с теми, кто знает горы <em>изнутри</em></h1>
+      <div class="hero__foot">
+        <div>
+          <p class="lead" data-reveal data-reveal-delay="0.6">{site.hero.lead}</p>
+          <div class="hero__actions" style="margin-top:2rem" data-reveal data-reveal-delay="0.8">
+            <a class="btn" href="/tours/">Выбрать тур <Icon name="arrow" /></a>
+            <a class="btn btn--ghost" href="#order">Оставить заявку</a>
+          </div>
+        </div>
+        <a class="hero__scroll" href="#manifesto" aria-label="Прокрутить вниз"><i></i>Листайте вниз</a>
+      </div>
+    </div>
+  </section>
 
-  <main>
-    <Hero
-      title={hero.title}
-      subtitle={hero.subtitle}
-      whatsapp={settings.whatsapp}
-      image={heroImageUrl ? null : heroFallback}
-      imageUrl={heroImageUrl}
-    />
+  <section class="section" id="manifesto" aria-labelledby="manifesto-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow" id="manifesto-title">Мы делаем горы доступнее</p>
+        <p class="display manifesto" data-words>{site.manifesto}</p>
+      </div>
+      <div class="stats" role="list">
+        {site.stats.map((s) => (
+          <div class="stat" role="listitem">
+            <div class="stat__n"><span data-count={s.value}>{s.value}</span>{s.suffix && <sup>{s.suffix}</sup>}</div>
+            <p class="stat__label">{s.label}</p>
+            <p class="stat__sub">{s.sub}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
 
-    <Stats stats={stats} />
+  <section class="section section--light" aria-labelledby="why-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Почему выбирают нас</p>
+        <h2 class="display h-lg" id="why-title" data-split>Три причины <em>доверить</em> нам гору</h2>
+      </div>
+      <div class="pillars">
+        {site.pillars.map((p, i) => (
+          <article class="pillar" data-reveal data-reveal-delay={i * 0.12}>
+            <span class="pillar__n">0{i + 1}</span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
 
-    <Tours tours={tours} whatsapp={settings.whatsapp} />
+  <section class="section peaks" aria-labelledby="peaks-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Карта высот</p>
+        <h2 class="display h-lg" id="peaks-title" data-split>От Кавказа до <em>Гималаев</em></h2>
+        <p class="lead" data-reveal>Десять вершин, на которые мы водим группы. Выберите свой уровень высоты: от пятитысячников для первого восхождения до семитысячников.</p>
+      </div>
+      <PeakChart />
+    </div>
+  </section>
 
-    <About
-      title={about.title}
-      description={about.description}
-      motto={about.motto || fallbackAbout.motto}
-      imageUrl={aboutImageUrl}
-      guides={guides}
-    />
+  <section class="rail" data-rail aria-labelledby="rail-title">
+    <div class="rail__pin">
+      <div class="rail__scroller">
+        <div class="rail__track" data-rail-track>
+          <div class="rail__intro">
+            <p class="eyebrow">Популярные туры</p>
+            <h2 class="display h-lg" id="rail-title" data-split>Лучшие приключения <em>в горах</em></h2>
+            <p class="lead">От комфортного первого пятитысячника до экспедиций на семитысячники.</p>
+            <a class="text-link" href="/tours/">Весь каталог <Icon name="arrow" /></a>
+          </div>
+          {featured.map((t) => <TourCard tour={t} />)}
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <Reviews reviews={reviews} />
+  <section class="section section--deep" id="team" aria-labelledby="team-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Наша команда</p>
+        <h2 class="display h-lg" id="team-title" data-split>Профессионалы, готовые провести вас по <em>лучшим маршрутам</em></h2>
+        <p class="lead" data-reveal>КМС, спасатели, медики и психологи. Наши гиды ежегодно проходят обучение в альпинистских лагерях.</p>
+      </div>
+      <div class="team">
+        {site.guides.map((g, i) => (
+          <article class="guide" tabindex="0" data-reveal data-reveal-delay={(i % 4) * 0.08}>
+            <div class="guide__img">
+              {g.photo ? <Img id={idFor(g.photo)} alt={`${g.name}, ${g.role.toLowerCase()}`} sizes="(min-width: 900px) 22vw, 80vw" /> : <div class="guide__initials" aria-hidden="true">{initials(g.name)}</div>}
+            </div>
+            <p class="guide__role">{g.role}</p>
+            <h3>{g.name}</h3>
+            <ul class="guide__badges">{g.badges.map((b) => <li>{b}</li>)}</ul>
+            <div class="guide__more"><div><p>{g.text}</p>{g.motto && <q>{g.motto}</q>}</div></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
 
-    <Gallery images={gallery} />
+  <section class="section section--light" id="reviews" aria-labelledby="reviews-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Отзывы клиентов</p>
+        <h2 class="display h-lg" id="reviews-title" data-split>Что говорят <em>участники</em></h2>
+      </div>
+      <div class="reviews" data-reviews>
+        <div class="reviews__nav" role="tablist" aria-label="Отзывы">
+          {site.reviews.map((r, i) => (
+            <button class="reviews__tab" type="button" role="tab" data-review-tab aria-selected={i === 0 ? "true" : "false"}>
+              <b>{r.name}</b><small>{r.tour}</small><Icon name="arrow" />
+              <span class="reviews__bar"></span>
+            </button>
+          ))}
+        </div>
+        <div class="reviews__stage">
+          {site.reviews.map((r, i) => (
+            <article class:list={["review", { "is-active": i === 0 }]} data-review itemscope itemtype="https://schema.org/Review">
+              <meta itemprop="itemReviewed" content={r.tour} />
+              <div class="review__quote" itemprop="reviewBody" tabindex="0">{paragraphs(r.text).map((p) => <p>{p}</p>)}</div>
+              <div class="review__who">
+                <strong itemprop="author">{r.name}</strong><span>{r.tour}</span><em>{r.handle}</em>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <ContactCTA
-      whatsapp={settings.whatsapp}
-      telegram={settings.telegram}
-      phones={settings.phones}
-    />
-  </main>
-
-  <footer>
-    <p>{settings.siteName}</p>
-    <ul>
-      {settings.phones.map((phone) => (
-        <li><a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a></li>
-      ))}
-      <li><a href={`https://wa.me/${settings.whatsapp}`}>WhatsApp</a></li>
-      <li><a href={`https://t.me/${settings.telegram}`}>Telegram</a></li>
-      <li><a href={`https://instagram.com/${settings.instagram}`}>Instagram</a></li>
-      <li><a href={`https://vk.com/${settings.vk}`}>ВКонтакте</a></li>
-    </ul>
-    <p>© 2025 {settings.siteName}</p>
-  </footer>
-</BareLayout>
+  <OrderCta />
+</Layout>

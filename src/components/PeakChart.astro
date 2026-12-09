@@ -1,0 +1,92 @@
+---
+import { tours } from "../lib/media";
+
+const peakDefs = [
+  { key: "Карстенз", name: "Пирамида Карстенз", test: (s: string) => s === "pir-car", href: "/tours/pir-car/" },
+  { key: "Казбек", name: "Казбек", test: (s: string) => s.startsWith("kazbek"), href: "/tours/?group=kazbek" },
+  { key: "Арарат", name: "Арарат", test: (s: string) => s.startsWith("ararat"), href: "/tours/?group=ararat" },
+  { key: "Дыхтау", name: "Дыхтау", test: (s: string) => s === "dihaty", href: "/tours/dihaty/" },
+  { key: "Эльбрус", name: "Эльбрус", test: (s: string) => s.startsWith("elbrus"), href: "/tours/?group=elbrus" },
+  { key: "Килиманджаро", name: "Килиманджаро", test: (s: string) => s === "kili", href: "/tours/kili/" },
+  { key: "Мера Пик", name: "Мера Пик", test: (s: string) => s === "mera", href: "/tours/mera/" },
+  { key: "Ама-Даблам", name: "Ама-Даблам", test: (s: string) => s === "ama", href: "/tours/ama/" },
+  { key: "Хан-Тенгри", name: "Хан-Тенгри", test: (s: string) => s === "hantengri", href: "/tours/hantengri/" },
+  { key: "Пик Ленина", name: "Пик Ленина", test: (s: string) => s === "leninspik", href: "/tours/leninspik/" },
+];
+
+const peaks = peakDefs
+  .map((def) => {
+    const match = tours.find((t) => def.test(t.slug));
+    return match ? { ...def, altitude: match.altitude } : null;
+  })
+  .filter((p): p is NonNullable<typeof p> => p !== null)
+  .sort((a, b) => a.altitude - b.altitude);
+
+const W = 1200;
+const base = 470;
+const top = 70;
+const maxAlt = 8849;
+const scale = (alt: number) => ((base - top) * alt) / maxAlt;
+const step = (W - 140) / (peaks.length - 1);
+const jitter = (i: number, k: number) => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
+
+const shapes = peaks.map((p, i) => {
+  const cx = 70 + i * step;
+  const h = scale(p.altitude);
+  const w = 215 + jitter(i, 1) * 50;
+  const y = (k: number) => (base - h * k).toFixed(1);
+  const x = (k: number) => (cx + w * k).toFixed(1);
+  const body = [
+    `${x(-0.5)},${base}`,
+    `${x(-0.3)},${y(0.38 + jitter(i, 2) * 0.1)}`,
+    `${x(-0.12)},${y(0.62)}`,
+    `${x(-0.05)},${y(0.7)}`,
+    `${x(0)},${y(1)}`,
+    `${x(0.08)},${y(0.78)}`,
+    `${x(0.17)},${y(0.7 + jitter(i, 3) * 0.06)}`,
+    `${x(0.3)},${y(0.36 + jitter(i, 4) * 0.1)}`,
+    `${x(0.5)},${base}`,
+  ].join(" ");
+  const cap = [`${x(-0.09)},${y(0.74)}`, `${x(-0.04)},${y(0.78)}`, `${x(0)},${y(1)}`, `${x(0.07)},${y(0.82)}`, `${x(0.1)},${y(0.72)}`, `${x(0.04)},${y(0.77)}`, `${x(-0.01)},${y(0.73)}`].join(" ");
+  return { ...p, cx, body, cap };
+});
+
+const gridLines = [0, 2000, 4000, 6000, 8000];
+---
+<div class="peaks__chart" data-peaks>
+  <svg class="peaks__svg" viewBox={`0 0 ${W} 540`} role="img" aria-label="Высоты вершин, на которые мы водим группы">
+    <defs>
+      <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#52667a" />
+        <stop offset="1" stop-color="#17222d" />
+      </linearGradient>
+      <linearGradient id="rockHot" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ff9a52" />
+        <stop offset="1" stop-color="#3a2418" />
+      </linearGradient>
+    </defs>
+    <g class="peaks__grid">
+      {gridLines.map((g) => (
+        <>
+          <line x1="0" x2={W} y1={base - scale(g)} y2={base - scale(g)} />
+          <text x="0" y={base - scale(g) - 6}>{g === 0 ? "0 м" : `${g.toLocaleString("ru-RU")} м`}</text>
+        </>
+      ))}
+    </g>
+    <g class="peaks__ref">
+      <line x1="0" x2={W} y1={top} y2={top} />
+      <text x={W} y={top - 8} text-anchor="end">Эверест · 8 849 м</text>
+    </g>
+    {shapes.map((s) => (
+      <a href={s.href} aria-label={`${s.name}, ${s.altitude} м`}>
+        <g class="peak">
+          <polygon class="peak__body" points={s.body} />
+          <polygon class="peak__cap" points={s.cap} />
+        </g>
+        <text class="peak__label" x={s.cx} y={base + 30}>{s.key}</text>
+        <text class="peak__alt" x={s.cx} y={base + 50}>{s.altitude.toLocaleString("ru-RU")} М</text>
+      </a>
+    ))}
+    <line class="peaks__base" x1="0" x2={W} y1={base} y2={base} />
+  </svg>
+</div>

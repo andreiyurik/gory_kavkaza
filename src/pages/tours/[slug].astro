@@ -1,228 +1,157 @@
 ---
-import { getCollection } from 'astro:content';
-import { Image } from 'astro:assets';
-import PageLayout from '../../layouts/PageLayout.astro';
-import { fallbackSettings } from '../../lib/fallback';
+import Layout from "../../layouts/Layout.astro";
+import Img from "../../components/Img.astro";
+import Icon from "../../components/Icon.astro";
+import TourCard from "../../components/TourCard.astro";
+import OrderCta from "../../components/OrderCta.astro";
+import site from "../../data/site.json";
+import { tours, groups, image, tourTitle, priceFrom, money, type Tour } from "../../lib/media";
 
-export async function getStaticPaths() {
-  const tours = await getCollection('tours');
+export function getStaticPaths() {
   return tours.map((tour) => ({ params: { slug: tour.slug }, props: { tour } }));
 }
 
-const { tour } = Astro.props;
-const { data } = tour;
-const { Content } = await tour.render();
-const s = fallbackSettings;
-
-const fmt = (n: number) => n.toLocaleString('ru-RU');
-const currencyCode = data.currency === '$' ? 'USD' : data.currency === '€' ? 'EUR' : 'RUB';
-
-const waText = encodeURIComponent(`Здравствуйте! Хочу записаться на тур «${data.title}».`);
-const waLink = `https://wa.me/${s.whatsapp}?text=${waText}`;
-const tgLink = `https://t.me/${s.telegram}`;
-
-const diffColor: Record<string, string> = {
-  'Лёгкий': 'text-emerald-400',
-  'Средний': 'text-amber-400',
-  'Сложный': 'text-red-400',
-};
-
-const facts = [
-  data.altitude ? { label: 'Высота', value: `${fmt(data.altitude)} м` } : null,
-  { label: 'Длительность', value: data.duration },
-  { label: 'Сложность', value: data.difficulty, cls: diffColor[data.difficulty] },
-  { label: 'Цена', value: `от ${fmt(data.priceEarly)} ${data.currency}` },
-].filter(Boolean) as { label: string; value: string; cls?: string }[];
-
-const pageUrl = new URL(`/tours/${tour.slug}/`, Astro.site).href;
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'TouristTrip',
-  name: data.title,
-  description: data.summary,
-  url: pageUrl,
-  touristType: 'Альпинизм, горный туризм',
-  itinerary: {
-    '@type': 'ItemList',
-    numberOfItems: data.program.length,
-    itemListElement: data.program.map((p, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: p.day,
-      description: p.text,
-    })),
+const { tour } = Astro.props as { tour: Tour };
+const title = tourTitle(tour);
+const groupLabel = groups.find((g) => g.id === tour.group)?.label ?? "";
+const related = tours.filter((t) => t.group === tour.group && t.slug !== tour.slug).concat(tours.filter((t) => t.group !== tour.group && t.slug !== tour.slug)).slice(0, 3);
+const months = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
+const activeMonths = new Set(tour.schedule.dates.flatMap((d) => [Number(d.slice(3, 5)), Number(d.slice(9, 11))]));
+const hasSeason = activeMonths.size > 0;
+const description = `${title}: ${tour.blurb} ${tour.duration}, высота ${tour.altitude} м, сложность: ${tour.difficulty.toLowerCase()}${tour.priceFrom ? `, от ${priceFrom(tour)}` : ""}.`;
+const cover = image(tour.cover);
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    name: title,
+    description: tour.blurb,
+    touristType: tour.difficulty,
+    image: cover ? new URL(cover.src, Astro.site).href : undefined,
+    itinerary: tour.program.map((p) => ({ "@type": "TouristDestination", name: `День ${p.day}`, description: p.text })),
+    offers: tour.prices.map((p) => ({ "@type": "Offer", name: p.label, price: p.amount, priceCurrency: p.currency === "₽" ? "RUB" : "USD", availability: "https://schema.org/InStock" })),
+    provider: { "@type": "TouristInformationCenter", name: site.brand },
   },
-  offers: {
-    '@type': 'Offer',
-    price: data.priceEarly,
-    priceCurrency: currencyCode,
-    availability: 'https://schema.org/InStock',
-    url: pageUrl,
-  },
-  provider: { '@type': 'TouristInformationCenter', name: 'Горы Кавказа', url: 'https://gorykavkaza.ru' },
-};
-
-const breadcrumb = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Главная', item: new URL('/', Astro.site).href },
-    { '@type': 'ListItem', position: 2, name: 'Туры', item: new URL('/#tours', Astro.site).href },
-    { '@type': 'ListItem', position: 3, name: data.title, item: pageUrl },
-  ],
-};
+];
+const gallery = tour.gallery.slice(0, 12);
+const lead = tour.tagline || tour.blurb;
+const pips = [1, 2, 3, 4, 5];
 ---
+<Layout title={`${title}: тур с гидами | Горы Кавказа`} description={description} ogImage={tour.cover} current="tours" jsonLd={jsonLd} altimeter={{ label: tour.name, max: tour.altitude }}>
+  <section class="tour-hero" aria-labelledby="tour-title">
+    <div class="tour-hero__bg" data-parallax="hero"><Img id={tour.cover} alt={`${title}, ${tour.region}`} eager sizes="100vw" /></div>
+    <div class="wrap tour-hero__content">
+      <nav class="crumbs" aria-label="Хлебные крошки"><a href="/tours/">Туры</a><span>/</span><a href={`/tours/?group=${tour.group}`}>{groupLabel}</a></nav>
+      <p class="eyebrow">{tour.region}</p>
+      <h1 class="display h-xl" id="tour-title" data-split="load">{tour.name}{tour.variant && <> <em>{tour.variant}</em></>}</h1>
+      <p class="lead" data-reveal data-reveal-delay="0.5">{lead}</p>
+      <dl class="facts" data-reveal data-reveal-delay="0.7">
+        <div class="fact"><dt>Высота</dt><dd>{tour.altitude.toLocaleString("ru-RU")} м</dd></div>
+        <div class="fact"><dt>Длительность</dt><dd>{tour.duration}</dd></div>
+        <div class="fact"><dt>Сложность</dt><dd>{tour.difficulty}<div class="pips" data-pips aria-hidden="true">{pips.map((n) => <i class={n <= tour.level ? "on" : ""}></i>)}</div></dd></div>
+        <div class="fact"><dt>Выездов</dt><dd>{tour.schedule.dates.length || "по запросу"}</dd></div>
+        <div class="fact"><dt>Стоимость</dt><dd>{tour.priceFrom ? `от ${priceFrom(tour)}` : "по запросу"}</dd></div>
+      </dl>
+    </div>
+  </section>
 
-<PageLayout
-  title={`${data.seoTitle || data.title} — Горы Кавказа`}
-  description={data.seoDescription || data.summary}
->
-  <article>
-    <!-- Hero -->
-    <header class="relative min-h-[60vh] md:min-h-[70vh] flex items-end overflow-hidden">
-      <Image
-        src={data.heroImage}
-        alt={data.title}
-        width={1920}
-        format="webp"
-        quality={82}
-        loading="eager"
-        fetchpriority="high"
-        class="absolute inset-0 w-full h-full object-cover"
-      />
-      <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/30"></div>
-
-      <div class="relative z-10 w-full max-w-6xl mx-auto px-6 md:px-12 pb-12 pt-28">
-        <nav aria-label="Хлебные крошки" class="text-sm text-white/60 mb-5">
-          <a href="/" class="hover:text-cloud transition-colors">Главная</a>
-          <span class="mx-2 text-white/30">/</span>
-          <a href="/#tours" class="hover:text-cloud transition-colors">Туры</a>
-          <span class="mx-2 text-white/30">/</span>
-          <span class="text-white/80">{data.title}</span>
-        </nav>
-
-        <p class="section-label mb-4">{data.region}</p>
-        <h1 class="font-display text-5xl md:text-7xl font-black text-cloud mb-8">{data.title}</h1>
-
-        <dl class="flex flex-wrap gap-x-10 gap-y-4">
-          {facts.map((f) => (
-            <div>
-              <dt class="text-xs uppercase tracking-wider text-white/50 mb-1">{f.label}</dt>
-              <dd class={`text-xl font-semibold ${f.cls || 'text-cloud'}`}>{f.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </header>
-
-    <!-- Контент -->
-    <div class="bg-paper text-paper-ink">
-      <div class="max-w-6xl mx-auto px-6 md:px-12 py-16 md:py-20 grid lg:grid-cols-[1fr_320px] gap-12 lg:gap-16 items-start">
-        <!-- Левая колонка -->
-        <div class="min-w-0">
-          <div class="prose-intro text-lg leading-relaxed text-paper-ink/80 space-y-5 mb-14">
-            <Content />
+  <section class="section" aria-label="О туре">
+    <div class="wrap tour-layout">
+      <div style="display:grid;gap:clamp(4rem,8vw,7rem)">
+        {tour.description.length > 0 && (
+          <div>
+            <h2 class="display h-md" data-split>О курсе</h2>
+            <div style="display:grid;gap:1rem;margin-top:1.5rem">{tour.description.map((p) => <p class="lead" data-reveal>{p}</p>)}</div>
           </div>
-
-          <!-- Программа -->
-          <section class="mb-14">
-            <h2 class="font-display text-3xl md:text-4xl font-bold mb-8">Программа по дням</h2>
-            <ol class="relative border-l border-black/10 ml-3">
-              {data.program.map((p) => (
-                <li class="relative pl-8 pb-7 last:pb-0">
-                  <span class="absolute -left-[7px] top-1.5 w-3.5 h-3.5 rounded-full bg-accent ring-4 ring-paper"></span>
-                  <p class="text-sm font-semibold uppercase tracking-wider text-accent mb-1">{p.day}</p>
-                  <p class="text-paper-ink/80 leading-relaxed">{p.text}</p>
-                </li>
+        )}
+        {tour.program.length > 0 && (
+          <div>
+            <p class="eyebrow">Маршрут</p>
+            <h2 class="display h-lg" style="margin-block:1.5rem 3rem" data-split>Программа <em>по дням</em></h2>
+            <ol class="timeline" data-timeline>
+              <div class="timeline__rail"><div class="timeline__fill"></div></div>
+              {tour.program.map((p) => (
+                <li class="stop"><span class="stop__day">День {p.day}</span><p>{p.text}</p></li>
               ))}
             </ol>
-          </section>
-
-          <!-- Входит / Не входит -->
-          <section class="grid sm:grid-cols-2 gap-8 mb-4">
-            <div>
-              <h3 class="font-display text-xl font-bold mb-4">Входит в тур</h3>
-              <ul class="space-y-2.5">
-                {data.includes.map((it) => (
-                  <li class="flex gap-3 text-paper-ink/80">
-                    <span class="text-emerald-600 mt-0.5 shrink-0">✓</span>
-                    <span>{it}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h3 class="font-display text-xl font-bold mb-4">Не входит</h3>
-              <ul class="space-y-2.5">
-                {data.excludes.map((it) => (
-                  <li class="flex gap-3 text-paper-ink/60">
-                    <span class="text-paper-ink/30 mt-0.5 shrink-0">✕</span>
-                    <span>{it}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        </div>
-
-        <!-- Правая колонка: цена + бронь (sticky) -->
-        <aside class="lg:sticky lg:top-24">
-          <div class="rounded-2xl border border-black/10 bg-white p-6 shadow-sm">
-            {data.priceFull && (
-              <p class="text-sm text-paper-ink/50 mb-1">
-                <span class="line-through">{fmt(data.priceFull)} {data.currency}</span>
-                <span class="ml-2 text-emerald-700 font-medium">раннее бронирование</span>
-              </p>
-            )}
-            <p class="font-display text-4xl font-black text-paper-ink mb-1">
-              {fmt(data.priceEarly)} {data.currency}
-            </p>
-            <p class="text-sm text-paper-ink/50 mb-5">за человека · {data.duration}</p>
-
-            <a
-              href={waLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="block text-center font-semibold bg-emerald-500 text-white py-3.5 rounded-full hover:bg-emerald-400 transition-colors mb-3"
-            >
-              Записаться в WhatsApp
-            </a>
-            <a
-              href={tgLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="block text-center font-semibold border border-black/15 text-paper-ink py-3.5 rounded-full hover:bg-black/5 transition-colors"
-            >
-              Написать в Telegram
-            </a>
           </div>
-
-          {data.schedule2026.length > 0 && (
-            <div class="mt-6 rounded-2xl border border-black/10 bg-white p-6">
-              <h3 class="font-display text-lg font-bold mb-4">Расписание 2026</h3>
-              <ul class="grid grid-cols-2 gap-2 text-sm">
-                {data.schedule2026.map((d) => (
-                  <li class="text-paper-ink/70 bg-black/[0.03] rounded-lg px-3 py-1.5 text-center tabular-nums">{d}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </aside>
+        )}
+        {hasSeason && (
+          <div>
+            <p class="eyebrow">Расписание{tour.schedule.year ? ` ${tour.schedule.year}` : ""}</p>
+            <h2 class="display h-md" style="margin-block:1.5rem 2rem" data-split>Даты <em>выездов</em></h2>
+            <ul class="dates" data-reveal>{tour.schedule.dates.map((d) => <li>{d.replace("-", " – ")}</li>)}</ul>
+            <div class="season" aria-hidden="true" data-reveal>{months.map((m, i) => <span class={activeMonths.has(i + 1) ? "on" : ""}>{m}</span>)}</div>
+          </div>
+        )}
+        {(tour.included.length > 0 || tour.excluded.length > 0) && (
+          <div class="lists">
+            {tour.included.length > 0 && (
+              <div class="yes" data-reveal>
+                <h3>Входит в тур</h3>
+                <ul>{tour.included.map((i) => <li><Icon name="check" /><span>{i}</span></li>)}</ul>
+              </div>
+            )}
+            {tour.excluded.length > 0 && (
+              <div class="no" data-reveal data-reveal-delay="0.12">
+                <h3>Не входит в тур</h3>
+                <ul>{tour.excluded.map((i) => <li><Icon name="cross" /><span>{i}</span></li>)}</ul>
+              </div>
+            )}
+          </div>
+        )}
       </div>
+      <aside class="booking" aria-label="Бронирование">
+        <div class="booking__price">
+          <small>{tour.priceFrom ? "Стоимость от" : "Стоимость"}</small>
+          <strong>{priceFrom(tour)}</strong>
+        </div>
+        {tour.prices.length > 0 && (
+          <ul>{tour.prices.map((p) => <li style="display:flex;justify-content:space-between;gap:1rem;font-size:0.9rem;padding-block:0.3rem"><span style="color:var(--mist)">{p.label}</span><b>{money(p.amount, p.currency)}</b></li>)}</ul>
+        )}
+        <a class="btn" href="#order">Забронировать <Icon name="arrow" /></a>
+        <a class="btn btn--ghost" href={`https://wa.me/${site.contacts.whatsapp[0].number}?text=${encodeURIComponent(`Здравствуйте! Интересует тур «${title}»`)}`} rel="noopener"><Icon name="whatsapp" />Спросить в WhatsApp</a>
+      </aside>
     </div>
+  </section>
 
-    <!-- Финальный CTA -->
-    <section class="bg-ink py-20 px-6 md:px-12 text-center">
-      <h2 class="font-display text-4xl md:text-5xl font-bold text-cloud mb-4">Готовы пойти на {data.title}?</h2>
-      <p class="text-muted max-w-xl mx-auto mb-8">Напишите нам — ответим на вопросы и подберём удобные даты под ваш уровень подготовки.</p>
-      <div class="flex flex-wrap justify-center gap-4">
-        <a href={waLink} target="_blank" rel="noopener noreferrer" class="bg-emerald-500 text-white font-semibold px-8 py-4 rounded-full hover:bg-emerald-400 transition-colors">Записаться в WhatsApp</a>
-        <a href={tgLink} target="_blank" rel="noopener noreferrer" class="border border-white/40 text-white font-semibold px-8 py-4 rounded-full hover:bg-white/10 transition-colors">Telegram</a>
+  {gallery.length > 0 && (
+    <section class="section section--deep" aria-labelledby="gallery-title" style="padding-block:clamp(4rem,8vw,8rem)">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Галерея</p>
+          <h2 class="display h-lg" id="gallery-title" data-split>Так это <em>выглядит</em></h2>
+        </div>
+        <div class="gallery">
+          {gallery.map((g, i) => <figure data-reveal data-reveal-delay={(i % 3) * 0.1}><Img id={g} alt={`${title}: фото ${i + 1}`} sizes="(min-width: 900px) 30vw, 90vw" /></figure>)}
+        </div>
       </div>
     </section>
-  </article>
+  )}
 
-  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  <script type="application/ld+json" set:html={JSON.stringify(breadcrumb)} />
-</PageLayout>
+  <section class="section section--light" aria-labelledby="faq-title">
+    <div class="wrap" style="display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(2rem,6vw,6rem)">
+      <div>
+        <p class="eyebrow">Вопросы</p>
+        <h2 class="display h-lg" id="faq-title" style="margin-top:1.5rem" data-split>Частые <em>вопросы</em></h2>
+      </div>
+      <div class="faq" data-reveal>
+        {site.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="related-title" style="padding-block:clamp(4rem,8vw,8rem)">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Ещё маршруты</p>
+        <h2 class="display h-lg" id="related-title" data-split>Вам может <em>понравиться</em></h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:1.25rem">
+        {related.map((t) => <TourCard tour={t} class="tour-card--light" sizes="(min-width: 900px) 30vw, 90vw" />)}
+      </div>
+    </div>
+  </section>
+
+  <OrderCta bg={tour.gallery[0] ?? tour.cover} />
+</Layout>

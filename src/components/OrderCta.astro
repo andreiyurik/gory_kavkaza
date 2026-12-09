@@ -1,0 +1,41 @@
+---
+import Icon from "./Icon.astro";
+import Img from "./Img.astro";
+import site from "../data/site.json";
+import { tours, tourTitle, idFor } from "../lib/media";
+
+interface Props {
+  bg?: string | number;
+}
+const c = site.contacts;
+const bg = Astro.props.bg ?? idFor("IMG_1044-scaled.jpg");
+---
+<section class="cta" id="order" aria-labelledby="order-title">
+  <div class="cta__bg" data-parallax><Img id={bg} alt="Группа на вершине Эльбруса с флагом «Горы Кавказа»" sizes="100vw" /></div>
+  <div class="wrap cta__grid">
+    <div>
+      <p class="eyebrow" data-reveal>Следующий выезд</p>
+      <h2 class="display h-lg" id="order-title" data-split style="margin-top:1.5rem">Ваша вершина <em>ждёт</em></h2>
+      <p class="lead" style="margin-top:1.5rem" data-reveal>Оставьте заявку, и менеджер свяжется с вами, поможет выбрать маршрут и подготовиться к восхождению.</p>
+      <div class="cta__channels" data-reveal>
+        <a class="chip" href={`https://wa.me/${c.whatsapp[0].number}`} rel="noopener"><Icon name="whatsapp" />WhatsApp {c.whatsapp[0].display}</a>
+        <a class="chip" href={c.telegram.url} rel="noopener"><Icon name="telegram" />@{c.telegram.handle}</a>
+        <a class="chip" href={`tel:${c.phones[0].href}`}><Icon name="phone" />{c.phones[0].display}</a>
+        <a class="chip" href={`mailto:${c.email}`}><Icon name="mail" />{c.email}</a>
+      </div>
+    </div>
+    <form class="form" data-order-form data-wa={c.whatsapp[0].number} data-reveal>
+      <label>Имя<input name="name" type="text" autocomplete="name" required /></label>
+      <label>Телефон<input name="phone" type="tel" autocomplete="tel" required /></label>
+      <label>Тур
+        <select name="tour">
+          <option value="">Пока не выбрал</option>
+          {tours.map((t) => <option value={tourTitle(t)}>{tourTitle(t)}</option>)}
+        </select>
+      </label>
+      <label>Комментарий<textarea name="note" rows="2"></textarea></label>
+      <button class="btn" type="submit">Отправить в WhatsApp <Icon name="arrow" /></button>
+      <p class="form__note">Заявка откроется в WhatsApp уже заполненной, останется нажать «Отправить».</p>
+    </form>
+  </div>
+</section>

@@ -1,59 +1,20 @@
 ---
-import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
+import Img from "./Img.astro";
+import { tourTitle, priceFrom, type Tour } from "../lib/media";
 
 interface Props {
-  name: string;
-  duration: string;
-  difficulty: string;
-  price: number;
-  currency?: string;
-  description: string;
-  image?: ImageMetadata | null;
-  imageUrl?: string | null;
-  highlights?: string[];
-  whatsapp: string;
-  category?: string;
-  href?: string | null;
+  tour: Tour;
+  sizes?: string;
+  class?: string;
 }
-
-const {
-  name,
-  duration,
-  difficulty,
-  price,
-  currency = '₽',
-  description,
-  image,
-  imageUrl,
-  highlights = [],
-  whatsapp,
-  href,
-} = Astro.props;
-
-const formattedPrice = price.toLocaleString('ru-RU');
-const waText = encodeURIComponent(`Здравствуйте! Хочу узнать подробнее о туре «${name}».`);
-const waLink = `https://wa.me/${whatsapp}?text=${waText}`;
-const link = href || waLink;
+const { tour, sizes = "(min-width: 900px) 30vw, 85vw", class: className } = Astro.props;
 ---
-
-<article>
-  {image ? (
-    <Image src={image} alt={name} width={600} height={400} format="webp" loading="lazy" />
-  ) : imageUrl ? (
-    <img src={imageUrl} alt={name} width="600" height="400" loading="lazy" />
-  ) : null}
-
-  <h3>{name}</h3>
-  <p>от {formattedPrice} {currency}</p>
-  <p>{duration} · {difficulty}</p>
-  <p>{description}</p>
-
-  {highlights.length > 0 && (
-    <ul>
-      {highlights.map((h) => <li>{h}</li>)}
-    </ul>
-  )}
-
-  <p><a href={link}>Подробнее</a></p>
-</article>
+<a class:list={["tour-card", className]} href={`/tours/${tour.slug}/`}>
+  <div class="tour-card__img"><Img id={tour.cover} alt={`${tourTitle(tour)}, ${tour.region}`} sizes={sizes} /></div>
+  <span class="tour-card__alt">{tour.altitude.toLocaleString("ru-RU")} м</span>
+  <div class="tour-card__body">
+    <div class="tour-card__meta"><span>{tour.difficulty}</span><span>{tour.duration}</span></div>
+    <h3 class="tour-card__title">{tour.name}{tour.variant && <small>{tour.variant}</small>}</h3>
+    <div class="tour-card__foot"><span>{tour.region}</span><span class="tour-card__price">{tour.priceFrom ? `от ${priceFrom(tour)}` : "по запросу"}</span></div>
+  </div>
+</a>

@@ -1,0 +1,88 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Img from "../../components/Img.astro";
+import TourCard from "../../components/TourCard.astro";
+import OrderCta from "../../components/OrderCta.astro";
+import { tours, groups, tourTitle, idFor } from "../../lib/media";
+
+const months = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
+const monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const yearStart = monthDays.reduce<number[]>((acc, d, i) => [...acc, (acc[i] ?? 0) + d], [0]);
+const dayOfYear = (dd: number, mm: number) => yearStart[mm - 1] + dd;
+
+const parseRange = (range: string) => {
+  const m = range.match(/(\d{2})\.(\d{2})-(\d{2})\.(\d{2})/);
+  if (!m) return null;
+  const from = dayOfYear(Number(m[1]), Number(m[2]));
+  const to = dayOfYear(Number(m[3]), Number(m[4]));
+  const wraps = to < from;
+  return { left: (from / 365) * 100, width: (((wraps ? 365 : to) - from + 1) / 365) * 100, label: range.replace("-", " – ") };
+};
+
+const withDates = tours.filter((t) => t.schedule.dates.length);
+const year = withDates[0]?.schedule.year;
+const hero = idFor("main2sec-scaled.jpg") ?? idFor("elbfon.jpg");
+---
+<Layout
+  title="Каталог туров: Эльбрус, Казбек, Арарат, Гималаи | Горы Кавказа"
+  description="Все туры «Горы Кавказа»: восхождения на Эльбрус и Казбек, Арарат, технический и высотный альпинизм, треккинги в Непале и курсы альпинизма. Цены и даты выездов."
+  ogImage={idFor("elbm-scaled.jpg")}
+  current="tours"
+>
+  <section class="page-hero" aria-labelledby="catalog-title">
+    <div class="page-hero__bg" data-parallax><Img id={hero} alt="" eager sizes="100vw" /></div>
+    <div class="wrap" style="display:grid;gap:1.5rem">
+      <p class="eyebrow">Каталог</p>
+      <h1 class="display h-xl" id="catalog-title" data-split="load">Выберите своё <em>приключение</em></h1>
+      <p class="lead" data-reveal data-reveal-delay="0.5">{tours.length} маршрутов: от комфортного первого пятитысячника до экспедиций в Гималаи.</p>
+    </div>
+  </section>
+
+  <div class="filters">
+    <div class="wrap">
+      <div class="filters__list" role="group" aria-label="Фильтр по направлению">
+        <button class="filters__btn" type="button" data-filter="all" aria-pressed="true">Все</button>
+        {groups.map((g) => <button class="filters__btn" type="button" data-filter={g.id} aria-pressed="false">{g.label}</button>)}
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--light" style="padding-block:2rem 6rem" aria-label="Туры">
+    <div class="wrap">
+      <div class="catalog" data-catalog>
+        {tours.map((t) => (
+          <div data-card={t.group}><TourCard tour={t} class="tour-card--light" sizes="(min-width: 900px) 24vw, 90vw" /></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep" id="calendar" aria-labelledby="cal-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Календарь выездов{year ? ` ${year}` : ""}</p>
+        <h2 class="display h-lg" id="cal-title" data-split>Когда <em>идём</em></h2>
+        <p class="lead" data-reveal>Каждая полоса — выезд группы. Наведите на неё, чтобы увидеть точные даты, и нажмите, чтобы открыть тур.</p>
+      </div>
+      <div class="calendar" data-bars>
+        <div class="calendar__months">
+          <span></span>
+          <div>{months.map((m) => <span>{m}</span>)}</div>
+        </div>
+        {withDates.map((t) => (
+          <div class="calendar__row">
+            <a class="calendar__name" href={`/tours/${t.slug}/`}>{tourTitle(t)}<small>{t.duration}</small></a>
+            <div class="calendar__lane">
+              {t.schedule.dates.map((d) => {
+                const r = parseRange(d);
+                return r && <a class="calendar__bar" href={`/tours/${t.slug}/`} style={`left:${r.left}%;width:${r.width}%`} title={`${tourTitle(t)}: ${r.label}`} aria-label={`${tourTitle(t)}: ${r.label}`}></a>;
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <OrderCta />
+</Layout>

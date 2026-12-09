@@ -1,0 +1,40 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Img from "../components/Img.astro";
+import OrderCta from "../components/OrderCta.astro";
+import site from "../data/site.json";
+import { idFor } from "../lib/media";
+
+const e = site.equipment;
+const hero = idFor("elbfon.jpg");
+---
+<Layout
+  title="Снаряжение для восхождения: список и аренда | Горы Кавказа"
+  description="Полный список снаряжения для восхождения на пятитысячник и аренда экипировки: рюкзаки, кошки, ледоруб, пуховки. На маршруты от 6 до 10 дней оплачиваете только 6 дней аренды."
+  ogImage={hero}
+  current="equipment"
+>
+  <section class="page-hero" aria-labelledby="eq-title">
+    <div class="page-hero__bg" data-parallax><Img id={hero} alt="" eager sizes="100vw" /></div>
+    <div class="wrap" style="display:grid;gap:1.5rem">
+      <p class="eyebrow">Подготовка</p>
+      <h1 class="display h-xl" id="eq-title" data-split="load">Что взять <em>с собой</em></h1>
+      <p class="lead" data-reveal data-reveal-delay="0.5">Список обязательного снаряжения на примере восхождения на пятитысячник.</p>
+    </div>
+  </section>
+  <section class="section" aria-label="Список снаряжения">
+    <div class="wrap" style="display:grid;gap:3rem">
+      <p class="notice" data-reveal>{e.promo}</p>
+      <div class="equip">
+        {e.groups.map((g, i) => (
+          <article class="equip__card" data-reveal data-reveal-delay={(i % 3) * 0.1}>
+            <h3>{g.title}</h3>
+            <ul>{g.items.map((item) => <li>{item}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+      <p class="lead" data-reveal>{e.note}</p>
+    </div>
+  </section>
+  <OrderCta />
+</Layout>

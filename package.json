@@ -1,18 +1,22 @@
 {
   "name": "gory-kavkaza",
   "type": "module",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "media": "node tools/build_media.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",
-    "@astrojs/tailwind": "^5.1.3",
-    "@sanity/client": "^6.22.0",
-    "@sanity/image-url": "^1.1.0",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/playfair-display": "^5.3.1",
     "astro": "^4.16.0",
-    "tailwindcss": "^3.4.14"
+    "gsap": "^3.12.5",
+    "lenis": "^1.1.13"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5"
   }
 }

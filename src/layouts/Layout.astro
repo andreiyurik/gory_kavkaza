@@ -1,177 +1,75 @@
 ---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { image } from "../lib/media";
+import site from "../data/site.json";
+
 interface Props {
-  title?: string;
-  description?: string;
-  image?: string;
+  title: string;
+  description: string;
+  ogImage?: string | number;
+  current?: string;
+  jsonLd?: Record<string, unknown>[];
+  altimeter?: { label: string; max: number };
 }
 
-const {
-  title = 'Горы Кавказа — восхождения и треккинги с профессиональными гидами',
-  description = 'Профессиональные восхождения на Эльбрус, Казбек и восьмитысячники. Гиды с опытом 15+ лет, КМС и спасатели. С 2017 года — более 1000 клиентов.',
-  image = '/og-image.jpg',
-} = Astro.props;
-
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL(image, Astro.site);
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'TouristInformationCenter',
-  name: 'Горы Кавказа',
-  description:
-    'Профессиональные горные восхождения и треккинги: Эльбрус, Казбек, Пик Ленина, Эверест BC. Гиды с опытом 15+ лет.',
-  url: 'https://gorykavkaza.ru',
-  foundingDate: '2017',
-  founder: {
-    '@type': 'Person',
-    name: 'Артём Ценцевицкий',
-  },
-  areaServed: [
-    { '@type': 'Place', name: 'Кавказ' },
-    { '@type': 'Place', name: 'Памир' },
-    { '@type': 'Place', name: 'Гималаи' },
-  ],
-  sameAs: [
-    'https://t.me/k_kazaryasha',
-    'https://instagram.com/gory.kavkaza.ge',
-    'https://vk.com/gory_kavkaza_ru',
-  ],
+const { title, description, ogImage, current, jsonLd = [], altimeter } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = image(ogImage);
+const c = site.contacts;
+const org = {
+  "@context": "https://schema.org",
+  "@type": "TouristInformationCenter",
+  name: site.brand,
+  url: Astro.site?.href,
+  foundingDate: String(site.founded),
+  email: c.email,
+  telephone: c.phones.map((p) => p.display),
+  sameAs: [c.telegram.url, c.instagram.url, c.vk.url],
+  address: c.offices.map((o) => ({ "@type": "PostalAddress", addressLocality: o.city, streetAddress: o.address })),
 };
 ---
-
 <!doctype html>
 <html lang="ru">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={canonicalURL} />
-
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="index, follow" />
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@400;500;600;700&display=swap"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@400;500;600;700&display=swap"
-    />
-
-    <!-- Open Graph -->
+    <meta name="theme-color" content="#070b10" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.png" type="image/png" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content={site.brand} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImage} />
-    <meta property="og:site_name" content="Горы Кавказа" />
-    <meta property="og:locale" content="ru_RU" />
-
-    <!-- Twitter Card -->
+    <meta property="og:url" content={canonical} />
+    {og && <meta property="og:image" content={new URL(og.src, Astro.site).href} />}
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
-
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-
-    <style is:global>
-      :root {
-        --color-bg: #0a0a0a;
-        --color-surface: #141414;
-        --color-border: #242424;
-        --color-text: #f5f5f5;
-        --color-muted: #737373;
-        --color-accent: #d4a843;
-        --color-light-bg: #fafafa;
-        --color-light-text: #171717;
-      }
-
-      html {
-        scroll-behavior: smooth;
-        background-color: var(--color-bg);
-      }
-
-      body {
-        font-family: 'Inter', system-ui, sans-serif;
-        background-color: var(--color-bg);
-        color: var(--color-text);
-        font-size: 1rem;
-        line-height: 1.7;
-        -webkit-font-smoothing: antialiased;
-      }
-
-      h1, h2, h3 {
-        font-family: 'Oswald', 'PT Sans Narrow', 'Arial Narrow', sans-serif;
-        line-height: 1.1;
-        letter-spacing: -0.01em;
-      }
-
-      ::selection {
-        background-color: var(--color-accent);
-        color: #0a0a0a;
-      }
-
-      .section-label {
-        font-size: 0.7rem;
-        font-weight: 600;
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-        color: var(--color-accent);
-      }
-
-      @keyframes fadeUp {
-        from { opacity: 0; transform: translateY(32px); }
-        to   { opacity: 1; transform: translateY(0); }
-      }
-
-      .reveal { opacity: 0; }
-      .reveal.visible { animation: fadeUp 0.7s ease forwards; }
-
-      @media (prefers-reduced-motion: reduce) {
-        html { scroll-behavior: auto; }
-        .reveal,
-        .reveal.visible {
-          animation: none !important;
-          opacity: 1 !important;
-          transform: none !important;
-        }
-        #hero-bg { transform: none !important; }
-      }
-
-      :focus-visible {
-        outline: 2px solid var(--color-accent);
-        outline-offset: 3px;
-      }
-    </style>
+    <script is:inline>
+      document.documentElement.classList.add("js");
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(org)} />
+    {jsonLd.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
   </head>
-  <body>
-    <slot />
-
+  <body data-altitude-label={altimeter?.label} data-altitude-max={altimeter?.max}>
+    <a class="skip-link" href="#content">К содержимому</a>
+    <Header current={current} />
+    {altimeter && (
+      <aside class="altimeter" aria-hidden="true" data-altimeter>
+        <div class="altimeter__readout"><strong data-altimeter-value>0</strong>м · {altimeter.label}</div>
+        <div class="altimeter__track"><div class="altimeter__ticks"></div><div class="altimeter__fill" data-altimeter-fill></div></div>
+      </aside>
+    )}
+    <main id="content">
+      <slot />
+    </main>
+    <Footer />
     <script>
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const els = document.querySelectorAll('.reveal');
-      if (reduced) {
-        els.forEach((el) => el.classList.add('visible'));
-      } else {
-        const io = new IntersectionObserver(
-          (entries) =>
-            entries.forEach((e) => {
-              if (e.isIntersecting) {
-                e.target.classList.add('visible');
-                io.unobserve(e.target);
-              }
-            }),
-          { threshold: 0.15 }
-        );
-        els.forEach((el) => io.observe(el));
-      }
+      import "../scripts/motion";
     </script>
   </body>
 </html>
