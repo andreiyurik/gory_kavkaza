@@ -132,7 +132,7 @@ for raw_slug, t in sources.items():
         "priceFrom": min((p["amount"] for p in prices), default=None),
         "currency": prices[0]["currency"] if prices else None,
         "included": t["included"],
-        "excluded": t["excluded"],
+        "excluded": [] if t["excluded"] and len(set(t["excluded"]) & set(t["included"])) * 2 >= len(t["excluded"]) else t["excluded"],
     })
 
 order = {g: i for i, (g, _) in enumerate(GROUPS)}

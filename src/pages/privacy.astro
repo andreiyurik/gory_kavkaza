@@ -1,0 +1,27 @@
+---
+import Layout from "../layouts/Layout.astro";
+import site from "../data/site.json";
+
+const p = site.privacy;
+---
+<Layout title="Политика конфиденциальности | Горы Кавказа" description="Политика конфиденциальности и защита информации на сайте «Горы Кавказа»: обработка персональных данных, cookie, права пользователей.">
+  <section class="page-hero" aria-labelledby="privacy-title">
+    <div class="wrap" style="display:grid;gap:1.5rem">
+      <p class="eyebrow">Документы</p>
+      <h1 class="display h-lg" id="privacy-title" data-split="load">Политика конфиденциальности и защита информации</h1>
+    </div>
+  </section>
+  <section class="section" aria-label="Текст политики">
+    <div class="wrap prose">
+      <p class="lead">Оператор: {p.operator}</p>
+      {p.sections.map((s) => (
+        <section data-reveal>
+          <h2 class="display h-md">{s.title}</h2>
+          {s.text.map((t) => <p>{t}</p>)}
+          {s.list && <ul>{s.list.map((i) => <li>{i}</li>)}</ul>}
+        </section>
+      ))}
+      <p>Электронная почта: <a class="text-link" href={`mailto:${site.contacts.email}`}>{site.contacts.email}</a></p>
+    </div>
+  </section>
+</Layout>

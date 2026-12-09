@@ -1,0 +1,67 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Img from "../components/Img.astro";
+import OrderCta from "../components/OrderCta.astro";
+import media from "../data/media.json";
+import videos from "../data/videos.json";
+import { idFor, image } from "../lib/media";
+
+const guideNames = new Set(["арт2.jpg", "рак.jpg", "буд.jpg", "den.jpg", "гриц.jpg", "зах.jpg", "дем.jpg", "бур-e1744353312330.jpg", "kir.jpg", "ann.jpg", "art.jpg", "Dim.jpg"]);
+const ids = Object.entries(media as Record<string, { w: number; h: number; name: string }>)
+  .filter(([, m]) => m.w >= 600 && !guideNames.has(m.name))
+  .map(([id]) => id);
+const hero = idFor("main2sec-scaled.jpg");
+---
+<Layout
+  title="Галерея: фото и видео восхождений | Горы Кавказа"
+  description="Фотографии и видео наших восхождений: Эльбрус, Казбек, Арарат, Пик Ленина, Гималаи. Реальные кадры из экспедиций команды «Горы Кавказа»."
+  ogImage={hero}
+  current="gallery"
+>
+  <section class="page-hero" aria-labelledby="gallery-title">
+    <div class="page-hero__bg" data-parallax><Img id={hero} alt="" eager sizes="100vw" /></div>
+    <div class="wrap" style="display:grid;gap:1.5rem">
+      <p class="eyebrow">Галерея</p>
+      <h1 class="display h-xl" id="gallery-title" data-split="load">Так выглядят <em>горы</em></h1>
+      <p class="lead" data-reveal data-reveal-delay="0.5">Фотографии и видео наших восхождений.</p>
+    </div>
+  </section>
+  {videos.length > 0 && (
+    <section class="section section--deep" aria-labelledby="video-title" style="padding-block:clamp(4rem,8vw,8rem)">
+      <div class="wrap">
+        <div class="section-head"><h2 class="display h-lg" id="video-title" data-split>Видео</h2></div>
+        <div class="videos">
+          {videos.map((v) => (
+            <video controls preload="none" playsinline poster={`/video/${v.id}.webp`} width={v.w} height={v.h} data-reveal>
+              <source src={`/video/${v.id}.mp4`} type="video/mp4" />
+            </video>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+  <section class="section" aria-labelledby="photos-title" style="padding-block:clamp(4rem,8vw,8rem)">
+    <div class="wrap">
+      <div class="section-head"><h2 class="display h-lg" id="photos-title" data-split>Фотографии</h2></div>
+      <div class="gallery gallery--wide" data-lightbox>
+        {ids.map((id, i) => {
+          const full = image(id)!;
+          return (
+            <figure>
+              <button type="button" class="gallery__open" data-full={full.src} aria-label={`Открыть фото ${i + 1}`}>
+                <Img id={id} alt={`Фото восхождения ${i + 1}`} sizes="(min-width: 900px) 24vw, 90vw" />
+              </button>
+            </figure>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+  <dialog class="lightbox" data-lightbox-dialog aria-label="Просмотр фото">
+    <button type="button" class="lightbox__close" data-lightbox-close aria-label="Закрыть">×</button>
+    <button type="button" class="lightbox__nav lightbox__nav--prev" data-lightbox-prev aria-label="Предыдущее">‹</button>
+    <img alt="" data-lightbox-img />
+    <button type="button" class="lightbox__nav lightbox__nav--next" data-lightbox-next aria-label="Следующее">›</button>
+  </dialog>
+  <OrderCta />
+</Layout>

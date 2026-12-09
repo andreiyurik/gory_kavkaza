@@ -1,0 +1,61 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Img from "../components/Img.astro";
+import Icon from "../components/Icon.astro";
+import OrderCta from "../components/OrderCta.astro";
+import site from "../data/site.json";
+import { idFor } from "../lib/media";
+
+const c = site.contacts;
+const hero = idFor("main2sec-scaled.jpg");
+---
+<Layout
+  title="Контакты: Пятигорск, Минск, WhatsApp, Telegram | Горы Кавказа"
+  description="Свяжитесь с «Горы Кавказа»: телефоны, WhatsApp, Telegram, электронная почта и офисы в Пятигорске и Минске."
+  ogImage={hero}
+  current="contacts"
+>
+  <section class="page-hero" aria-labelledby="contacts-title">
+    <div class="page-hero__bg" data-parallax><Img id={hero} alt="" eager sizes="100vw" /></div>
+    <div class="wrap" style="display:grid;gap:1.5rem">
+      <p class="eyebrow">Контакты</p>
+      <h1 class="display h-xl" id="contacts-title" data-split="load">Мы всегда <em>на связи</em></h1>
+      <p class="lead" data-reveal data-reveal-delay="0.5">Свяжитесь с нами любым удобным для вас способом. Мы всегда готовы ответить на ваши вопросы.</p>
+    </div>
+  </section>
+  <section class="section" aria-label="Контакты">
+    <div class="wrap contact-grid">
+      <article data-reveal>
+        <h2 class="display h-md">Электронная почта</h2>
+        <p class="lead">Пишите нам для консультаций</p>
+        <a class="chip" href={`mailto:${c.email}`}><Icon name="mail" />{c.email}</a>
+      </article>
+      <article data-reveal data-reveal-delay="0.1">
+        <h2 class="display h-md">Телефоны</h2>
+        <p class="lead">Звоните для получения информации</p>
+        <div class="cta__channels">
+          {c.phones.map((p) => <a class="chip" href={`tel:${p.href}`}><Icon name="phone" />{p.display} ({p.label})</a>)}
+        </div>
+      </article>
+      <article data-reveal data-reveal-delay="0.2">
+        <h2 class="display h-md">Мессенджеры и соцсети</h2>
+        <div class="cta__channels">
+          {c.whatsapp.map((w) => <a class="chip" href={`https://wa.me/${w.number}`} rel="noopener"><Icon name="whatsapp" />WhatsApp {w.display}</a>)}
+          <a class="chip" href={c.viber}><Icon name="phone" />Viber</a>
+          <a class="chip" href={c.telegram.url} rel="noopener"><Icon name="telegram" />@{c.telegram.handle}</a>
+          <a class="chip" href={c.instagram.url} rel="noopener"><Icon name="instagram" />@{c.instagram.handle}</a>
+          <a class="chip" href={c.vk.url} rel="noopener"><Icon name="vk" />VK</a>
+        </div>
+      </article>
+      <article data-reveal data-reveal-delay="0.3">
+        <h2 class="display h-md">Офисы</h2>
+        <ul class="offices">
+          {c.offices.map((o) => (
+            <li><strong>{o.city}</strong><span>{o.address}</span><a class="text-link" href={o.map} rel="noopener"><Icon name="pin" />Получить маршрут</a></li>
+          ))}
+        </ul>
+      </article>
+    </div>
+  </section>
+  <OrderCta />
+</Layout>

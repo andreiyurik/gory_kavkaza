@@ -22,13 +22,18 @@ const resolveFile = (url) => {
 };
 
 const manifest = {};
+const seen = new Set();
+const skipName = /logo|Logo|petzl|sportiva|Pricing_Candidate|^gor/;
 const skipped = [];
 for (const item of items) {
   const file = resolveFile(item.source_url);
   const ext = path.extname(item.source_url).toLowerCase();
   if (!file || ![".jpg", ".jpeg", ".png", ".webp"].includes(ext)) continue;
+  const name = decodeURIComponent(path.basename(item.source_url));
+  if (seen.has(name)) continue;
+  seen.add(name);
   const meta = await sharp(file).metadata();
-  if (!meta.width || meta.width < 300 || /Снимок-экрана|Pricing_Candidate/.test(item.source_url)) {
+  if (!meta.width || meta.width < 300 || skipName.test(path.basename(decodeURIComponent(item.source_url)))) {
     skipped.push(path.basename(file));
     continue;
   }

@@ -3,8 +3,10 @@ import Layout from "../../layouts/Layout.astro";
 import Img from "../../components/Img.astro";
 import TourCard from "../../components/TourCard.astro";
 import OrderCta from "../../components/OrderCta.astro";
+import site from "../../data/site.json";
 import { tours, groups, tourTitle, idFor } from "../../lib/media";
 
+const intros: Record<string, string> = site.groupIntros;
 const months = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
 const monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const yearStart = monthDays.reduce<number[]>((acc, d, i) => [...acc, (acc[i] ?? 0) + d], [0]);
@@ -49,6 +51,7 @@ const hero = idFor("main2sec-scaled.jpg") ?? idFor("elbfon.jpg");
 
   <section class="section section--light section--flat" style="padding-block:2rem 6rem" aria-label="Туры">
     <div class="wrap">
+      {groups.map((g) => <p class="group-intro" data-intro={g.id}>{intros[g.id]}</p>)}
       <div class="catalog" data-catalog>
         {tours.map((t) => (
           <div data-card={t.group}><TourCard tour={t} class="tour-card--light" sizes="(min-width: 900px) 24vw, 90vw" /></div>

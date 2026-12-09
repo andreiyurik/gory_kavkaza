@@ -5,12 +5,13 @@ import Icon from "../components/Icon.astro";
 import PeakChart from "../components/PeakChart.astro";
 import TourCard from "../components/TourCard.astro";
 import OrderCta from "../components/OrderCta.astro";
+import Stats from "../components/Stats.astro";
+import Team from "../components/Team.astro";
 import site from "../data/site.json";
 import { idFor, tourBySlug, type Tour } from "../lib/media";
 
 const heroId = idFor("main-scaled.jpg");
 const featured = site.featured.map(tourBySlug).filter((t): t is Tour => Boolean(t));
-const initials = (name: string) => name.split(" ").map((p) => p[0]).join("");
 const paragraphs = (text: string) => text.split("\n");
 ---
 <Layout
@@ -43,15 +44,7 @@ const paragraphs = (text: string) => text.split("\n");
         <p class="eyebrow" id="manifesto-title">Мы делаем горы доступнее</p>
         <p class="display manifesto" data-words>{site.manifesto}</p>
       </div>
-      <div class="stats" role="list">
-        {site.stats.map((s) => (
-          <div class="stat" role="listitem">
-            <div class="stat__n"><span data-count={s.value}>{s.value}</span>{s.suffix && <sup>{s.suffix}</sup>}</div>
-            <p class="stat__label">{s.label}</p>
-            <p class="stat__sub">{s.sub}</p>
-          </div>
-        ))}
-      </div>
+      <Stats />
     </div>
   </section>
 
@@ -107,19 +100,7 @@ const paragraphs = (text: string) => text.split("\n");
         <h2 class="display h-lg" id="team-title" data-split>Профессионалы, готовые провести вас по <em>лучшим маршрутам</em></h2>
         <p class="lead" data-reveal>КМС, спасатели, медики и психологи. Наши гиды ежегодно проходят обучение в альпинистских лагерях.</p>
       </div>
-      <div class="team">
-        {site.guides.map((g, i) => (
-          <article class="guide" tabindex="0" data-reveal data-reveal-delay={(i % 4) * 0.08}>
-            <div class="guide__img">
-              {g.photo ? <Img id={idFor(g.photo)} alt={`${g.name}, ${g.role.toLowerCase()}`} sizes="(min-width: 900px) 22vw, 80vw" /> : <div class="guide__initials" aria-hidden="true">{initials(g.name)}</div>}
-            </div>
-            <p class="guide__role">{g.role}</p>
-            <h3>{g.name}</h3>
-            <ul class="guide__badges">{g.badges.map((b) => <li>{b}</li>)}</ul>
-            <div class="guide__more"><div><p>{g.text}</p>{g.motto && <q>{g.motto}</q>}</div></div>
-          </article>
-        ))}
-      </div>
+      <Team />
     </div>
   </section>
 

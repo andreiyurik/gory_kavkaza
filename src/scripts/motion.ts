@@ -338,6 +338,7 @@ function initFilters() {
   if (!buttons.length) return;
   const apply = (group: string) => {
     buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === group)));
+    all("[data-intro]").forEach((el) => el.classList.toggle("is-shown", el.dataset.intro === group));
     const shown: HTMLElement[] = [];
     cards.forEach((card) => {
       const match = group === "all" || card.dataset.card === group;
@@ -350,6 +351,36 @@ function initFilters() {
   buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.filter ?? "all")));
   const initial = new URLSearchParams(location.search).get("group");
   if (initial && buttons.some((b) => b.dataset.filter === initial)) apply(initial);
+}
+
+function initLightbox() {
+  const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox-dialog]");
+  if (!dialog) return;
+  const buttons = all<HTMLButtonElement>("[data-full]");
+  const img = dialog.querySelector<HTMLImageElement>("[data-lightbox-img]");
+  let index = 0;
+  const show = (i: number) => {
+    index = (i + buttons.length) % buttons.length;
+    if (img) img.src = buttons[index].dataset.full ?? "";
+  };
+  buttons.forEach((b, i) =>
+    b.addEventListener("click", () => {
+      show(i);
+      dialog.showModal();
+      lenis?.stop();
+    }),
+  );
+  dialog.addEventListener("close", () => lenis?.start());
+  dialog.querySelector("[data-lightbox-close]")?.addEventListener("click", () => dialog.close());
+  dialog.querySelector("[data-lightbox-prev]")?.addEventListener("click", () => show(index - 1));
+  dialog.querySelector("[data-lightbox-next]")?.addEventListener("click", () => show(index + 1));
+  dialog.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") show(index - 1);
+    if (e.key === "ArrowRight") show(index + 1);
+  });
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
 }
 
 function initOrderForm() {
@@ -381,6 +412,7 @@ initHeader();
 initReviews();
 initFilters();
 initOrderForm();
+initLightbox();
 initTourSelectPreset();
 
 if (!reduced) {

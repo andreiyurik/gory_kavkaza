@@ -21,7 +21,10 @@ const c = site.contacts;
       <div>
         <h4>Компания</h4>
         <ul>
+          <li><a href="/about/">О компании</a></li>
           <li><a href="/#team">Гиды</a></li>
+          <li><a href="/gallery/">Галерея</a></li>
+          <li><a href="/contacts/">Контакты</a></li>
           <li><a href="/#reviews">Отзывы</a></li>
           <li><a href="/equipment/">Снаряжение</a></li>
           <li><a href="/tours/#calendar">Календарь выездов</a></li>
@@ -33,14 +36,14 @@ const c = site.contacts;
           {c.phones.map((p) => <li><a href={`tel:${p.href}`}>{p.display} <small>({p.label})</small></a></li>)}
           <li><a href={`mailto:${c.email}`}>{c.email}</a></li>
           <li><a href={c.telegram.url} rel="noopener">Telegram</a> · <a href={c.instagram.url} rel="noopener">Instagram</a> · <a href={c.vk.url} rel="noopener">VK</a></li>
-          {c.offices.map((o) => <li>{o.city}, {o.address}</li>)}
+          {c.offices.map((o) => <li><a href={o.map} rel="noopener">{o.city}, {o.address}</a></li>)}
         </ul>
       </div>
     </div>
     <div class="footer__word" aria-hidden="true">Кавказ</div>
     <div class="footer__base">
       <span>© {new Date().getFullYear()} Горы Кавказа. Все права защищены.</span>
-      <span>Организатор горных туров с 2017 года</span>
+      <span class="footer__legal"><a href="/privacy/">Политика конфиденциальности</a><span>Организатор горных туров с 2017 года</span></span>
     </div>
   </div>
 </footer>

@@ -2107,3 +2107,183 @@ html.motion .manifesto .mw {
 .peak__alt {
   font-size: 14px;
 }
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(2.5rem, 5vw, 5rem) clamp(2rem, 5vw, 6rem);
+}
+
+.contact-grid article {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.offices {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.offices li {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+}
+
+.offices strong {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.offices .text-link {
+  margin-top: 0.5rem;
+}
+
+.offices svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (max-width: 800px) {
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.prose {
+  display: grid;
+  gap: 2.5rem;
+  max-width: 52rem;
+}
+
+.prose section {
+  display: grid;
+  gap: 1rem;
+}
+
+.prose p,
+.prose li {
+  color: var(--mist);
+  font-size: 1.05rem;
+}
+
+.prose ul {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+
+.videos video {
+  width: 100%;
+  height: auto;
+  background: var(--slate);
+}
+
+.gallery--wide {
+  columns: 4 16rem;
+}
+
+.gallery__open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.lightbox {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(5, 8, 12, 0.96);
+  color: var(--snow);
+}
+
+.lightbox[open] {
+  display: grid;
+  place-items: center;
+}
+
+.lightbox img {
+  max-width: 92vw;
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.lightbox__close,
+.lightbox__nav {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  background: none;
+  border: 1px solid var(--line);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.lightbox__close {
+  top: 1.25rem;
+  right: 1.25rem;
+}
+
+.lightbox__nav {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lightbox__nav--prev {
+  left: 1.25rem;
+}
+
+.lightbox__nav--next {
+  right: 1.25rem;
+}
+
+.group-intro {
+  display: none;
+  max-width: 52rem;
+  padding-top: 2.5rem;
+  font-family: var(--serif);
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+  line-height: 1.45;
+}
+
+.group-intro.is-shown {
+  display: block;
+}
+
+.footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.chip {
+  justify-self: start;
+}
+
+.chip svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
