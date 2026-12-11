@@ -34,6 +34,10 @@ const bg = Astro.props.bg ?? idFor("IMG_1044-scaled.jpg");
         </select>
       </label>
       <label>Комментарий<textarea name="note" rows="2"></textarea></label>
+      <label class="form__consent">
+        <input name="consent" type="checkbox" required />
+        <span>Согласен на обработку персональных данных по <a href="/privacy/">политике конфиденциальности</a></span>
+      </label>
       <button class="btn" type="submit">Отправить в WhatsApp <Icon name="arrow" /></button>
       <p class="form__note">Заявка откроется в WhatsApp уже заполненной, останется нажать «Отправить».</p>
     </form>

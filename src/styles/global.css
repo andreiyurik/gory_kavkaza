@@ -285,7 +285,7 @@ button {
 .btn--dark {
   background: var(--ink);
   border-color: var(--ink);
-  color: var(--snow);
+  color: #fbf8f2;
 }
 
 .btn--dark::before {
@@ -2181,6 +2181,64 @@ html.motion .manifesto .mw {
   color: var(--mist);
 }
 
+.form .form__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--mist);
+  cursor: pointer;
+}
+
+.form .form__consent input {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  accent-color: var(--btn-bg);
+}
+
+.form__consent a {
+  color: var(--snow);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.faq-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(2rem, 6vw, 6rem);
+}
+
+@media (max-width: 900px) {
+  .faq-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+.story {
+  margin: 0;
+  max-width: 46rem;
+  font-size: clamp(1.25rem, 2.1vw, 1.9rem);
+  line-height: 1.45;
+  font-weight: 400;
+}
+
+html.motion .story .mw {
+  opacity: 0.16;
+}
+
+.page-hero--full {
+  display: grid;
+  min-height: 100svh;
+  align-content: center;
+}
+
 @media (max-width: 900px) {
   .cta__grid {
     grid-template-columns: 1fr;
@@ -2530,7 +2588,7 @@ html.motion .manifesto .mw {
 
 .filters__btn[aria-pressed="true"] {
   background: var(--ink);
-  color: var(--snow);
+  color: var(--night);
   border-color: var(--ink);
 }
 
@@ -2662,7 +2720,7 @@ html.motion .manifesto .mw {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(to top, var(--night) 4%, rgba(7, 11, 16, 0.35) 55%, rgba(7, 11, 16, 0.5));
+  background: linear-gradient(to top, var(--night) 4%, rgba(7, 11, 16, 0.55) 55%, rgba(7, 11, 16, 0.5));
 }
 
 .tour-hero__content {
