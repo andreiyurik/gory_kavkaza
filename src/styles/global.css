@@ -1058,15 +1058,16 @@ button {
   gap: 2rem;
 }
 
+.hero__title em {
+  display: block;
+}
+
 .hero__title {
   max-width: 26ch;
 }
 
 .hero__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
+  display: grid;
   gap: 2rem;
   padding-top: 2rem;
   border-top: 1px solid var(--line);
@@ -1076,7 +1077,7 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 2.25rem;
-  margin: 1.5rem 0 0;
+  margin: 0;
 }
 
 .hero__offer div {
@@ -1105,39 +1106,6 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
-}
-
-.hero__scroll {
-  margin-right: clamp(0rem, 30vw - 12rem, 13rem);
-  display: inline-flex;
-  align-items: center;
-  gap: 1rem;
-  font-size: 0.7rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--mist);
-}
-
-.hero__scroll i {
-  display: block;
-  width: 1px;
-  height: 3.5rem;
-  background: linear-gradient(to bottom, var(--glow), transparent);
-  transform-origin: top;
-  animation: drip 2.2s var(--ease) infinite;
-}
-
-@keyframes drip {
-  0% {
-    transform: scaleY(0);
-  }
-  60% {
-    transform: scaleY(1);
-  }
-  100% {
-    transform: scaleY(1);
-    opacity: 0;
-  }
 }
 
 .split .w {
@@ -2696,7 +2664,7 @@ html.motion .story .mw {
 
 .tour-hero {
   position: relative;
-  min-height: 92svh;
+  min-height: 100svh;
   display: grid;
   align-items: end;
   overflow: hidden;
@@ -3124,10 +3092,6 @@ html.motion .story .mw {
   *::after {
     animation: none;
     transition-duration: 0.001ms;
-  }
-
-  .hero__scroll i {
-    transform: none;
   }
 }
 
