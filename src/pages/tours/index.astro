@@ -5,6 +5,7 @@ import TourCard from "../../components/TourCard.astro";
 import OrderCta from "../../components/OrderCta.astro";
 import site from "../../data/site.json";
 import { tours, groups, tourTitle, idFor } from "../../lib/media";
+import { breadcrumbs, tourUrl } from "../../lib/seo";
 
 const intros: Record<string, string> = site.groupIntros;
 const months = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
@@ -24,12 +25,22 @@ const parseRange = (range: string) => {
 const withDates = tours.filter((t) => t.schedule.dates.length);
 const year = withDates[0]?.schedule.year;
 const hero = idFor("main2sec-scaled.jpg") ?? idFor("elbfon.jpg");
+const jsonLd = [
+  breadcrumbs([{ name: "Главная", path: "/" }, { name: "Туры", path: "/tours/" }]),
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Каталог туров",
+    itemListElement: tours.map((t, i) => ({ "@type": "ListItem", position: i + 1, url: tourUrl(t), name: tourTitle(t) })),
+  },
+];
 ---
 <Layout
   title="Каталог туров: Эльбрус, Казбек, Арарат, Гималаи | Горы Кавказа"
   description="Все туры «Горы Кавказа»: восхождения на Эльбрус и Казбек, Арарат, технический и высотный альпинизм, треккинги в Непале и курсы альпинизма. Цены и даты выездов."
   ogImage={idFor("elbm-scaled.jpg")}
   current="tours"
+  jsonLd={jsonLd}
 >
   <section class="page-hero" aria-labelledby="catalog-title">
     <div class="page-hero__bg" data-parallax><Img id={hero} alt="" eager sizes="100vw" /></div>

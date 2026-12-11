@@ -5,6 +5,7 @@ import Footer from "../components/Footer.astro";
 import SocialDock from "../components/SocialDock.astro";
 import { image } from "../lib/media";
 import site from "../data/site.json";
+import { orgId, abs } from "../lib/seo";
 
 interface Props {
   title: string;
@@ -13,23 +14,30 @@ interface Props {
   current?: string;
   jsonLd?: Record<string, unknown>[];
   altimeter?: { label: string; max: number };
+  noindex?: boolean;
+  ogType?: string;
 }
 
-const { title, description, ogImage, current, jsonLd = [], altimeter } = Astro.props;
+const { title, description, ogImage, current, jsonLd = [], altimeter, noindex = false, ogType = "website" } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const og = image(ogImage);
 const c = site.contacts;
 const org = {
   "@context": "https://schema.org",
   "@type": "TouristInformationCenter",
+  "@id": orgId,
+  inLanguage: "ru",
   name: site.brand,
-  url: Astro.site?.href,
+  url: abs("/"),
+  description: site.manifesto,
   foundingDate: String(site.founded),
   email: c.email,
   telephone: c.phones.map((p) => p.display),
   sameAs: [c.telegram.url, c.instagram.url, c.vk.url],
   address: c.offices.map((o) => ({ "@type": "PostalAddress", addressLocality: o.city, streetAddress: o.address })),
+  contactPoint: c.phones.map((p) => ({ "@type": "ContactPoint", contactType: "customer service", telephone: p.display, availableLanguage: "ru" })),
 };
+const webSite = { "@context": "https://schema.org", "@type": "WebSite", "@id": abs("/#website"), url: abs("/"), name: site.brand, inLanguage: "ru", publisher: { "@id": orgId } };
 ---
 <!doctype html>
 <html lang="ru">
@@ -38,22 +46,29 @@ const org = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large"} />
     <meta name="theme-color" content="#faf6ef" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.png" type="image/png" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:site_name" content={site.brand} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    {og && <meta property="og:image" content={new URL(og.src, Astro.site).href} />}
+    {og && <meta property="og:image" content={abs(og.src)} />}
+    {og && <meta property="og:image:alt" content={title} />}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {og && <meta name="twitter:image" content={abs(og.src)} />}
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
     <script is:inline>
       document.documentElement.classList.add("js");
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
     </script>
     <script type="application/ld+json" set:html={JSON.stringify(org)} />
+    <script type="application/ld+json" set:html={JSON.stringify(webSite)} />
     {jsonLd.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
   </head>
   <body data-altitude-label={altimeter?.label} data-altitude-max={altimeter?.max}>

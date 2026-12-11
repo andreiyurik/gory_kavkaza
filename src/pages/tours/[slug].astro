@@ -5,6 +5,7 @@ import Icon from "../../components/Icon.astro";
 import TourCard from "../../components/TourCard.astro";
 import OrderCta from "../../components/OrderCta.astro";
 import site from "../../data/site.json";
+import { breadcrumbs, faqPage, tourUrl, currencyCode, abs, orgId } from "../../lib/seo";
 import { tours, groups, image, tourTitle, priceFrom, money, type Tour } from "../../lib/media";
 
 export function getStaticPaths() {
@@ -20,24 +21,44 @@ const activeMonths = new Set(tour.schedule.dates.flatMap((d) => [Number(d.slice(
 const hasSeason = activeMonths.size > 0;
 const description = `${title}: ${tour.blurb} ${tour.duration}, высота ${tour.altitude} м, сложность: ${tour.difficulty.toLowerCase()}${tour.priceFrom ? `, от ${priceFrom(tour)}` : ""}.`;
 const cover = image(tour.cover);
+const hasDates = tour.schedule.dates.length > 0;
 const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
+    "@id": `${tourUrl(tour)}#trip`,
+    url: tourUrl(tour),
     name: title,
-    description: tour.blurb,
+    description: tour.tagline ? `${tour.blurb} ${tour.tagline}` : tour.blurb,
+    inLanguage: "ru",
     touristType: tour.difficulty,
-    image: cover ? new URL(cover.src, Astro.site).href : undefined,
-    itinerary: tour.program.map((p) => ({ "@type": "TouristDestination", name: `День ${p.day}`, description: p.text })),
-    offers: tour.prices.map((p) => ({ "@type": "Offer", name: p.label, price: p.amount, priceCurrency: p.currency === "₽" ? "RUB" : "USD", availability: "https://schema.org/InStock" })),
-    provider: { "@type": "TouristInformationCenter", name: site.brand },
+    image: cover ? abs(cover.src) : undefined,
+    itinerary: tour.program.length
+      ? { "@type": "ItemList", itemListElement: tour.program.map((p) => ({ "@type": "ListItem", position: p.day, name: `День ${p.day}`, description: p.text })) }
+      : undefined,
+    provider: { "@id": orgId },
+    offers: tour.prices.map((p) => ({
+      "@type": "Offer",
+      name: p.label,
+      url: tourUrl(tour),
+      price: p.amount,
+      priceCurrency: currencyCode(p.currency),
+      availability: hasDates ? "https://schema.org/InStock" : undefined,
+      seller: { "@id": orgId },
+    })),
   },
+  breadcrumbs([
+    { name: "Главная", path: "/" },
+    { name: "Туры", path: "/tours/" },
+    { name: title, path: `/tours/${tour.slug}/` },
+  ]),
+  faqPage(),
 ];
 const gallery = tour.gallery;
 const lead = tour.tagline || tour.blurb;
 const pips = [1, 2, 3, 4, 5];
 ---
-<Layout title={`${title}: тур с гидами | Горы Кавказа`} description={description} ogImage={tour.cover} current="tours" jsonLd={jsonLd} altimeter={{ label: tour.name, max: tour.altitude }}>
+<Layout title={`${title}: тур с гидами | Горы Кавказа`} description={description} ogImage={tour.cover} current="tours" ogType="article" jsonLd={jsonLd} altimeter={{ label: tour.name, max: tour.altitude }}>
   <section class="tour-hero" aria-labelledby="tour-title">
     <div class="tour-hero__bg" data-parallax="hero"><Img id={tour.cover} alt={`${title}, ${tour.region}`} eager sizes="100vw" /></div>
     <div class="wrap tour-hero__content">

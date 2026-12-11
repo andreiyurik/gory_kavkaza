@@ -4,6 +4,7 @@ import Img from "../components/Img.astro";
 import OrderCta from "../components/OrderCta.astro";
 import media from "../data/media.json";
 import videos from "../data/videos.json";
+import { breadcrumbs } from "../lib/seo";
 import { idFor, image } from "../lib/media";
 
 const guideNames = new Set(["арт2.jpg", "рак.jpg", "буд.jpg", "den.jpg", "гриц.jpg", "зах.jpg", "дем.jpg", "бур-e1744353312330.jpg", "kir.jpg", "ann.jpg", "art.jpg", "Dim.jpg"]);
@@ -17,6 +18,7 @@ const hero = idFor("main2sec-scaled.jpg");
   description="Фотографии и видео наших восхождений: Эльбрус, Казбек, Арарат, Пик Ленина, Гималаи. Реальные кадры из экспедиций команды «Горы Кавказа»."
   ogImage={hero}
   current="gallery"
+  jsonLd={[breadcrumbs([{ name: "Главная", path: "/" }, { name: "Галерея", path: "/gallery/" }])]}
 >
   <section class="page-hero" aria-labelledby="gallery-title">
     <div class="page-hero__bg" data-parallax><Img id={hero} alt="" eager sizes="100vw" /></div>

@@ -6,7 +6,7 @@ import { idFor } from "../lib/media";
 
 const hero = idFor("elbfon.jpg");
 ---
-<Layout title="Страница не найдена | Горы Кавказа" description="Такой страницы нет. Вернитесь на главную или выберите тур в каталоге." ogImage={hero}>
+<Layout title="Страница не найдена | Горы Кавказа" description="Такой страницы нет. Вернитесь на главную или выберите тур в каталоге." ogImage={hero} noindex>
   <section class="page-hero page-hero--full" aria-labelledby="lost-title">
     <div class="page-hero__bg" data-parallax><Img id={hero} alt="" eager sizes="100vw" /></div>
     <div class="wrap" style="display:grid;gap:1.5rem">

@@ -4,6 +4,7 @@ import Img from "../components/Img.astro";
 import Icon from "../components/Icon.astro";
 import OrderCta from "../components/OrderCta.astro";
 import site from "../data/site.json";
+import { breadcrumbs } from "../lib/seo";
 import { idFor } from "../lib/media";
 
 const c = site.contacts;
@@ -14,6 +15,7 @@ const hero = idFor("main2sec-scaled.jpg");
   description="Свяжитесь с «Горы Кавказа»: телефоны, WhatsApp, Telegram, электронная почта и офисы в Пятигорске и Минске."
   ogImage={hero}
   current="contacts"
+  jsonLd={[breadcrumbs([{ name: "Главная", path: "/" }, { name: "Контакты", path: "/contacts/" }])]}
 >
   <section class="page-hero" aria-labelledby="contacts-title">
     <div class="page-hero__bg" data-parallax><Img id={hero} alt="" eager sizes="100vw" /></div>

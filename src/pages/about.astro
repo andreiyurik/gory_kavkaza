@@ -5,6 +5,7 @@ import Stats from "../components/Stats.astro";
 import Team from "../components/Team.astro";
 import OrderCta from "../components/OrderCta.astro";
 import site from "../data/site.json";
+import { breadcrumbs } from "../lib/seo";
 import { idFor } from "../lib/media";
 
 const hero = idFor("IMG_1044-scaled.jpg");
@@ -14,6 +15,7 @@ const hero = idFor("IMG_1044-scaled.jpg");
   description="Команда «Горы Кавказа» организует горные путешествия с 2017 года. Призёры соревнований и чемпионата мира по альпинизму, КМС, спасатели и медики."
   ogImage={hero}
   current="about"
+  jsonLd={[breadcrumbs([{ name: "Главная", path: "/" }, { name: "О компании", path: "/about/" }])]}
 >
   <section class="page-hero" aria-labelledby="about-title">
     <div class="page-hero__bg" data-parallax><Img id={hero} alt="" eager sizes="100vw" /></div>
