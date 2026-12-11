@@ -8,12 +8,39 @@ import OrderCta from "../components/OrderCta.astro";
 import Stats from "../components/Stats.astro";
 import Team from "../components/Team.astro";
 import Partners from "../components/Partners.astro";
+import Scale from "../components/Scale.astro";
+import Ready from "../components/Ready.astro";
+import PillarArt from "../components/PillarArt.astro";
 import site from "../data/site.json";
-import { idFor, tourBySlug, type Tour } from "../lib/media";
+import terrain from "../data/terrain.json";
+import { idFor, money, tourBySlug, tours, type Tour } from "../lib/media";
 
 const heroId = idFor("main-scaled.jpg");
 const featured = site.featured.map(tourBySlug).filter((t): t is Tour => Boolean(t));
 const paragraphs = (text: string) => text.split("\n");
+const metres = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const summit = terrain.route[terrain.route.length - 1];
+
+const elbrus = tours.filter((t) => t.group === "elbrus");
+const cheapest = elbrus.reduce((a, b) => ((b.priceFrom ?? Infinity) < (a.priceFrom ?? Infinity) ? b : a));
+const shortest = Math.min(...elbrus.map((t) => t.days ?? Infinity));
+const months = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+const today = new Date();
+const departures = elbrus
+  .flatMap((t) =>
+    (t.schedule?.dates ?? []).map((range) => {
+      const [day, month] = range.split("-")[0].split(".").map(Number);
+      return new Date(t.schedule.year, month - 1, day);
+    }),
+  )
+  .filter((date) => date > today)
+  .sort((a, b) => a.getTime() - b.getTime());
+const nextDeparture = departures[0] ? `${departures[0].getDate()} ${months[departures[0].getMonth()]}` : undefined;
+const offer = [
+  { label: "Стоимость", value: `от ${money(cheapest.priceFrom ?? 0, cheapest.currency ?? "")}` },
+  ...(nextDeparture ? [{ label: "Ближайший выезд", value: nextDeparture }] : []),
+  { label: "Программ на Эльбрус", value: String(elbrus.length) },
+];
 ---
 <Layout
   title="Горы Кавказа: восхождения на Эльбрус, Казбек, Арарат и вершины мира"
@@ -21,20 +48,40 @@ const paragraphs = (text: string) => text.split("\n");
   ogImage={heroId}
   altimeter={{ label: "Эльбрус", max: 5642 }}
 >
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero__media" data-parallax="hero"><Img id={heroId} alt="Заснеженная вершина в облаках на рассвете" eager sizes="100vw" /></div>
-    <div class="wrap hero__content">
-      <p class="eyebrow" data-reveal data-reveal-delay="0.2">Горный туризм · с 2017 года</p>
-      <h1 class="display h-xl hero__title" id="hero-title" data-split="load">Взойдите на вершины мира с теми, кто знает горы <em>изнутри</em></h1>
-      <div class="hero__foot">
-        <div>
-          <p class="lead" data-reveal data-reveal-delay="0.6">{site.hero.lead}</p>
-          <div class="hero__actions" style="margin-top:2rem" data-reveal data-reveal-delay="0.8">
-            <a class="btn" href="/tours/">Выбрать тур <Icon name="arrow" /></a>
-            <a class="btn btn--ghost" href="#order">Оставить заявку</a>
-          </div>
+  <section class="hero" aria-labelledby="hero-title" data-flight>
+    <div class="hero__stage" data-flight-stage>
+      <div class="hero__media" data-parallax="hero"><Img id={heroId} alt="Заснеженная вершина в облаках на рассвете" eager sizes="100vw" /></div>
+      <canvas class="hero__canvas" data-flight-canvas aria-hidden="true"></canvas>
+      <div class="hero__scrim" data-flight-scrim></div>
+      <ol class="flight-stops" aria-hidden="true">
+        {terrain.route.map((stop) => (
+          <li class="flight-stop" data-flight-stop><i></i><b>{metres(stop.alt)} м</b><span>{stop.label}</span></li>
+        ))}
+      </ol>
+      <div class="wrap flight-finale" data-flight-finale>
+        <p class="eyebrow">{summit.label} Эльбруса</p>
+        <p class="display flight-finale__alt">{metres(summit.alt)} <em>м</em></p>
+        <div class="flight-finale__call">
+          <p>Через {shortest} дней здесь можете стоять вы.</p>
+          <a class="btn" href="/tours/?group=elbrus">Выбрать даты <Icon name="arrow" /></a>
         </div>
-        <a class="hero__scroll" href="#manifesto" aria-label="Прокрутить вниз"><i></i>Листайте вниз</a>
+      </div>
+      <div class="wrap hero__content" data-flight-intro>
+        <p class="eyebrow" data-reveal data-reveal-delay="0.2">Горный туризм · с 2017 года</p>
+        <h1 class="display h-xl hero__title" id="hero-title" data-split="load">Эльбрус для новичков: <em>с гидом, за {shortest} дней</em></h1>
+        <div class="hero__foot">
+          <div>
+            <p class="lead" data-reveal data-reveal-delay="0.6">{site.hero.lead}</p>
+            <dl class="hero__offer" data-reveal data-reveal-delay="0.7">
+              {offer.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
+            </dl>
+            <div class="hero__actions" style="margin-top:2rem" data-reveal data-reveal-delay="0.8">
+              <a class="btn" href="/tours/?group=elbrus">Выбрать даты <Icon name="arrow" /></a>
+              <a class="btn btn--ghost" href="#order">Оставить заявку</a>
+            </div>
+          </div>
+          <a class="hero__scroll" href="#manifesto" aria-label="Прокрутить вниз"><i></i>Листайте вниз</a>
+        </div>
       </div>
     </div>
   </section>
@@ -49,6 +96,10 @@ const paragraphs = (text: string) => text.split("\n");
     </div>
   </section>
 
+  <Ready />
+
+  <Scale />
+
   <section class="section section--light" aria-labelledby="why-title">
     <div class="wrap">
       <div class="section-head">
@@ -58,6 +109,7 @@ const paragraphs = (text: string) => text.split("\n");
       <div class="pillars">
         {site.pillars.map((p, i) => (
           <article class="pillar" data-reveal data-reveal-delay={i * 0.12}>
+            <PillarArt index={i} />
             <span class="pillar__n">0{i + 1}</span>
             <h3>{p.title}</h3>
             <p>{p.text}</p>

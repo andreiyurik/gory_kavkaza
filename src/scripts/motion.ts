@@ -126,7 +126,7 @@ function initReveals() {
       duration: 0.9,
       ease: "power3.out",
       delay: Number(el.dataset.revealDelay ?? 0),
-      scrollTrigger: { trigger: el, start: "top 90%", once: true },
+      scrollTrigger: el.closest("[data-flight-intro]") ? undefined : { trigger: el, start: "top 90%", once: true },
     });
   });
 }
@@ -184,9 +184,49 @@ function initCounters() {
   });
 }
 
-function initAltimeter() {
+function canFly() {
+  try {
+    return Boolean(document.createElement("canvas").getContext("webgl2"));
+  } catch {
+    return false;
+  }
+}
+
+function initFlight() {
+  const hero = document.querySelector<HTMLElement>("[data-flight]");
+  if (!hero || !canFly()) return false;
   const meter = document.querySelector<HTMLElement>("[data-altimeter]");
-  if (!meter) return;
+  const fill = meter?.querySelector<HTMLElement>("[data-altimeter-fill]");
+  const value = meter?.querySelector<HTMLElement>("[data-altimeter-value]");
+  hero.classList.add("is-flying");
+  if (meter) {
+    ScrollTrigger.create({
+      trigger: hero,
+      start: "top top",
+      end: "bottom top",
+      onRefresh: (self) => gsap.set(meter, { autoAlpha: self.isActive ? 1 : 0 }),
+      onToggle: (self) => gsap.to(meter, { autoAlpha: self.isActive ? 1 : 0, duration: 0.5, overwrite: true }),
+    });
+  }
+  import("./flight")
+    .then(({ mountFlight }) =>
+      mountFlight(hero, {
+        onAltitude: (metres, fraction) => {
+          if (fill) fill.style.transform = `scaleY(${fraction})`;
+          if (value) value.textContent = formatInt(metres);
+        },
+      }),
+    )
+    .catch(() => {
+      hero.classList.remove("is-flying");
+      ScrollTrigger.refresh();
+    });
+  return true;
+}
+
+function initAltimeter(flying: boolean) {
+  const meter = document.querySelector<HTMLElement>("[data-altimeter]");
+  if (!meter || flying) return;
   const fill = meter.querySelector<HTMLElement>("[data-altimeter-fill]");
   const value = meter.querySelector<HTMLElement>("[data-altimeter-value]");
   const max = Number(document.body.dataset.altitudeMax ?? 5000);
@@ -203,32 +243,19 @@ function initAltimeter() {
 
 function initPeaks() {
   all("[data-peaks]").forEach((chart) => {
-    const peaks = all(".peak", chart);
-    gsap.set(peaks, { scaleY: 0 });
-    gsap.to(peaks, {
-      scaleY: 1,
-      duration: 1.8,
-      ease: "expo.out",
-      stagger: 0.12,
-      scrollTrigger: { trigger: chart, start: "top 70%", once: true },
+    const links = all("[data-peak]", chart);
+    const home = chart.dataset.peaksDefault ?? "0";
+    const select = (index: string) => links.forEach((link) => link.classList.toggle("is-active", link.dataset.peak === index));
+    links.forEach((link) => {
+      const index = link.dataset.peak ?? home;
+      link.addEventListener("pointerenter", () => select(index));
+      link.addEventListener("focus", () => select(index));
     });
-    const labels = all(".peak__label, .peak__alt", chart);
-    gsap.set(labels, { opacity: 0 });
-    gsap.to(labels, {
-      opacity: 1,
-      duration: 0.8,
-      stagger: 0.06,
-      delay: 0.9,
-      scrollTrigger: { trigger: chart, start: "top 70%", once: true },
-    });
-    all("[data-fill]", chart).forEach((line) => {
-      gsap.from(line, {
-        attr: { "stroke-dashoffset": 1200 },
-        duration: 2.4,
-        ease: "power2.out",
-        scrollTrigger: { trigger: chart, start: "top 70%", once: true },
-      });
-    });
+    chart.addEventListener("pointerleave", () => select(home));
+    if (reduced) return;
+    const trigger = { trigger: chart, start: "top 70%", once: true };
+    gsap.from(all(".peak", chart), { scaleY: 0, duration: 1.8, ease: "expo.out", stagger: 0.1, scrollTrigger: trigger });
+    gsap.from(all(".peak-cell", chart), { opacity: 0, y: 24, duration: 0.9, ease: "power3.out", stagger: 0.05, delay: 0.5, scrollTrigger: trigger });
   });
 }
 
@@ -297,6 +324,129 @@ function initCalendar() {
   });
   all("[data-pips]").forEach((pips) => {
     gsap.from(all("i", pips), { scaleX: 0, duration: 0.6, stagger: 0.1, delay: 0.8, ease: "power3.out" });
+  });
+}
+
+function initDock() {
+  const dock = document.querySelector<HTMLElement>("[data-dock]");
+  const toggle = dock?.querySelector<HTMLButtonElement>("[data-dock-toggle]");
+  const list = dock?.querySelector<HTMLElement>("[data-dock-list]");
+  if (!dock || !toggle || !list) return;
+  const items = all("[data-dock-item]", list);
+  const reveal = gsap
+    .timeline({ paused: true, defaults: { duration: reduced ? 0 : 0.45, ease: "expo.out" } })
+    .set(list, { visibility: "visible" })
+    .fromTo(items, { autoAlpha: 0, y: 18, scale: 0.92 }, { autoAlpha: 1, y: 0, scale: 1, stagger: { each: reduced ? 0 : 0.06, from: "end" } });
+  const setOpen = (open: boolean) => {
+    dock.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) reveal.play();
+    else reveal.reverse();
+  };
+  const hoverable = matchMedia("(hover: hover)").matches;
+  toggle.addEventListener("click", () => setOpen(hoverable || !dock.classList.contains("is-open")));
+  document.addEventListener("click", (event) => {
+    if (!dock.contains(event.target as Node)) setOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setOpen(false);
+  });
+  if (hoverable) {
+    dock.addEventListener("mouseenter", () => setOpen(true));
+    dock.addEventListener("mouseleave", () => setOpen(false));
+  }
+  const footer = document.querySelector(".site-footer");
+  if (footer) {
+    ScrollTrigger.create({
+      trigger: footer,
+      start: "top 80%",
+      onToggle: (self) => {
+        if (self.isActive) setOpen(false);
+        gsap.to(dock, { autoAlpha: self.isActive ? 0 : 1, duration: 0.4, overwrite: true });
+      },
+    });
+  }
+}
+
+function initSound() {
+  all("[data-sound]").forEach((box) => {
+    const toggle = box.querySelector<HTMLButtonElement>("[data-sound-toggle]");
+    const menu = box.querySelector<HTMLElement>("[data-sound-menu]");
+    const label = box.querySelector<HTMLElement>("[data-sound-label]");
+    if (!toggle || !menu) return;
+    const options = all<HTMLButtonElement>("[data-sound-scene]", menu);
+    const bars = all("i", toggle);
+    const pulse = gsap.to(bars, {
+      scaleY: () => gsap.utils.random(0.45, 1),
+      duration: 0.42,
+      ease: "sine.inOut",
+      stagger: { each: 0.07, repeat: -1, yoyo: true, repeatRefresh: true },
+      paused: true,
+    });
+    const setOpen = (open: boolean) => {
+      box.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    };
+    toggle.addEventListener("click", () => setOpen(!box.classList.contains("is-open")));
+    document.addEventListener("click", (event) => {
+      if (!box.contains(event.target as Node)) setOpen(false);
+    });
+    options.forEach((option) => {
+      option.addEventListener("click", async () => {
+        const scene = option.dataset.soundScene || null;
+        const { playScene } = await import("./sound");
+        playScene(scene as "wind" | "fire" | "rain" | null);
+        options.forEach((other) => other.setAttribute("aria-checked", String(other === option)));
+        box.classList.toggle("is-playing", Boolean(scene));
+        if (label) label.textContent = scene ? (option.textContent ?? "Звук") : "Звук";
+        if (scene && !reduced) pulse.play();
+        else {
+          pulse.pause();
+          gsap.to(bars, { scaleY: scene ? 0.8 : 0.25, duration: 0.4 });
+        }
+        setOpen(false);
+      });
+    });
+  });
+}
+
+function initDepth() {
+  all<HTMLElement | SVGElement>("[data-depth]").forEach((el) => {
+    const travel = Number((el as HTMLElement).dataset.depth) * 600;
+    gsap.fromTo(
+      el,
+      { y: travel },
+      { y: -travel, ease: "none", scrollTrigger: { trigger: el.closest("section") ?? el, start: "top bottom", end: "bottom top", scrub: true } },
+    );
+  });
+  all("[data-drift]").forEach((el) => {
+    gsap.fromTo(el, { xPercent: 4 }, { xPercent: -9, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
+  });
+  all<SVGPathElement>("[data-draw]").forEach((path) => {
+    gsap.fromTo(
+      path,
+      { strokeDashoffset: 1 },
+      { strokeDashoffset: 0, duration: 1.8, ease: "power2.inOut", scrollTrigger: { trigger: path.closest("svg"), start: "top 85%", once: true } },
+    );
+  });
+}
+
+function initScale() {
+  all("[data-scale]").forEach((section) => {
+    const trigger = { trigger: section.querySelector("svg"), start: "top 75%", once: true };
+    gsap.from(all("[data-scale-ridge]", section), { opacity: 0, y: 60, duration: 1.6, ease: "expo.out", scrollTrigger: trigger });
+    all(".scale__tower", section).forEach((tower, index) => {
+      gsap.from(all("[data-scale-unit]", tower), {
+        opacity: 0,
+        y: -26,
+        duration: 0.5,
+        ease: "power3.out",
+        stagger: 0.07,
+        delay: 0.3 + index * 0.25,
+        scrollTrigger: trigger,
+      });
+      gsap.from(all("text", tower), { opacity: 0, duration: 0.8, delay: 1.2 + index * 0.25, scrollTrigger: trigger });
+    });
   });
 }
 
@@ -409,6 +559,9 @@ function initTourSelectPreset() {
 }
 
 initHeader();
+initDock();
+initSound();
+initPeaks();
 initReviews();
 initFilters();
 initOrderForm();
@@ -416,14 +569,16 @@ initLightbox();
 initTourSelectPreset();
 
 if (!reduced) {
+  const flying = initFlight();
   initSmoothScroll();
   initSplitHeadings();
   initReveals();
   initParallax();
+  initDepth();
+  initScale();
   initManifesto();
   initCounters();
-  initAltimeter();
-  initPeaks();
+  initAltimeter(flying);
   initRail();
   initTimeline();
   initCalendar();

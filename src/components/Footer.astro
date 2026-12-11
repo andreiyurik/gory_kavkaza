@@ -1,12 +1,29 @@
 ---
 import Icon from "./Icon.astro";
+import Brand from "./Brand.astro";
 import site from "../data/site.json";
 import { groups } from "../lib/media";
+import { socials } from "../lib/socials";
 
 const c = site.contacts;
 ---
 <footer class="site-footer">
   <div class="wrap">
+    <div class="footer__social">
+      <p class="eyebrow">Будьте на связи</p>
+      <ul class="social-tiles">
+        {socials.map((s) => (
+          <li>
+            <a class:list={["social-tile", `social-tile--${s.key}`]} href={s.url} target="_blank" rel="noopener">
+              <span class:list={["badge", `badge--${s.key}`, "social-tile__icon"]}><Brand name={s.key} /></span>
+              <span class="social-tile__name">{s.label}</span>
+              <span class="social-tile__handle">{s.handle}</span>
+              <span class="social-tile__arrow"><Icon name="arrow" /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
     <div class="footer__grid">
       <div class="footer__brand">
         <a class="brand" href="/">Горы Кавказа</a>
@@ -35,7 +52,6 @@ const c = site.contacts;
         <ul>
           {c.phones.map((p) => <li><a href={`tel:${p.href}`}>{p.display} <small>({p.label})</small></a></li>)}
           <li><a href={`mailto:${c.email}`}>{c.email}</a></li>
-          <li><a href={c.telegram.url} rel="noopener">Telegram</a> · <a href={c.instagram.url} rel="noopener">Instagram</a> · <a href={c.vk.url} rel="noopener">VK</a></li>
           {c.offices.map((o) => <li><a href={o.map} rel="noopener">{o.city}, {o.address}</a></li>)}
         </ul>
       </div>

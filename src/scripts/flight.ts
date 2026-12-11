@@ -1,0 +1,579 @@
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  AdditiveBlending,
+  BackSide,
+  BufferAttribute,
+  BufferGeometry,
+  CatmullRomCurve3,
+  Color,
+  DataTexture,
+  DoubleSide,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  Mesh,
+  NoColorSpace,
+  PerspectiveCamera,
+  Points,
+  RGBAFormat,
+  RepeatWrapping,
+  Scene,
+  ShaderMaterial,
+  SphereGeometry,
+  Texture,
+  UnsignedByteType,
+  TubeGeometry,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from "three";
+import terrain from "../data/terrain.json";
+import { setWindStrength } from "./sound";
+import {
+  beaconFragment,
+  beaconVertex,
+  routeFragment,
+  routeVertex,
+  skyFragment,
+  skyVertex,
+  snowFragment,
+  snowVertex,
+  terrainFragment,
+  terrainVertex,
+} from "./flight-shaders";
+
+export interface FlightHooks {
+  onAltitude(metres: number, fraction: number): void;
+}
+
+interface HeightField {
+  size: number;
+  metres: Float32Array;
+}
+
+interface Stop {
+  element: HTMLElement;
+  position: Vector3;
+  along: number;
+  alt: number;
+  shown: boolean;
+}
+
+const EXAGGERATION = terrain.exaggeration;
+const SIZE = terrain.sizeKm;
+const ROUTE_START = 0.1;
+const ROUTE_END = 0.86;
+const FINALE_START = 0.84;
+const SEA_LEVEL = 3.25;
+const ROUTE_RADIUS = 0.016;
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
+async function loadBitmap(url: string) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(url);
+  return createImageBitmap(await response.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+}
+
+async function loadHeightField(): Promise<HeightField> {
+  const bitmap = await loadBitmap(terrain.heightMap);
+  const size = bitmap.width;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) throw new Error("2d");
+  context.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  const pixels = context.getImageData(0, 0, size, size).data;
+  const metres = new Float32Array(size * size);
+  const span = terrain.maxM - terrain.minM;
+  for (let i = 0; i < metres.length; i++) {
+    metres[i] = terrain.minM + ((pixels[i * 4] * 256 + pixels[i * 4 + 1]) / 65535) * span;
+  }
+  return { size, metres };
+}
+
+function sampleMetres(field: HeightField, u: number, v: number) {
+  const last = field.size - 1;
+  const x = clamp01(u) * last;
+  const y = clamp01(v) * last;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const x1 = Math.min(x0 + 1, last);
+  const y1 = Math.min(y0 + 1, last);
+  const fx = x - x0;
+  const fy = y - y0;
+  const at = (cx: number, cy: number) => field.metres[cy * field.size + cx];
+  return mix(mix(at(x0, y0), at(x1, y0), fx), mix(at(x0, y1), at(x1, y1), fx), fy);
+}
+
+const groundY = (field: HeightField, x: number, z: number) =>
+  (sampleMetres(field, x / SIZE + 0.5, z / SIZE + 0.5) / 1000) * EXAGGERATION;
+
+const worldFromUv = (field: HeightField, u: number, v: number, lift = 0) => {
+  const x = (u - 0.5) * SIZE;
+  const z = (v - 0.5) * SIZE;
+  return new Vector3(x, groundY(field, x, z) + lift, z);
+};
+
+function buildTerrainGeometry(field: HeightField, segments: number) {
+  const side = segments + 1;
+  const positions = new Float32Array(side * side * 3);
+  const uvs = new Float32Array(side * side * 2);
+  for (let j = 0; j < side; j++) {
+    for (let i = 0; i < side; i++) {
+      const u = i / segments;
+      const v = j / segments;
+      const index = j * side + i;
+      const point = worldFromUv(field, u, v);
+      positions.set([point.x, point.y, point.z], index * 3);
+      uvs.set([u, v], index * 2);
+    }
+  }
+  const indices = new Uint32Array(segments * segments * 6);
+  let cursor = 0;
+  for (let j = 0; j < segments; j++) {
+    for (let i = 0; i < segments; i++) {
+      const a = j * side + i;
+      const b = a + 1;
+      const c = a + side;
+      const d = c + 1;
+      indices.set([a, c, b, b, c, d], cursor);
+      cursor += 6;
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new BufferAttribute(uvs, 2));
+  geometry.setIndex(new BufferAttribute(indices, 1));
+  return geometry;
+}
+
+function buildNoiseTexture() {
+  const size = 256;
+  const data = new Uint8Array(size * size * 4);
+  for (let channel = 0; channel < 2; channel++) {
+    const layers = [8, 16, 32, 64, 128].map((cells) => ({
+      cells,
+      lattice: Float32Array.from({ length: cells * cells }, () => Math.random()),
+    }));
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        let sum = 0;
+        let amplitude = 0.5;
+        for (const { cells, lattice } of layers) {
+          const fx = (x / size) * cells;
+          const fy = (y / size) * cells;
+          const x0 = Math.floor(fx);
+          const y0 = Math.floor(fy);
+          const tx = smooth(fx - x0);
+          const ty = smooth(fy - y0);
+          const at = (cx: number, cy: number) => lattice[(cy % cells) * cells + (cx % cells)];
+          sum += amplitude * mix(mix(at(x0, y0), at(x0 + 1, y0), tx), mix(at(x0, y0 + 1), at(x0 + 1, y0 + 1), tx), ty);
+          amplitude *= 0.5;
+        }
+        data[(y * size + x) * 4 + channel] = Math.round(clamp01(sum / 0.96875) * 255);
+      }
+    }
+  }
+  const texture = new DataTexture(data, size, size, RGBAFormat, UnsignedByteType);
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.minFilter = LinearMipmapLinearFilter;
+  texture.magFilter = LinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+async function loadShadingTexture() {
+  const texture = new Texture(await loadBitmap(terrain.shadingMap));
+  texture.colorSpace = NoColorSpace;
+  texture.flipY = false;
+  texture.generateMipmaps = false;
+  texture.minFilter = LinearFilter;
+  texture.magFilter = LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function buildRoute(field: HeightField) {
+  const points: Vector3[] = [];
+  const marks: number[] = [];
+  const perLeg = 14;
+  terrain.route.forEach((stop, index) => {
+    marks.push(points.length);
+    const next = terrain.route[index + 1];
+    if (!next) {
+      points.push(worldFromUv(field, stop.u, stop.v, 0.035));
+      return;
+    }
+    for (let step = 0; step < perLeg; step++) {
+      const t = step / perLeg;
+      points.push(worldFromUv(field, mix(stop.u, next.u, t), mix(stop.v, next.v, t), 0.035));
+    }
+  });
+  const lengths = [0];
+  for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + points[i].distanceTo(points[i - 1]));
+  const total = lengths[lengths.length - 1];
+  const curve = new CatmullRomCurve3(points, false, "centripetal");
+  const alongs = marks.map((mark) => lengths[mark] / total);
+  return { curve, alongs };
+}
+
+function altitudeAlong(alongs: number[], along: number) {
+  const stops = terrain.route;
+  for (let i = 1; i < stops.length; i++) {
+    if (along <= alongs[i]) {
+      const local = (along - alongs[i - 1]) / (alongs[i] - alongs[i - 1]);
+      return mix(stops[i - 1].alt, stops[i].alt, clamp01(local));
+    }
+  }
+  return stops[stops.length - 1].alt;
+}
+
+function buildSnow(count: number) {
+  const positions = new Float32Array(count * 3);
+  const sizes = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    positions.set([Math.random(), Math.random(), Math.random()], i * 3);
+    sizes[i] = 0.25 + Math.random() ** 2.4 * 0.75;
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(positions, 3));
+  geometry.setAttribute("aSize", new BufferAttribute(sizes, 1));
+  return geometry;
+}
+
+export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
+  const stage = hero.querySelector<HTMLElement>("[data-flight-stage]");
+  const canvas = hero.querySelector<HTMLCanvasElement>("[data-flight-canvas]");
+  if (!stage || !canvas) throw new Error("stage");
+
+  const compact = matchMedia("(max-width: 820px), (pointer: coarse)").matches;
+  const [field, shading] = await Promise.all([loadHeightField(), loadShadingTexture()]);
+
+  const renderer = new WebGLRenderer({ canvas, antialias: !compact, powerPreference: "high-performance" });
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(40, 1, 0.02, 400);
+
+  const shared = {
+    uSunDir: { value: new Vector3() },
+    uDay: { value: 0 },
+    uTime: { value: 0 },
+    uWindOffset: { value: new Vector2() },
+    uSeaLevel: { value: SEA_LEVEL * EXAGGERATION },
+    uNoise: { value: buildNoiseTexture() },
+  };
+
+  const sky = new Mesh(
+    new SphereGeometry(200, 48, 24),
+    new ShaderMaterial({
+      vertexShader: skyVertex,
+      fragmentShader: skyFragment,
+      uniforms: shared,
+      side: BackSide,
+      depthWrite: false,
+    }),
+  );
+  sky.frustumCulled = false;
+  sky.renderOrder = -1;
+  scene.add(sky);
+
+  const terrainUniforms = {
+    ...shared,
+    uShading: { value: shading },
+    uExaggeration: { value: EXAGGERATION },
+    uFogBase: { value: (SEA_LEVEL - 0.25) * EXAGGERATION },
+    uFogDensity: { value: 0.5 },
+    uWindDir: { value: new Vector2() },
+  };
+  const land = new Mesh(
+    buildTerrainGeometry(field, compact ? 224 : 400),
+    new ShaderMaterial({
+      vertexShader: terrainVertex,
+      fragmentShader: terrainFragment,
+      uniforms: terrainUniforms,
+      side: DoubleSide,
+    }),
+  );
+  land.frustumCulled = false;
+  scene.add(land);
+
+  const route = buildRoute(field);
+  const glow = new Color(getComputedStyle(document.documentElement).getPropertyValue("--sun").trim() || "#ffc766");
+  const routeUniforms = {
+    uReveal: { value: 0 },
+    uOpacity: { value: 1 },
+    uColor: { value: glow },
+    uRadius: { value: ROUTE_RADIUS },
+    uThickness: { value: 0.002 },
+  };
+  const trail = new Mesh(
+    new TubeGeometry(route.curve, 520, ROUTE_RADIUS, 6, false),
+    new ShaderMaterial({
+      vertexShader: routeVertex,
+      fragmentShader: routeFragment,
+      uniforms: routeUniforms,
+      transparent: true,
+    }),
+  );
+  trail.frustumCulled = false;
+  scene.add(trail);
+
+  const beaconGeometry = new BufferGeometry();
+  beaconGeometry.setAttribute("position", new BufferAttribute(new Float32Array(3), 3));
+  const beaconUniforms = { uPixels: { value: 46 }, uColor: { value: glow }, uOpacity: { value: 0 } };
+  const beacon = new Points(
+    beaconGeometry,
+    new ShaderMaterial({
+      vertexShader: beaconVertex,
+      fragmentShader: beaconFragment,
+      uniforms: beaconUniforms,
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      blending: AdditiveBlending,
+    }),
+  );
+  beacon.frustumCulled = false;
+  scene.add(beacon);
+
+  const snowUniforms = {
+    uBox: { value: new Vector3(2.4, 1.7, 2.4) },
+    uDrift: { value: new Vector3() },
+    uScale: { value: 1 },
+    uStreak: { value: new Vector2(1, 0) },
+    uGust: { value: 0 },
+    uTint: { value: new Color(1, 1, 1) },
+  };
+  const snow = new Points(
+    buildSnow(compact ? 1400 : 4200),
+    new ShaderMaterial({
+      vertexShader: snowVertex,
+      fragmentShader: snowFragment,
+      uniforms: snowUniforms,
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+  snow.frustumCulled = false;
+  scene.add(snow);
+
+  const lastStop = terrain.route[terrain.route.length - 1];
+  const summit = worldFromUv(field, lastStop.u, lastStop.v);
+  const lift = (km: number) => km * EXAGGERATION;
+  const introEye = new Vector3(summit.x + 5.4, lift(4.05), summit.z + 15.2);
+  const introGaze = new Vector3(summit.x + 0.4, lift(4.9), summit.z);
+  const finaleEye = new Vector3(summit.x - 2.5, summit.y + lift(0.42), summit.z - 1.55);
+  const finaleGaze = new Vector3(summit.x + 1.6, summit.y - lift(0.16), summit.z + 1.0);
+  const chaseEye = new Vector3();
+  const chaseGaze = new Vector3();
+
+  const stops: Stop[] = Array.from(hero.querySelectorAll<HTMLElement>("[data-flight-stop]")).map((element, index) => {
+    const stop = terrain.route[index];
+    gsap.set(element, { autoAlpha: 0 });
+    return {
+      element,
+      position: worldFromUv(field, stop.u, stop.v, 0.06),
+      along: route.alongs[index],
+      alt: stop.alt,
+      shown: false,
+    };
+  });
+
+  const content = hero.querySelector<HTMLElement>("[data-flight-intro]");
+  const finale = hero.querySelector<HTMLElement>("[data-flight-finale]");
+  const scrim = hero.querySelector<HTMLElement>("[data-flight-scrim]");
+  if (finale) gsap.set(finale, { autoAlpha: 0, y: 40 });
+
+  const state = { target: 0, progress: 0, velocity: 0, pointerX: 0, pointerY: 0, swayX: 0, swayY: 0, active: true };
+  const size = new Vector2();
+  const eye = new Vector3();
+  const gaze = new Vector3();
+  const projected = new Vector3();
+  const wind = new Vector3(0.9, -0.16, -0.38).normalize();
+  const windView = new Vector3();
+  const head = new Vector3();
+  shared.uSunDir.value.fromArray(terrain.sun).normalize();
+  terrainUniforms.uWindDir.value.set(wind.x, wind.z).normalize();
+  let finaleShown = false;
+  const maxRatio = Math.min(devicePixelRatio, compact ? 1.25 : 1.5);
+  let ratio = maxRatio;
+  let slowFrames = 0;
+
+  const resize = () => {
+    const width = stage.clientWidth;
+    const height = stage.clientHeight;
+    if (!width || !height) return;
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(width, height, false);
+    renderer.getDrawingBufferSize(size);
+    camera.aspect = width / height;
+    camera.fov = width < height ? 58 : 40;
+    camera.updateProjectionMatrix();
+    snowUniforms.uScale.value = size.y * 0.019;
+    routeUniforms.uThickness.value = (2.6 * renderer.getPixelRatio() * Math.tan((camera.fov * Math.PI) / 360)) / size.y;
+    beaconUniforms.uPixels.value = 46 * renderer.getPixelRatio();
+  };
+  new ResizeObserver(resize).observe(stage);
+  resize();
+
+  ScrollTrigger.create({
+    trigger: hero,
+    start: "top top",
+    end: "bottom bottom",
+    onUpdate: (self) => {
+      state.target = self.progress;
+    },
+  });
+  ScrollTrigger.create({
+    trigger: hero,
+    start: "top bottom",
+    end: "bottom top",
+    onToggle: (self) => {
+      state.active = self.isActive;
+    },
+  });
+
+  if (content) {
+    gsap.to(content, {
+      autoAlpha: 0,
+      y: -70,
+      ease: "none",
+      scrollTrigger: { trigger: hero, start: "top top", end: () => `+=${innerHeight * 0.55}`, scrub: true },
+    });
+  }
+  if (scrim) {
+    gsap.to(scrim, {
+      opacity: 0,
+      ease: "none",
+      scrollTrigger: { trigger: hero, start: "top top", end: () => `+=${innerHeight * 0.8}`, scrub: true },
+    });
+  }
+  gsap.fromTo(
+    stage,
+    { "--seam": 0 },
+    {
+      "--seam": 1,
+      ease: "none",
+      scrollTrigger: { trigger: hero, start: () => `bottom bottom+=${innerHeight * 0.9}`, end: "bottom bottom", scrub: true },
+    },
+  );
+
+  if (!compact) {
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        state.pointerX = (event.clientX / innerWidth) * 2 - 1;
+        state.pointerY = (event.clientY / innerHeight) * 2 - 1;
+      },
+      { passive: true },
+    );
+  }
+
+  const placeStops = (along: number, finaleMix: number) => {
+    const reached = stops.reduce((count, stop) => (along >= stop.along - 0.004 ? count + 1 : count), 0);
+    stops.forEach((stop, index) => {
+      projected.copy(stop.position).project(camera);
+      const inFrame = projected.z < 1 && Math.abs(projected.x) < 0.92 && projected.y > -0.8 && projected.y < 0.86;
+      const recent = index <= reached && index >= reached - 2;
+      const visible = recent && inFrame && finaleMix < 0.5 && along > 0;
+      const x = (projected.x * 0.5 + 0.5) * stage.clientWidth;
+      const y = (-projected.y * 0.5 + 0.5) * stage.clientHeight;
+      stop.element.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      if (visible !== stop.shown) {
+        stop.shown = visible;
+        gsap.to(stop.element, { autoAlpha: visible ? 1 : 0, duration: visible ? 0.7 : 0.35, ease: "power2.out", overwrite: true });
+      }
+    });
+  };
+
+  const frame = (time: number, deltaMs: number) => {
+    if (!state.active || document.hidden) return;
+    const delta = Math.min(deltaMs / 1000, 0.05);
+    slowFrames = deltaMs > 24 ? slowFrames + 1 : Math.max(0, slowFrames - 2);
+    if (slowFrames > 24 && ratio > 0.7) {
+      ratio = Math.max(0.7, ratio * 0.82);
+      slowFrames = 0;
+      resize();
+    }
+    const previous = state.progress;
+    state.progress += (state.target - state.progress) * Math.min(1, delta * 5.5);
+    state.velocity = mix(state.velocity, Math.abs(state.progress - previous) / Math.max(delta, 0.001), 0.12);
+    const p = state.progress;
+    const gust = clamp01(state.velocity * 6) + (Math.sin(time * 0.37) * 0.5 + 0.5) * 0.35 * (Math.sin(time * 0.11) * 0.5 + 0.5);
+
+    const along = clamp01((p - ROUTE_START) / (ROUTE_END - ROUTE_START));
+    const finaleMix = clamp01((p - ROUTE_END + 0.04) / (1 - ROUTE_END));
+    const day = 0.3 + smooth(clamp01(p * 1.05)) * 0.5;
+
+    route.curve.getPointAt(along, head);
+    const closeIn = smooth(along);
+    chaseEye.set(head.x + mix(1.9, 1.15, closeIn), head.y + mix(1.15, 0.7, closeIn), head.z + mix(4.3, 2.5, closeIn));
+    chaseGaze.copy(head).lerp(summit, mix(0.22, 0.1, closeIn));
+    chaseGaze.y += 0.3;
+    const takeOff = smooth(clamp01(p / 0.24));
+    eye.copy(introEye).lerp(chaseEye, takeOff).lerp(finaleEye, smooth(finaleMix));
+    gaze.copy(introGaze).lerp(chaseGaze, takeOff).lerp(finaleGaze, smooth(finaleMix));
+    state.swayX += (state.pointerX - state.swayX) * Math.min(1, delta * 2.2);
+    state.swayY += (state.pointerY - state.swayY) * Math.min(1, delta * 2.2);
+    eye.x += state.swayX * 0.22 + Math.sin(time * 0.23) * 0.05;
+    eye.y += -state.swayY * 0.1 + Math.sin(time * 0.31 + 1.7) * 0.03;
+    eye.z += Math.cos(time * 0.19) * 0.05;
+    eye.y = Math.max(eye.y, groundY(field, eye.x, eye.z) + 0.32);
+    camera.position.copy(eye);
+    camera.lookAt(gaze);
+    camera.rotateZ(Math.sin(time * 0.27) * 0.004 + state.swayX * -0.006);
+    camera.updateMatrixWorld();
+    sky.position.copy(eye);
+
+    shared.uTime.value = time;
+    shared.uDay.value = day;
+    const push = delta * (0.16 + gust * 0.5);
+    shared.uWindOffset.value.x -= wind.x * push;
+    shared.uWindOffset.value.y -= wind.z * push;
+    terrainUniforms.uFogDensity.value = mix(0.55, 0.42, day);
+
+    const flurry = delta * (0.5 + gust * 1.6);
+    snowUniforms.uDrift.value.addScaledVector(wind, flurry);
+    snowUniforms.uGust.value = 0.35 + gust * 0.65;
+    windView.copy(wind).transformDirection(camera.matrixWorldInverse);
+    const streak = Math.hypot(windView.x, windView.y) || 1;
+    snowUniforms.uStreak.value.set(windView.x / streak, -windView.y / streak);
+    snowUniforms.uTint.value.setRGB(1, mix(0.86, 0.96, day), mix(0.78, 0.92, day));
+
+    routeUniforms.uReveal.value = along;
+    beaconGeometry.attributes.position.setXYZ(0, head.x, head.y, head.z);
+    beaconGeometry.attributes.position.needsUpdate = true;
+    beaconUniforms.uOpacity.value = clamp01(along * 40) * (1 - finaleMix);
+    routeUniforms.uOpacity.value = 1 - finaleMix;
+
+    placeStops(along, finaleMix);
+    const metres = altitudeAlong(route.alongs, along);
+    hooks.onAltitude(metres, along);
+    setWindStrength(0.25 + along * 0.4 + gust * 0.35);
+
+    const showFinale = p > FINALE_START;
+    if (finale && showFinale !== finaleShown) {
+      finaleShown = showFinale;
+      gsap.to(finale, {
+        autoAlpha: showFinale ? 1 : 0,
+        y: showFinale ? 0 : 40,
+        duration: showFinale ? 1.2 : 0.4,
+        ease: "expo.out",
+        overwrite: true,
+      });
+    }
+
+    renderer.render(scene, camera);
+  };
+
+  gsap.ticker.add(frame);
+  frame(0, 16);
+  gsap.to(canvas, { opacity: 1, duration: 1.8, ease: "power2.out" });
+  ScrollTrigger.refresh();
+}

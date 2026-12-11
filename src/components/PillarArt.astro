@@ -1,0 +1,30 @@
+---
+interface Props {
+  index: number;
+}
+const { index } = Astro.props;
+const drawings = [
+  [
+    "M52 10h22a26 26 0 0 1 26 26v50a30 30 0 0 1-30 30H56a30 30 0 0 1-30-30V36a26 26 0 0 1 26-26Z",
+    "M56 28h14a12 12 0 0 1 12 12v46a14 14 0 0 1-14 14H58a14 14 0 0 1-14-14V40a12 12 0 0 1 12-12Z",
+    "M20 48h30M20 78h30",
+    "M20 48v30",
+  ],
+  [
+    "M14 104 60 22l46 82Z",
+    "M60 22v82",
+    "M60 62 44 104M60 62l16 42",
+    "M4 104h112",
+    "M92 20v8M88 24h8M22 34v6M19 37h6",
+  ],
+  [
+    "M6 108 44 44l14 20 16-30 40 74Z",
+    "M74 34V10l18 7-18 7",
+    "M30 108c8-12 10-18 18-24s10-14 18-22 6-14 8-20",
+    "M36 58l8-14 6 8",
+  ],
+];
+---
+<svg class="pillar__art" viewBox="0 0 120 124" fill="none" aria-hidden="true" data-depth="0.08">
+  {drawings[index % drawings.length].map((d) => <path d={d} pathLength="1" data-draw />)}
+</svg>

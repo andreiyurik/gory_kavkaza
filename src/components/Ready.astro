@@ -1,0 +1,45 @@
+---
+import Icon from "./Icon.astro";
+
+const answers = [
+  {
+    question: "У меня нет опыта",
+    title: "Опыт не нужен",
+    text: "Программы «комфорт» и «стандарт» рассчитаны на первое восхождение. Всему, что нужно на маршруте, гиды учат на месте.",
+  },
+  {
+    question: "А если не хватит сил?",
+    title: "Высоту набираем по шагам",
+    text: "Первые дни уходят на акклиматизацию: водопад Девичьи Косы, Чегет, выход на 4 200 м. К вершине вы идёте уже подготовленными.",
+  },
+  {
+    question: "Это опасно?",
+    title: "Гид рядом весь маршрут",
+    text: "Наши гиды ежегодно проходят обучение в альпинистских лагерях и владеют навыками первой помощи.",
+  },
+  {
+    question: "Сколько всего покупать?",
+    title: "Всё уже организовано",
+    text: "Трансфер из Пятигорска, гостиница, приют, питание и групповое снаряжение включены. Личное снаряжение можно взять у нас в аренду.",
+  },
+];
+---
+<section class="section section--light ready" aria-labelledby="ready-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Первое восхождение</p>
+      <h2 class="display h-lg" id="ready-title" data-split>Справлюсь <em>ли я?</em></h2>
+      <p class="lead" data-reveal>Четыре вопроса, которые задаёт каждый новичок, и наши ответы на них.</p>
+    </div>
+    <ol class="ready__grid">
+      {answers.map((item, i) => (
+        <li class="ready__card" data-reveal data-reveal-delay={i * 0.08}>
+          <p class="ready__question">{item.question}</p>
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </li>
+      ))}
+    </ol>
+    <a class="btn" href="/tours/elbrus-south-comf/" data-reveal>Программа для новичков <Icon name="arrow" /></a>
+  </div>
+</section>

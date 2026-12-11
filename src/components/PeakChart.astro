@@ -1,39 +1,51 @@
 ---
+import Icon from "./Icon.astro";
 import { tours } from "../lib/media";
 
 const peakDefs = [
-  { key: "Карстенз", name: "Пирамида Карстенз", test: (s: string) => s === "pir-car", href: "/tours/pir-car/" },
-  { key: "Казбек", name: "Казбек", test: (s: string) => s.startsWith("kazbek"), href: "/tours/?group=kazbek" },
-  { key: "Арарат", name: "Арарат", test: (s: string) => s.startsWith("ararat"), href: "/tours/?group=ararat" },
-  { key: "Дыхтау", name: "Дыхтау", test: (s: string) => s === "dihaty", href: "/tours/dihaty/" },
-  { key: "Эльбрус", name: "Эльбрус", test: (s: string) => s.startsWith("elbrus"), href: "/tours/?group=elbrus" },
-  { key: "Килиманджаро", name: "Килиманджаро", test: (s: string) => s === "kili", href: "/tours/kili/" },
-  { key: "Мера Пик", name: "Мера Пик", test: (s: string) => s === "mera", href: "/tours/mera/" },
-  { key: "Ама-Даблам", name: "Ама-Даблам", test: (s: string) => s === "ama", href: "/tours/ama/" },
-  { key: "Хан-Тенгри", name: "Хан-Тенгри", test: (s: string) => s === "hantengri", href: "/tours/hantengri/" },
-  { key: "Пик Ленина", name: "Пик Ленина", test: (s: string) => s === "leninspik", href: "/tours/leninspik/" },
+  { name: "Карстенз", test: (s: string) => s === "pir-car", href: "/tours/pir-car/" },
+  { name: "Казбек", test: (s: string) => s.startsWith("kazbek"), href: "/tours/?group=kazbek" },
+  { name: "Арарат", test: (s: string) => s.startsWith("ararat"), href: "/tours/?group=ararat" },
+  { name: "Дыхтау", test: (s: string) => s === "dihaty", href: "/tours/dihaty/" },
+  { name: "Эльбрус", test: (s: string) => s.startsWith("elbrus"), href: "/tours/?group=elbrus" },
+  { name: "Килиманджаро", test: (s: string) => s === "kili", href: "/tours/kili/" },
+  { name: "Мера Пик", test: (s: string) => s === "mera", href: "/tours/mera/" },
+  { name: "Ама-Даблам", test: (s: string) => s === "ama", href: "/tours/ama/" },
+  { name: "Хан-Тенгри", test: (s: string) => s === "hantengri", href: "/tours/hantengri/" },
+  { name: "Пик Ленина", test: (s: string) => s === "leninspik", href: "/tours/leninspik/" },
 ];
+
+const plural = (n: number) => {
+  const tail = n % 100;
+  if (tail >= 11 && tail <= 14) return "туров";
+  if (n % 10 === 1) return "тур";
+  return n % 10 >= 2 && n % 10 <= 4 ? "тура" : "туров";
+};
+const metres = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
 const peaks = peakDefs
   .map((def) => {
-    const match = tours.find((t) => def.test(t.slug));
-    return match ? { ...def, altitude: match.altitude } : null;
+    const matches = tours.filter((t) => def.test(t.slug));
+    return matches.length
+      ? { ...def, altitude: matches[0].altitude, region: matches[0].region.split(",").pop()?.trim() ?? "", count: matches.length }
+      : null;
   })
   .filter((p): p is NonNullable<typeof p> => p !== null)
   .sort((a, b) => a.altitude - b.altitude);
 
+const featured = Math.max(0, peaks.findIndex((p) => p.name === "Эльбрус"));
 const W = 1200;
-const base = 470;
-const top = 70;
+const base = 430;
+const top = 56;
 const maxAlt = 8849;
 const scale = (alt: number) => ((base - top) * alt) / maxAlt;
-const step = (W - 140) / (peaks.length - 1);
+const column = W / peaks.length;
 const jitter = (i: number, k: number) => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
 
 const shapes = peaks.map((p, i) => {
-  const cx = 70 + i * step;
+  const cx = (i + 0.5) * column;
   const h = scale(p.altitude);
-  const w = 215 + jitter(i, 1) * 50;
+  const w = 196 + jitter(i, 1) * 44;
   const y = (k: number) => (base - h * k).toFixed(1);
   const x = (k: number) => (cx + w * k).toFixed(1);
   const body = [
@@ -48,45 +60,62 @@ const shapes = peaks.map((p, i) => {
     `${x(0.5)},${base}`,
   ].join(" ");
   const cap = [`${x(-0.09)},${y(0.74)}`, `${x(-0.04)},${y(0.78)}`, `${x(0)},${y(1)}`, `${x(0.07)},${y(0.82)}`, `${x(0.1)},${y(0.72)}`, `${x(0.04)},${y(0.77)}`, `${x(-0.01)},${y(0.73)}`].join(" ");
-  return { ...p, cx, body, cap };
+  return { ...p, cx, summit: base - h, body, cap };
 });
 
-const gridLines = [0, 2000, 4000, 6000, 8000];
+const gridLines = [2000, 4000, 6000, 8000];
 ---
-<div class="peaks__chart" data-peaks>
-  <svg class="peaks__svg" viewBox={`0 0 ${W} 540`} role="img" aria-label="Высоты вершин, на которые мы водим группы">
+<div class="peaks__chart" data-peaks data-peaks-default={featured}>
+  <svg class="peaks__svg" viewBox={`0 0 ${W} ${base + 2}`} aria-hidden="true">
     <defs>
       <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#52667a" />
-        <stop offset="1" stop-color="#17222d" />
+        <stop offset="0" stop-color="#8ea4b6" />
+        <stop offset="0.6" stop-color="#d5dde2" />
+        <stop offset="1" stop-color="#f3ecdf" />
       </linearGradient>
       <linearGradient id="rockHot" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#ff9a52" />
-        <stop offset="1" stop-color="#3a2418" />
+        <stop offset="0" stop-color="#2b74b3" />
+        <stop offset="0.55" stop-color="#6fa8d6" />
+        <stop offset="1" stop-color="#e3ecf2" />
       </linearGradient>
     </defs>
-    <g class="peaks__grid">
+    <g class="peaks__grid" data-depth="0.1">
       {gridLines.map((g) => (
         <>
           <line x1="0" x2={W} y1={base - scale(g)} y2={base - scale(g)} />
-          <text x="0" y={base - scale(g) - 6}>{g === 0 ? "0 м" : `${g.toLocaleString("ru-RU")} м`}</text>
+          <text x="0" y={base - scale(g) - 7}>{metres(g)} м</text>
         </>
       ))}
     </g>
     <g class="peaks__ref">
       <line x1="0" x2={W} y1={top} y2={top} />
-      <text x={W} y={top - 8} text-anchor="end">Эверест · 8 849 м</text>
+      <text x={W} y={top - 9} text-anchor="end">Эверест · 8 849 м</text>
     </g>
-    {shapes.map((s) => (
-      <a href={s.href} aria-label={`${s.name}, ${s.altitude} м`}>
+    {shapes.map((s, i) => (
+      <a class:list={["peak-link", { "is-active": i === featured }]} href={s.href} tabindex="-1" data-peak={i}>
         <g class="peak">
           <polygon class="peak__body" points={s.body} />
           <polygon class="peak__cap" points={s.cap} />
         </g>
-        <text class="peak__label" x={s.cx} y={base + 30}>{s.key}</text>
-        <text class="peak__alt" x={s.cx} y={base + 50}>{s.altitude.toLocaleString("ru-RU")} М</text>
+        <g class="peak__pin">
+          <line x1={s.cx} x2={s.cx} y1={s.summit - 8} y2={s.summit - 44} />
+          <text x={s.cx} y={s.summit - 54}>{metres(s.altitude)} м</text>
+        </g>
       </a>
     ))}
     <line class="peaks__base" x1="0" x2={W} y1={base} y2={base} />
   </svg>
+  <ol class="peaks__nav" style={`--peaks:${peaks.length}`}>
+    {shapes.map((s, i) => (
+      <li>
+        <a class:list={["peak-cell", { "is-active": i === featured }]} href={s.href} data-peak={i}>
+          <span class="peak-cell__arrow"><Icon name="arrow" /></span>
+          <span class="peak-cell__alt">{metres(s.altitude)} м</span>
+          <span class="peak-cell__name">{s.name}</span>
+          <span class="peak-cell__meta">{s.region} · {s.count} {plural(s.count)}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  <p class="peaks__hint">Наведите на вершину и нажмите, чтобы открыть туры</p>
 </div>

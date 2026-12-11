@@ -1,0 +1,98 @@
+---
+import terrain from "../data/terrain.json";
+
+const SUMMIT = 5642;
+const W = 1200;
+const base = 500;
+const top = 50;
+const perMetre = (base - top) / SUMMIT;
+const ridgeLeft = 70;
+const ridgeWidth = 600;
+const peak = Math.max(...terrain.skyline);
+const ridge = terrain.skyline
+  .map((h, i) => `${(ridgeLeft + (i / (terrain.skyline.length - 1)) * ridgeWidth).toFixed(1)},${(base - h * (SUMMIT / peak) * perMetre).toFixed(1)}`)
+  .join(" ");
+const summitIndex = terrain.skyline.indexOf(peak);
+const summitX = ridgeLeft + (summitIndex / (terrain.skyline.length - 1)) * ridgeWidth;
+
+const towers = [
+  {
+    id: "eiffel",
+    name: "Эйфелевых башен",
+    height: 330,
+    aspect: 0.95,
+    path: "M.5 0 .56.35.68.7.95 1H.72Q.5.72.28 1H.05L.32.7.44.35Z",
+  },
+  {
+    id: "ostankino",
+    name: "Останкинских башен",
+    height: 540,
+    aspect: 0.5,
+    path: "M.5 0 .53.45.6.47V.53L.55.55.62.9.8 1H.2L.38.9.45.55.4.53V.47L.47.45Z",
+  },
+  {
+    id: "burj",
+    name: "Бурдж-Халиф",
+    height: 828,
+    aspect: 0.44,
+    path: "M.5 0 .53.3.6.32.62.55.7.57.73.8.82.82.85 1H.15L.18.82.27.8.3.57.38.55.4.32.47.3Z",
+  },
+].map((tower, index) => {
+  const unit = tower.height * perMetre;
+  const ratio = SUMMIT / tower.height;
+  return {
+    ...tower,
+    unit,
+    width: unit * tower.aspect,
+    x: 810 + index * 150,
+    ratio: ratio.toFixed(1).replace(".", ",").replace(",0", ""),
+    stack: Array.from({ length: Math.ceil(ratio) }, (_, i) => base - (i + 1) * unit),
+  };
+});
+
+---
+<section class="section scale" aria-labelledby="scale-title" data-scale>
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Масштаб</p>
+      <h2 class="display h-lg" id="scale-title" data-split>5 642 метра: <em>это сколько?</em></h2>
+      <p class="lead" data-reveal>Высшая точка Европы. Если поставить башни друг на друга от уровня моря, до вершины понадобится вот столько.</p>
+    </div>
+    <div class="scale__scroll">
+      <svg class="scale__svg" viewBox={`0 0 ${W} 600`} role="img" aria-label="Высота Эльбруса в сравнении с Эйфелевой башней, Останкинской башней и Бурдж-Халифой">
+        <defs>
+          <linearGradient id="scaleRidge" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2b74b3" stop-opacity="0.3" />
+            <stop offset="0.6" stop-color="#2b74b3" stop-opacity="0.08" />
+            <stop offset="1" stop-color="#2b74b3" stop-opacity="0" />
+          </linearGradient>
+          <clipPath id="scaleClip"><rect x="0" y={top} width={W} height={base - top} /></clipPath>
+        </defs>
+        <line class="scale__level" x1="0" x2={W} y1={top} y2={top} />
+        <text class="scale__tag scale__tag--hot" x={summitX} y={top - 14} text-anchor="middle">Эльбрус · 5 642 м</text>
+        <g data-scale-ridge>
+          <polygon class="scale__ridge-fill" points={`0,${base} ${ridge} ${ridgeLeft + ridgeWidth + 80},${base}`} />
+          <polyline class="scale__ridge-line" points={`0,${base} ${ridge} ${ridgeLeft + ridgeWidth + 80},${base}`} />
+        </g>
+        {towers.map((tower) => (
+          <g class="scale__tower">
+            <g clip-path="url(#scaleClip)">
+              {tower.stack.map((y) => (
+                <path
+                  class="scale__unit"
+                  data-scale-unit
+                  d={tower.path}
+                  transform={`translate(${(tower.x - tower.width / 2).toFixed(1)} ${y.toFixed(1)}) scale(${tower.width.toFixed(2)} ${tower.unit.toFixed(2)})`}
+                />
+              ))}
+            </g>
+            <text class="scale__count" x={tower.x} y={base + 58} text-anchor="middle">{tower.ratio}</text>
+            <text class="scale__tag" x={tower.x} y={base + 82} text-anchor="middle">{tower.name}</text>
+          </g>
+        ))}
+        <line class="scale__sea" x1="0" x2={W} y1={base} y2={base} />
+        <text class="scale__tag" x="0" y={base + 24}>0 м · уровень моря</text>
+      </svg>
+    </div>
+  </div>
+</section>

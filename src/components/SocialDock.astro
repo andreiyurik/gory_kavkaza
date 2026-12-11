@@ -1,0 +1,21 @@
+---
+import Icon from "./Icon.astro";
+import Brand from "./Brand.astro";
+import { socials } from "../lib/socials";
+---
+<aside class="dock" data-dock aria-label="Мы в соцсетях">
+  <ul class="dock__list" id="dock-list" data-dock-list>
+    {socials.map((s) => (
+      <li data-dock-item>
+        <a class="dock__link" href={s.url} target="_blank" rel="noopener">
+          <span class="dock__label">{s.label}</span>
+          <span class:list={["badge", `badge--${s.key}`, "dock__icon"]}><Brand name={s.key} /></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <button class="dock__toggle" type="button" aria-expanded="false" aria-controls="dock-list" data-dock-toggle>
+    <span class="dock__toggle-text">Написать нам</span>
+    <span class="dock__icon dock__icon--main"><Icon name="telegram" /></span>
+  </button>
+</aside>
