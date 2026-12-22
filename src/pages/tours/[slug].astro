@@ -93,6 +93,12 @@ const pips = [1, 2, 3, 4, 5];
                 <li class="stop"><span class="stop__day">День {p.day}</span><p>{p.text}</p></li>
               ))}
             </ol>
+            {tour.group === "elbrus" && (
+              <p class="program-links">
+                <a class="text-link" href="/training/">Как подготовиться физически <Icon name="arrow" /></a>
+                <a class="text-link" href="/equipment/">Что взять с собой <Icon name="arrow" /></a>
+              </p>
+            )}
           </div>
         )}
         {hasSeason && (
