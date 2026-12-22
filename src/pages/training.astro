@@ -1,0 +1,166 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Icon from "../components/Icon.astro";
+import Img from "../components/Img.astro";
+import OrderCta from "../components/OrderCta.astro";
+import { breadcrumbs } from "../lib/seo";
+
+const hero = 2471;
+const weekMs = 7 * 24 * 60 * 60 * 1000;
+const { tours } = Astro.locals.content;
+const tour = tours.find((t) => t.slug === "elbrus-south-easy") ?? tours.find((t) => t.group === "elbrus");
+
+const goals = [
+  { id: "run", title: "Пробежать 10 км", text: "Легко, без остановок, в темпе, при котором можете разговаривать. Время не важно." },
+  { id: "climb", title: "Подняться на 900 м", text: "За день, с рюкзаком 11 кг, и на следующий день повторить. Нет гор рядом? Это около 300 этажей по лестнице, можно в несколько подходов." },
+  { id: "walk", title: "Пройти 15–20 км", text: "Пешком за один день, а утром встать без разбитости." },
+  { id: "step", title: "Шагнуть на ступень 4 × 10", text: "Высота 40–60 см, четыре подхода по 10 раз на каждую ногу. Так работают ноги на крутом снегу." },
+];
+
+const runs = [3, 4, 5, 4, 5, 6, 7, 5, 7, 8, 9, 6, 10, 10, 8, 4];
+const longest = Math.max(...runs);
+const columnCentre = (i: number) => ((i + 0.5) / runs.length) * 100;
+const height = (km: number) => (km / longest) * 78;
+const ridge = runs.map((km, i) => `${columnCentre(i).toFixed(2)},${(100 - height(km)).toFixed(2)}`);
+const ridgeLine = [`0,${100 - height(2)}`, ...ridge, `100,${100 - height(3)}`].join(" ");
+const marks = [0, 6, 12].map((i) => ({ km: runs[i], left: columnCentre(i), bottom: height(runs[i]) }));
+
+const months = [
+  { name: "1-й месяц", title: "Привыкаем", text: "Три лёгкие пробежки в неделю, одна длиннее остальных. Дважды в неделю силовая: шаги на ступень, приседания, выпады, пресс и спина. В выходные прогулка на 2–3 часа." },
+  { name: "2-й месяц", title: "Добавляем вес", text: "Длинная пробежка дорастает до 7 км. В выходные 3–4 часа ходьбы с рюкзаком 5–7 кг, по холмам или лестницам. Обувайте ботинки, в которых пойдёте на гору." },
+  { name: "3-й месяц", title: "Набираем высоту", text: "Длинная пробежка до 9 км. Раз в неделю подъём с рюкзаком: начните с 400 м набора и дойдите до 900 м." },
+  { name: "4-й месяц", title: "Проверяем себя", text: "Легко бежим 10 км. В одни из выходных два подъёма подряд, в субботу и воскресенье. В последнюю неделю только лёгкие тренировки и сон." },
+];
+
+const dayMonth = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", timeZone: "UTC" });
+const inline = (date: number) => dayMonth.format(date).replace(" ", "\u00a0");
+const starts = (tour?.schedule.dates ?? []).slice(0, 5).map((range) => {
+  const [day, month] = range.slice(0, 5).split(".").map(Number);
+  const departure = Date.UTC(tour?.schedule.year ?? new Date().getUTCFullYear(), month - 1, day);
+  const start = departure - runs.length * weekMs;
+  return { departure: inline(departure), start: start > Date.now() ? inline(start) : undefined };
+});
+
+const ascent = [
+  { day: 3, place: "Гора Чегет", note: "акклиматизационный выход" },
+  { day: 4, place: "4 200 м", note: "выход с приюта и ледовые занятия" },
+  { day: 5, place: "4 800 м", note: "скалы Пастухова или выше" },
+  { day: 6, place: "Отдых", note: "перед штурмом вершины" },
+  { day: 7, place: "5 642 м", note: "западная вершина" },
+];
+---
+<Layout
+  title="Как подготовиться к восхождению на Эльбрус: бег, выносливость, план | Горы Кавказа"
+  description="Физическая подготовка к Эльбрусу для новичка: пробежать легко 10 км, подняться на 900 м с рюкзаком. Проверьте себя по четырём критериям и начните план тренировок на 16 недель."
+  ogImage={hero}
+  current="training"
+  jsonLd={[breadcrumbs([{ name: "Главная", path: "/" }, { name: "Подготовка к Эльбрусу", path: "/training/" }])]}
+>
+  <section class="page-hero page-hero--clear" aria-labelledby="tr-title">
+    <div class="page-hero__bg" data-parallax><Img id={hero} alt="" eager sizes="100vw" /></div>
+    <div class="wrap page-hero__text">
+      <h1 class="display h-xl" id="tr-title" data-split="load">Готовы к Эльбрусу?</h1>
+      <p class="lead" data-reveal data-reveal-delay="0.5">Опыт в горах не нужен, а форма нужна. Проверьте себя по четырём пунктам. Если пока не всё получается, ниже план на 16 недель.</p>
+    </div>
+  </section>
+
+  <section class="section goals" aria-labelledby="goals-title" data-checklist="training">
+    <div class="wrap goals__grid">
+      <div class="goals__main">
+        <h2 class="display h-lg" id="goals-title" data-split>Что нужно уметь</h2>
+        <ul class="goals__list">
+          {goals.map((goal) => (
+            <li>
+              <label class="goal">
+                <input type="checkbox" value={goal.id} />
+                <span class="goal__title display">{goal.title}</span>
+                <span class="goal__text">{goal.text}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+        <div class="goals__result" aria-live="polite">
+          <p data-checklist-result="none">Отметьте, что уже можете.</p>
+          <div data-checklist-result="some" hidden>
+            <p>Начало есть. Остальное наберёте за 16 недель.</p>
+            <a class="btn" href="#plan">Посмотреть план <Icon name="arrow" /></a>
+          </div>
+          <div data-checklist-result="all" hidden>
+            <p>Форма есть. Осталось выбрать даты.</p>
+            <a class="btn" href={tour ? `/tours/${tour.slug}/#dates` : "/tours/"}>Выбрать даты <Icon name="arrow" /></a>
+          </div>
+        </div>
+      </div>
+      <div class="goals__shot"><Img id={1114} alt="Группа поднимается по снежному гребню на рассвете" sizes="(max-width: 900px) 100vw, 38vw" /></div>
+    </div>
+  </section>
+
+  <section class="summit-day" aria-labelledby="day-title">
+    <div class="summit-day__bg" data-parallax><Img id={2964} alt="Ночной подъём на ратраке, фонари освещают склон" sizes="100vw" /></div>
+    <div class="wrap">
+      <h2 class="summit-day__title" id="day-title">К чему готовимся</h2>
+      <p class="summit-day__text" data-reveal>От приюта до вершины 1 742 метра вверх. Это около девяти часов подъёма и ещё четыре-пять часов спуска.</p>
+      <p class="lead" data-reveal>По желанию до 5 100 м можно подняться на ратраке за дополнительную стоимость. Тогда пешком останется 542 метра по высоте.</p>
+    </div>
+  </section>
+
+  <section class="section section--light plan" id="plan" aria-labelledby="plan-title">
+    <div class="wrap">
+      <header class="pack__head">
+        <h2 class="display h-lg" id="plan-title" data-split>16 недель до горы</h2>
+        <p class="lead" data-reveal>Линия показывает самую длинную пробежку недели. Каждая четвёртая неделя легче, чтобы тело успело восстановиться. Для старта нужно пробегать 3 км, если пока тяжело, чередуйте бег с шагом и заложите лишний месяц.</p>
+      </header>
+      <div class="ridge" role="img" aria-label="Самая длинная пробежка растёт с 3 км в первую неделю до 10 км на тринадцатой, в последние две недели нагрузка снижается" data-reveal>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points={`0,100 ${ridgeLine} 100,100`} />
+          <polyline points={ridgeLine} />
+        </svg>
+        {marks.map((mark) => <span style={`left:${mark.left}%;bottom:${mark.bottom}%`} aria-hidden="true">{mark.km} км</span>)}
+      </div>
+      <ol class="plan__months">
+        {months.map((month) => (
+          <li>
+            <p class="plan__when">{month.name}</p>
+            <h3 class="display">{month.title}</h3>
+            <p>{month.text}</p>
+          </li>
+        ))}
+      </ol>
+      {starts.length > 0 && tour && (
+        <div class="starts">
+          <h3 class="display h-md">Когда начинать</h3>
+          <ul>
+            {starts.map((item) => (
+              <li><a href={`/tours/${tour.slug}/#dates`}><span>Выезд {item.departure}</span><b>{item.start ? `начните ${item.start}` : "начните сейчас"}</b><Icon name="arrow" /></a></li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section altitude" aria-labelledby="alt-title">
+    <div class="wrap altitude__grid">
+      <div class="altitude__text">
+        <h2 class="display h-lg" id="alt-title" data-split>К высоте привыкают на месте</h2>
+        <p class="lead" data-reveal>Хорошая форма <a href="https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html" target="_blank" rel="noopener">не защищает от горной болезни</a>, она бывает и у марафонцев. Поэтому высоту в программе набираем по дням.</p>
+      </div>
+      <ol class="altitude__days">
+        {ascent.map((step) => <li data-reveal><span>День {step.day}</span><b class="display">{step.place}</b><small>{step.note}</small></li>)}
+      </ol>
+      <div class="altitude__note" data-reveal>
+        <h3>Сначала к врачу</h3>
+        <p>Если у вас болезни сердца, сосудов, лёгких, почек или крови, астма, апноэ сна, эпилепсия или вы беременны, обсудите поездку с врачом до бронирования.</p>
+      </div>
+      <div class="altitude__note" data-reveal>
+        <h3>Что зависит от вас</h3>
+        <p>Первые двое суток на высоте без алкоголя и без рывков. Простудились перед выездом или стало плохо на маршруте, сразу скажите гиду.</p>
+        <a class="text-link" href="/equipment/">Что взять с собой <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+  <OrderCta tour={tour} />
+</Layout>
+<script>
+  import "../scripts/checklist";
+</script>

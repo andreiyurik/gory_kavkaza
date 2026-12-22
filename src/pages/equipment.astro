@@ -1,13 +1,24 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import Icon from "../components/Icon.astro";
 import Img from "../components/Img.astro";
 import OrderCta from "../components/OrderCta.astro";
 import site from "../data/site.json";
 import { breadcrumbs } from "../lib/seo";
-import { idFor } from "../lib/media";
 
-const e = { ...site.equipment, groups: Astro.locals.content.equipment };
-const hero = idFor("elbfon.jpg");
+const { equipment: groups } = Astro.locals.content;
+const { note } = site.equipment;
+const hero = 1097;
+const shots: Record<string, { id: number; alt: string }> = {
+  "Рюкзаки и ночлег": { id: 1572, alt: "Красная палатка на морене в закатном свете" },
+  "Технические": { id: 1594, alt: "Гид в каске и обвязке ведёт связку по леднику" },
+  "Одежда": { id: 3048, alt: "Гид в красной пуховой куртке у палаток" },
+  "Защита и свет": { id: 1632, alt: "Восходитель с налобным фонарём перед рассветом" },
+  "Быт и документы": { id: 1568, alt: "Участник протягивает кружку чая на привале" },
+};
+const total = groups.reduce((sum, group) => sum + group.items.length, 0);
+const days = Array.from({ length: 10 }, (_, i) => i + 1);
+const paidDays = 6;
 ---
 <Layout
   title="Снаряжение для восхождения: список и аренда | Горы Кавказа"
@@ -16,27 +27,60 @@ const hero = idFor("elbfon.jpg");
   current="equipment"
   jsonLd={[breadcrumbs([{ name: "Главная", path: "/" }, { name: "Снаряжение", path: "/equipment/" }])]}
 >
-  <section class="page-hero" aria-labelledby="eq-title">
+  <section class="page-hero page-hero--clear" aria-labelledby="eq-title">
     <div class="page-hero__bg" data-parallax><Img id={hero} alt="" eager sizes="100vw" /></div>
-    <div class="wrap" style="display:grid;gap:1.5rem">
-      <p class="eyebrow">Подготовка</p>
-      <h1 class="display h-xl" id="eq-title" data-split="load">Что взять <em>с собой</em></h1>
-      <p class="lead" data-reveal data-reveal-delay="0.5">Список обязательного снаряжения на примере восхождения на пятитысячник.</p>
+    <div class="wrap page-hero__text">
+      <h1 class="display h-xl" id="eq-title" data-split="load">Что взять с собой</h1>
+      <p class="lead" data-reveal data-reveal-delay="0.5">Список обязательного снаряжения на примере восхождения на пятитысячник. Любую вещь можно взять у нас в аренду или купить.</p>
     </div>
   </section>
-  <section class="section" aria-label="Список снаряжения">
-    <div class="wrap" style="display:grid;gap:3rem">
-      <p class="notice" data-reveal>{e.promo}</p>
-      <div class="equip">
-        {e.groups.map((g, i) => (
-          <article class="equip__card" data-reveal data-reveal-delay={(i % 3) * 0.1}>
-            <h3>{g.title}</h3>
-            <ul>{g.items.map((item) => <li>{item}</li>)}</ul>
-          </article>
-        ))}
+
+  <section class="section rent" aria-labelledby="rent-title">
+    <div class="wrap rent__grid">
+      <div class="rent__text">
+        <h2 class="display h-md" id="rent-title" data-split>Идёте на 10 дней, платите за 6</h2>
+        <p class="lead" data-reveal>Аренда на восхождения от 6 до 10 дней. Большая размерная сетка, широкий выбор экипировки для любого маршрута.</p>
+        <a class="btn" href="#order" data-reveal>Узнать цену аренды <Icon name="arrow" /></a>
       </div>
-      <p class="lead" data-reveal>{e.note}</p>
+      <ol class="rent__days" aria-hidden="true" data-reveal>
+        {days.map((day) => <li class:list={{ "is-free": day > paidDays }}>{day}</li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--light pack" aria-labelledby="pack-title" data-checklist="equipment">
+    <div class="wrap">
+      <header class="pack__head">
+        <h2 class="display h-lg" id="pack-title" data-split>Соберите рюкзак</h2>
+        <p class="lead" data-reveal>Отмечайте, что уже есть. Список сохранится на этом устройстве, к нему можно вернуться перед выездом.</p>
+      </header>
+      <div class="pack__status">
+        <p aria-live="polite">Собрано <b data-checklist-count>0</b> из {total}</p>
+        <button type="button" data-checklist-reset hidden>Сбросить</button>
+        <span class="pack__bar" aria-hidden="true"><i data-checklist-bar></i></span>
+      </div>
+      {groups.map((group) => {
+        const shot = shots[group.title];
+        return (
+          <fieldset class="pack__group">
+            <legend class="display">{group.title}</legend>
+            {shot && <div class="pack__shot"><Img id={shot.id} alt={shot.alt} sizes="(max-width: 800px) 100vw, 30vw" /></div>}
+            <ul class="pack__items">
+              {group.items.map((item) => (
+                <li><label class="tick"><input type="checkbox" value={item} /><span>{item}</span></label></li>
+              ))}
+            </ul>
+          </fieldset>
+        );
+      })}
+      <div class="pack__foot">
+        <p class="lead">{note}</p>
+        <a class="text-link" href="/training/">Как подготовиться физически <Icon name="arrow" /></a>
+      </div>
     </div>
   </section>
   <OrderCta />
 </Layout>
+<script>
+  import "../scripts/checklist";
+</script>
