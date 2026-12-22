@@ -1,0 +1,10 @@
+www.gorykavkaza.ru {
+	redir https://gorykavkaza.ru{uri} permanent
+}
+
+gorykavkaza.ru {
+	encode zstd gzip
+	reverse_proxy site:4321 {
+		header_up X-Forwarded-Host {host}
+	}
+}

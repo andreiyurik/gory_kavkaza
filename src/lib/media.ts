@@ -1,7 +1,9 @@
 import media from "../data/media.json";
-import tourData from "../data/tours.json";
+import type { MediaValue } from "emdash";
+import type { Tour } from "./content";
 
 export type MediaEntry = { w: number; h: number; widths: number[]; name: string; post: number };
+export type ImageRef = string | number | MediaValue | undefined;
 const entries = media as Record<string, MediaEntry>;
 
 const idByName = new Map<string, string>();
@@ -11,8 +13,12 @@ for (const [id, entry] of Object.entries(entries)) {
 
 export const idFor = (name: string) => idByName.get(name);
 
-export function image(id: string | number | undefined) {
+export function image(id: ImageRef) {
   if (id === undefined) return undefined;
+  if (typeof id === "object") {
+    const src = id.src ?? `/_emdash/api/media/file/${id.meta?.storageKey ?? id.id}`;
+    return { id: id.id, src, srcset: undefined, width: id.width, height: id.height };
+  }
   const entry = entries[String(id)];
   if (!entry) return undefined;
   const sorted = [...entry.widths].sort((a, b) => a - b);
@@ -26,10 +32,7 @@ export function image(id: string | number | undefined) {
   };
 }
 
-export type Tour = (typeof tourData.tours)[number];
-export const tours = tourData.tours as Tour[];
-export const groups = tourData.groups;
-export const tourBySlug = (slug: string) => tours.find((t) => t.slug === slug);
+export { groups, type Tour } from "./content";
 export const tourTitle = (t: Tour) => (t.variant ? `${t.name} (${t.variant})` : t.name);
 
 const formatNumber = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");

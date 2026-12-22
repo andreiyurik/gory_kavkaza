@@ -1,16 +1,19 @@
 ---
-import { image } from "../lib/media";
+import { Image as CmsImage } from "emdash/ui";
+import { image, type ImageRef } from "../lib/media";
 
 interface Props {
-  id: string | number | undefined;
+  id: ImageRef;
   alt: string;
   sizes?: string;
   eager?: boolean;
   class?: string;
 }
 const { id, alt, sizes = "100vw", eager = false, class: className } = Astro.props;
-const img = image(id);
+const media = typeof id === "object" ? id : undefined;
+const img = media ? undefined : image(id);
 ---
+{media && <CmsImage image={media} alt={alt} class={className} sizes={sizes} priority={eager} placeholder={false} />}
 {img && (
   <img
     src={img.src}

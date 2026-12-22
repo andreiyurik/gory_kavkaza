@@ -34,3 +34,10 @@ media_archive/
 # Python bytecode
 __pycache__/
 *.pyc
+
+.wrangler/
+.cloudflare/
+.dev.vars
+.emdash/migrations.json
+
+data/

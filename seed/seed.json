@@ -1,0 +1,399 @@
+{
+  "$schema": "https://emdashcms.com/seed.schema.json",
+  "version": "1",
+  "meta": {
+    "name": "Горы Кавказа"
+  },
+  "settings": {
+    "title": "Горы Кавказа"
+  },
+  "collections": [
+    {
+      "slug": "tours",
+      "label": "Туры",
+      "labelSingular": "Тур",
+      "supports": [
+        "drafts",
+        "revisions",
+        "preview"
+      ],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Название (вариант в скобках: «Арарат (комфорт)»)",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "direction",
+          "label": "Направление",
+          "type": "select",
+          "required": true,
+          "validation": {
+            "options": [
+              "Эльбрус",
+              "Казбек",
+              "Связки",
+              "Арарат",
+              "Технический альпинизм",
+              "Высотный альпинизм",
+              "Треккинги",
+              "Курсы"
+            ]
+          }
+        },
+        {
+          "slug": "region",
+          "label": "Регион",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "difficulty",
+          "label": "Сложность",
+          "type": "select",
+          "required": true,
+          "validation": {
+            "options": [
+              "Лёгкое",
+              "Умеренное",
+              "Умеренно-среднее",
+              "Среднее",
+              "Сложное",
+              "Профессиональное"
+            ]
+          }
+        },
+        {
+          "slug": "duration",
+          "label": "Длительность (например, 8–9 дней)",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "days",
+          "label": "Дней (число)",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "slug": "altitude",
+          "label": "Высота, м",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "slug": "blurb",
+          "label": "Краткое описание",
+          "type": "text",
+          "required": true
+        },
+        {
+          "slug": "tagline",
+          "label": "Подзаголовок",
+          "type": "text"
+        },
+        {
+          "slug": "description",
+          "label": "О туре (пустая строка разделяет абзацы)",
+          "type": "text"
+        },
+        {
+          "slug": "cover",
+          "label": "Главное фото",
+          "type": "image"
+        },
+        {
+          "slug": "gallery",
+          "label": "Галерея",
+          "type": "repeater",
+          "validation": {
+            "subFields": [
+              {
+                "slug": "photo",
+                "label": "Фото",
+                "type": "image",
+                "required": true
+              }
+            ]
+          }
+        },
+        {
+          "slug": "dates",
+          "label": "Даты выездов",
+          "type": "repeater",
+          "validation": {
+            "subFields": [
+              {
+                "slug": "start",
+                "label": "Начало",
+                "type": "datetime",
+                "required": true
+              },
+              {
+                "slug": "end",
+                "label": "Окончание",
+                "type": "datetime",
+                "required": true
+              }
+            ]
+          }
+        },
+        {
+          "slug": "prices",
+          "label": "Цены",
+          "type": "repeater",
+          "validation": {
+            "subFields": [
+              {
+                "slug": "label",
+                "label": "Название цены",
+                "type": "string",
+                "required": true
+              },
+              {
+                "slug": "amount",
+                "label": "Сумма",
+                "type": "integer",
+                "required": true
+              },
+              {
+                "slug": "currency",
+                "label": "Валюта",
+                "type": "select",
+                "required": true,
+                "options": [
+                  "₽",
+                  "$",
+                  "€"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "slug": "program",
+          "label": "Программа по дням",
+          "type": "repeater",
+          "validation": {
+            "subFields": [
+              {
+                "slug": "day",
+                "label": "День",
+                "type": "integer",
+                "required": true
+              },
+              {
+                "slug": "text",
+                "label": "Что делаем",
+                "type": "string",
+                "required": true
+              }
+            ]
+          }
+        },
+        {
+          "slug": "included",
+          "label": "Входит в тур (по пункту на строку)",
+          "type": "text"
+        },
+        {
+          "slug": "excluded",
+          "label": "Не входит в тур (по пункту на строку)",
+          "type": "text"
+        },
+        {
+          "slug": "featured",
+          "label": "Показывать на главной",
+          "type": "boolean"
+        },
+        {
+          "slug": "sort",
+          "label": "Порядок на сайте (меньше — выше)",
+          "type": "integer"
+        }
+      ],
+      "urlPattern": "/tours/{slug}"
+    },
+    {
+      "slug": "guides",
+      "label": "Гиды",
+      "labelSingular": "Гид",
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Имя",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "role",
+          "label": "Роль",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "photo",
+          "label": "Фото",
+          "type": "image"
+        },
+        {
+          "slug": "badges",
+          "label": "Регалии (по одной на строку)",
+          "type": "text"
+        },
+        {
+          "slug": "text",
+          "label": "О гиде",
+          "type": "text"
+        },
+        {
+          "slug": "motto",
+          "label": "Девиз",
+          "type": "string"
+        },
+        {
+          "slug": "sort",
+          "label": "Порядок на сайте (меньше — выше)",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "slug": "reviews",
+      "label": "Отзывы",
+      "labelSingular": "Отзыв",
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Имя автора",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "tour",
+          "label": "Тур",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "handle",
+          "label": "Ник в соцсетях",
+          "type": "string"
+        },
+        {
+          "slug": "text",
+          "label": "Текст отзыва",
+          "type": "text",
+          "required": true
+        },
+        {
+          "slug": "sort",
+          "label": "Порядок на сайте (меньше — выше)",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "slug": "faq",
+      "label": "Частые вопросы",
+      "labelSingular": "Вопрос",
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Вопрос",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "answer",
+          "label": "Ответ",
+          "type": "text",
+          "required": true
+        },
+        {
+          "slug": "sort",
+          "label": "Порядок на сайте (меньше — выше)",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "slug": "equipment",
+      "label": "Снаряжение",
+      "labelSingular": "Раздел снаряжения",
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Название раздела",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "items",
+          "label": "Вещи (по одной на строку)",
+          "type": "text",
+          "required": true
+        },
+        {
+          "slug": "sort",
+          "label": "Порядок на сайте (меньше — выше)",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "slug": "photos",
+      "label": "Фото в галерею",
+      "labelSingular": "Альбом",
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Название альбома",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "photos",
+          "label": "Фото",
+          "type": "repeater",
+          "validation": {
+            "subFields": [
+              {
+                "slug": "photo",
+                "label": "Фото",
+                "type": "image",
+                "required": true
+              }
+            ]
+          }
+        },
+        {
+          "slug": "sort",
+          "label": "Порядок на сайте (меньше — выше)",
+          "type": "integer"
+        }
+      ]
+    }
+  ]
+}

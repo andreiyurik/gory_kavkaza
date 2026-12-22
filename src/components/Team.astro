@@ -1,15 +1,14 @@
 ---
 import Img from "./Img.astro";
-import site from "../data/site.json";
-import { idFor } from "../lib/media";
 
+const { guides } = Astro.locals.content;
 const initials = (name: string) => name.split(" ").map((p) => p[0]).join("");
 ---
 <div class="team">
-  {site.guides.map((g, i) => (
+  {guides.map((g, i) => (
     <article class="guide" tabindex="0" data-reveal data-reveal-delay={(i % 4) * 0.08}>
       <div class="guide__img">
-        {g.photo ? <Img id={idFor(g.photo)} alt={`${g.name}, ${g.role.toLowerCase()}`} sizes="(min-width: 900px) 22vw, 80vw" /> : <div class="guide__initials" aria-hidden="true">{initials(g.name)}</div>}
+        {g.photo ? <Img id={g.photo} alt={`${g.name}, ${g.role.toLowerCase()}`} sizes="(min-width: 900px) 22vw, 80vw" /> : <div class="guide__initials" aria-hidden="true">{initials(g.name)}</div>}
       </div>
       <p class="guide__role">{g.role}</p>
       <h3>{g.name}</h3>

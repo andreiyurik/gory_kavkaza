@@ -1,18 +1,21 @@
 # Горы Кавказа
 
-Сайт горного туризма gorykavkaza.ru: Astro 4 + GSAP (ScrollTrigger) + Lenis. Статика, без CMS.
+Сайт горного туризма gorykavkaza.ru: Astro 7 + GSAP (ScrollTrigger) + Lenis. CMS: EmDash на Node (SQLite и файлы в `data/`), админка `/_emdash/admin/`.
 
 ## Структура
-- `src/data/tours.json`: туры (генерируется `tools/build_data.py` из данных WordPress API старого сайта)
-- `src/data/site.json`: контакты, гиды, отзывы, FAQ, снаряжение (правится вручную)
-- `src/data/media.json` + `public/img/`: фото в WebP трёх размеров (`tools/build_media.mjs`)
+- Туры, гиды, отзывы, FAQ, снаряжение и фото галереи: база EmDash. Схема в `seed/seed.json`, чтение в `src/lib/content.ts` (кладётся в `Astro.locals.content` из `src/middleware.ts`)
+- `src/data/site.json`: контакты и тексты оформления (правится вручную); `tours.json`, списки гидов, отзывов, FAQ и снаряжения в JSON нужны только для первичной загрузки (`tools/migrate_content.mjs`)
+- `src/data/media.json` + `public/img/`: фото оформления в WebP трёх размеров (`tools/build_media.mjs`)
+- Заявки: форма `src/components/OrderCta.astro` → `src/pages/api/lead.ts` → `data/leads.db`, уведомления в `src/server/notify.ts`; настройки в `.env` (образец `.env.example`)
+- Аналитика: `src/scripts/analytics.ts`, Метрика грузится только после согласия
+- Запуск на сервере: `docs/deploy.md`, `Dockerfile`, `compose.yaml`
 - `src/scripts/motion.ts`: все анимации; `src/styles/global.css`: вся стилизация
 - Страницы: `/`, `/tours/`, `/tours/[slug]/`, `/equipment/`
 
 ## Правила
 - Без комментариев в коде, без `!important`.
 - Анимации только через GSAP; при `prefers-reduced-motion` всё статично.
-- Отзывы только реальные (из `site.json`), шаблонные отзывы старого сайта не переносить.
+- Отзывы только реальные (из админки), шаблонные отзывы старого сайта не переносить.
 
 ## Команды
-`npm run dev`, `npm run build`, `npm run preview`
+`npm run dev`, `npm run build`, `npm run preview`, `npm start` (собранный сайт), `npm run leads` (заявки в CSV), `npm run content` (первичная загрузка; для облака `EMDASH_URL` и `EMDASH_TOKEN`)

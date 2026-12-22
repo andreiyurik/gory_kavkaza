@@ -14,32 +14,25 @@ import PillarArt from "../components/PillarArt.astro";
 import site from "../data/site.json";
 import terrain from "../data/terrain.json";
 import { orgId } from "../lib/seo";
-import { idFor, money, tourBySlug, tours, type Tour } from "../lib/media";
+import { idFor, priceFrom, tourTitle } from "../lib/media";
 
 const heroId = idFor("main-scaled.jpg");
-const featured = site.featured.map(tourBySlug).filter((t): t is Tour => Boolean(t));
+const { tours, reviews } = Astro.locals.content;
+const featured = tours.filter((t) => t.featured);
 const paragraphs = (text: string) => text.split("\n");
 const metres = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 const summit = terrain.route[terrain.route.length - 1];
 
 const elbrus = tours.filter((t) => t.group === "elbrus");
-const cheapest = elbrus.reduce((a, b) => ((b.priceFrom ?? Infinity) < (a.priceFrom ?? Infinity) ? b : a));
-const shortest = Math.min(...elbrus.map((t) => t.days ?? Infinity));
 const months = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
-const today = new Date();
-const departures = elbrus
-  .flatMap((t) =>
-    (t.schedule?.dates ?? []).map((range) => {
-      const [day, month] = range.split("-")[0].split(".").map(Number);
-      return new Date(t.schedule.year, month - 1, day);
-    }),
-  )
-  .filter((date) => date > today)
-  .sort((a, b) => a.getTime() - b.getTime());
-const nextDeparture = departures[0] ? `${departures[0].getDate()} ${months[departures[0].getMonth()]}` : undefined;
+const beginnerTours = elbrus.filter((t) => t.level === 1).sort((a, b) => (a.priceFrom ?? Infinity) - (b.priceFrom ?? Infinity));
+const starter = beginnerTours.find((t) => t.schedule.dates.length) ?? beginnerTours[0] ?? elbrus[0];
+const starterDays = starter?.days ?? 9;
+const starterUrl = starter ? `/tours/${starter.slug}/${starter.schedule.dates.length ? "#dates" : ""}` : "/tours/";
+const [startDay, startMonth] = (starter?.schedule.dates[0]?.split("-")[0] ?? "").split(".").map(Number);
 const offer = [
-  { label: "Стоимость", value: `от ${money(cheapest.priceFrom ?? 0, cheapest.currency ?? "")}` },
-  ...(nextDeparture ? [{ label: "Ближайший выезд", value: nextDeparture }] : []),
+  ...(starter?.priceFrom ? [{ label: `Тур «${tourTitle(starter)}»`, value: `от ${priceFrom(starter)}` }] : []),
+  ...(startMonth ? [{ label: "Ближайший выезд", value: `${startDay} ${months[startMonth - 1]}` }] : []),
 ];
 const jsonLd = [
   {
@@ -48,7 +41,7 @@ const jsonLd = [
     name: "Популярные туры",
     itemListElement: featured.map((t, i) => ({ "@type": "ListItem", position: i + 1, url: `https://gorykavkaza.ru/tours/${t.slug}/` })),
   },
-  ...site.reviews.map((r) => ({
+  ...reviews.map((r) => ({
     "@context": "https://schema.org",
     "@type": "Review",
     itemReviewed: { "@id": orgId },
@@ -78,18 +71,18 @@ const jsonLd = [
         <p class="eyebrow">{summit.label} Эльбруса</p>
         <p class="display flight-finale__alt">{metres(summit.alt)} <em>м</em></p>
         <div class="flight-finale__call">
-          <p>Через {shortest} дней здесь можете стоять вы.</p>
-          <a class="btn" href="/tours/?group=elbrus">Выбрать даты <Icon name="arrow" /></a>
+          <p>Через {starterDays} дней здесь можете стоять вы.</p>
+          <a class="btn" href={starterUrl}>Выбрать даты <Icon name="arrow" /></a>
         </div>
       </div>
       <div class="wrap hero__content" data-flight-intro>
-        <h1 class="display h-xl hero__title" id="hero-title" data-split="load">Эльбрус для новичков: <em>с гидом, за {shortest} дней</em></h1>
+        <h1 class="display h-xl hero__title" id="hero-title" data-split="load">Эльбрус для новичков: <em>с гидом, за {starterDays} дней</em></h1>
         <div class="hero__foot">
           <dl class="hero__offer" data-reveal data-reveal-delay="0.6">
             {offer.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
           </dl>
           <div class="hero__actions" data-reveal data-reveal-delay="0.8">
-            <a class="btn" href="/tours/?group=elbrus">Выбрать даты <Icon name="arrow" /></a>
+            <a class="btn" href={starterUrl}>Выбрать даты <Icon name="arrow" /></a>
             <a class="btn btn--ghost" href="#order">Оставить заявку</a>
           </div>
         </div>
@@ -173,7 +166,7 @@ const jsonLd = [
       </div>
       <div class="reviews" data-reviews>
         <div class="reviews__nav" role="tablist" aria-label="Отзывы">
-          {site.reviews.map((r, i) => (
+          {reviews.map((r, i) => (
             <button class="reviews__tab" type="button" role="tab" data-review-tab aria-selected={i === 0 ? "true" : "false"}>
               <b>{r.name}</b><small>{r.tour}</small><Icon name="arrow" />
               <span class="reviews__bar"></span>
@@ -181,7 +174,7 @@ const jsonLd = [
           ))}
         </div>
         <div class="reviews__stage">
-          {site.reviews.map((r, i) => (
+          {reviews.map((r, i) => (
             <article class:list={["review", { "is-active": i === 0 }]} data-review itemscope itemtype="https://schema.org/Review">
               <meta itemprop="itemReviewed" content={r.tour} />
               <div class="review__quote" itemprop="reviewBody" tabindex="0">{paragraphs(r.text).map((p) => <p>{p}</p>)}</div>

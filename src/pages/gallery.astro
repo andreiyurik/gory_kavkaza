@@ -11,6 +11,8 @@ const guideNames = new Set(["арт2.jpg", "рак.jpg", "буд.jpg", "den.jpg"
 const ids = Object.entries(media as Record<string, { w: number; h: number; name: string }>)
   .filter(([, m]) => m.w >= 600 && !guideNames.has(m.name))
   .map(([id]) => id);
+const { photos } = Astro.locals.content;
+const shots = [...photos, ...ids];
 const hero = idFor("main2sec-scaled.jpg");
 ---
 <Layout
@@ -46,7 +48,7 @@ const hero = idFor("main2sec-scaled.jpg");
     <div class="wrap">
       <div class="section-head"><h2 class="display h-lg" id="photos-title" data-split>Фотографии</h2></div>
       <div class="gallery gallery--wide" data-lightbox>
-        {ids.map((id, i) => {
+        {shots.map((id, i) => {
           const full = image(id)!;
           return (
             <figure>

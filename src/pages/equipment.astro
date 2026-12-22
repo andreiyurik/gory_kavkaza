@@ -6,7 +6,7 @@ import site from "../data/site.json";
 import { breadcrumbs } from "../lib/seo";
 import { idFor } from "../lib/media";
 
-const e = site.equipment;
+const e = { ...site.equipment, groups: Astro.locals.content.equipment };
 const hero = idFor("elbfon.jpg");
 ---
 <Layout
