@@ -1,5 +1,6 @@
 import site from "../data/site.json";
-import { tours, groups, tourTitle, money, type Tour } from "./media";
+import { groups, tourTitle, money, type Tour } from "./media";
+import type { Content } from "./content";
 
 export const origin = "https://gorykavkaza.ru";
 export const abs = (path: string) => new URL(path, origin).href;
@@ -20,10 +21,10 @@ export const breadcrumbs = (items: { name: string; path: string }[]) => ({
   itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: abs(it.path) })),
 });
 
-export const faqPage = () => ({
+export const faqPage = (faq: Content["faq"]) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: site.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 });
 
 const contactLines = () => {
@@ -75,7 +76,7 @@ export const tourMarkdown = (t: Tour) =>
     "",
   ].join("\n");
 
-export const llmsTxt = () =>
+export const llmsTxt = ({ tours, faq }: Content) =>
   [
     `# ${site.brand}`,
     "",
@@ -107,11 +108,11 @@ export const llmsTxt = () =>
     ...contactLines(),
     "",
     "## Частые вопросы",
-    ...site.faq.map((f) => `- ${f.q} ${f.a}`),
+    ...faq.map((f) => `- ${f.q} ${f.a}`),
     "",
   ].join("\n");
 
-export const llmsFullTxt = () =>
+export const llmsFullTxt = ({ tours, faq }: Content) =>
   [
     `# ${site.brand}: полное описание`,
     "",
@@ -123,7 +124,7 @@ export const llmsFullTxt = () =>
     ...contactLines(),
     "",
     "## Частые вопросы",
-    ...site.faq.flatMap((f) => [`### ${f.q}`, f.a, ""]),
+    ...faq.flatMap((f) => [`### ${f.q}`, f.a, ""]),
     "## Туры",
     "",
     ...tours.flatMap((t) => [tourMarkdown(t).replace(/^# /, "### ").replace(/^## /gm, "#### "), "---", ""]),

@@ -4,9 +4,10 @@ import Img from "../../components/Img.astro";
 import TourCard from "../../components/TourCard.astro";
 import OrderCta from "../../components/OrderCta.astro";
 import site from "../../data/site.json";
-import { tours, groups, tourTitle, idFor } from "../../lib/media";
+import { groups, tourTitle, idFor } from "../../lib/media";
 import { breadcrumbs, tourUrl } from "../../lib/seo";
 
+const { tours } = Astro.locals.content;
 const intros: Record<string, string> = site.groupIntros;
 const months = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
 const monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];

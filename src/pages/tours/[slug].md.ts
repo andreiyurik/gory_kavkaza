@@ -1,7 +1,8 @@
-import { tours } from "../../lib/media";
+import type { APIRoute } from "astro";
 import { tourMarkdown } from "../../lib/seo";
 
-export const getStaticPaths = () => tours.map((tour) => ({ params: { slug: tour.slug }, props: { tour } }));
-
-export const GET = ({ props }: { props: { tour: (typeof tours)[number] } }) =>
-  new Response(tourMarkdown(props.tour), { headers: { "Content-Type": "text/markdown; charset=utf-8" } });
+export const GET: APIRoute = ({ params, locals }) => {
+  const tour = locals.content.tours.find((t) => t.slug === params.slug);
+  if (!tour) return new Response("Not found", { status: 404 });
+  return new Response(tourMarkdown(tour), { headers: { "Content-Type": "text/markdown; charset=utf-8" } });
+};

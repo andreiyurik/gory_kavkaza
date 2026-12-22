@@ -1,0 +1,24 @@
+---
+import Layout from "../layouts/Layout.astro";
+import site from "../data/site.json";
+---
+<Layout noindex title="Согласие на обработку персональных данных | Горы Кавказа" description="Текст согласия на обработку персональных данных при отправке заявки на сайте «Горы Кавказа».">
+  <section class="page-hero" aria-labelledby="consent-title">
+    <div class="wrap" style="display:grid;gap:1.5rem">
+      <p class="eyebrow">Документы</p>
+      <h1 class="display h-lg" id="consent-title" data-split="load">Согласие на обработку персональных данных</h1>
+    </div>
+  </section>
+  <section class="section" aria-label="Текст согласия">
+    <div class="wrap prose">
+      {site.consent.sections.map((s) => (
+        <section>
+          <h2 class="display h-md">{s.title}</h2>
+          {s.text.map((t) => <p>{t}</p>)}
+        </section>
+      ))}
+      <p>Электронная почта: <a class="text-link" href={`mailto:${site.contacts.email}`}>{site.contacts.email}</a></p>
+      <p>Редакция от {site.consent.version.split("-").reverse().join(".")}</p>
+    </div>
+  </section>
+</Layout>

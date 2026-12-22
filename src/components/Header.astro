@@ -1,12 +1,13 @@
 ---
 import Brand from "./Brand.astro";
 import { socials } from "../lib/socials";
-import { groups, tours, tourTitle } from "../lib/media";
+import { groups, tourTitle } from "../lib/media";
 
 interface Props {
   current?: string;
 }
 const { current } = Astro.props;
+const { tours } = Astro.locals.content;
 const links = [
   { href: "/tours/", label: "Туры", key: "tours" },
   { href: "/about/", label: "О нас", key: "about" },
@@ -17,6 +18,7 @@ const links = [
 const menu = groups
   .map((group) => ({ ...group, tours: tours.filter((t) => t.group === group.id) }))
   .filter((group) => group.tours.length);
+const orderHref = ["/privacy/", "/consent/", "/thanks/"].includes(Astro.url.pathname) ? "/#order" : "#order";
 const metres = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 ---
 <header class="site-header" data-header>
@@ -67,7 +69,7 @@ const metres = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")
           <li><a class:list={["badge", `badge--${s.key}`]} href={s.url} target="_blank" rel="noopener" aria-label={s.label} title={s.label}><Brand name={s.key} /></a></li>
         ))}
       </ul>
-      <a class="btn" href="#order">Оставить заявку</a>
+      <a class="btn" href={orderHref}>Оставить заявку</a>
     </nav>
   </div>
 </header>

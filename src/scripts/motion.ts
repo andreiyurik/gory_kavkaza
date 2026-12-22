@@ -1,3 +1,4 @@
+import { initAnalytics, leadSource, trackGoal } from "./analytics";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -358,7 +359,8 @@ function initDock() {
   const footer = document.querySelector(".site-footer");
   if (footer) {
     ScrollTrigger.create({
-      trigger: footer,
+      trigger: document.querySelector("#order") ?? footer,
+      endTrigger: footer,
       start: "top 80%",
       onToggle: (self) => {
         if (self.isActive) setOpen(false);
@@ -534,28 +536,60 @@ function initLightbox() {
 }
 
 function initOrderForm() {
-  all<HTMLFormElement>("[data-order-form]").forEach((form) => {
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const data = new FormData(form);
-      const lines = [
-        "Здравствуйте! Хочу оставить заявку.",
-        `Имя: ${data.get("name") ?? ""}`,
-        `Телефон: ${data.get("phone") ?? ""}`,
-        `Тур: ${data.get("tour") ?? "пока не выбрал"}`,
-      ];
-      const note = String(data.get("note") ?? "").trim();
-      if (note) lines.push(`Комментарий: ${note}`);
-      const number = form.dataset.wa ?? "";
-      window.open(`https://wa.me/${number}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
-    });
-  });
-}
+  const form = document.querySelector<HTMLFormElement>("[data-order-form]");
+  const done = document.querySelector<HTMLElement>("[data-order-done]");
+  const error = form?.querySelector<HTMLElement>("[data-order-error]");
+  const button = form?.querySelector<HTMLButtonElement>("button[type=submit]");
+  if (!form || !done || !error || !button) return;
 
-function initTourSelectPreset() {
-  const slug = document.body.dataset.tourName;
-  const select = document.querySelector<HTMLSelectElement>("[data-order-form] select[name=tour]");
-  if (slug && select) select.value = slug;
+  const tour = form.querySelector<HTMLSelectElement>("[name=tour]");
+  const dates = form.querySelector<HTMLElement>("[data-order-dates]");
+  const dateSelect = dates?.querySelector("select");
+  const pageTour = tour?.querySelector<HTMLOptionElement>("option[selected]")?.value;
+  const syncDates = () => {
+    if (!dates || !dateSelect) return;
+    const matches = tour?.value === pageTour;
+    dates.hidden = !matches;
+    dateSelect.disabled = !matches;
+  };
+  tour?.addEventListener("change", syncDates);
+  syncDates();
+
+  const source = form.querySelector<HTMLInputElement>("[name=source]");
+  if (source) source.value = leadSource();
+  const phone = document.querySelector<HTMLAnchorElement>('a[href^="tel:"]')?.textContent?.trim() ?? "";
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (button.disabled) return;
+    button.disabled = true;
+    error.hidden = true;
+    let failure = `Заявка не отправилась: нет связи. Попробуйте ещё раз или позвоните: ${phone}.`;
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { accept: "application/json" },
+        signal: AbortSignal.timeout(20_000),
+      });
+      const result: { ok: boolean; message?: string } = await response.json();
+      if (result.ok) {
+        trackGoal("lead_sent");
+        form.hidden = true;
+        done.hidden = false;
+        done.focus({ preventScroll: true });
+        done.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+        ScrollTrigger.refresh();
+        return;
+      }
+      failure = result.message ?? failure;
+    } catch {
+      trackGoal("lead_failed");
+    }
+    error.textContent = failure;
+    error.hidden = false;
+    button.disabled = false;
+  });
 }
 
 initHeader();
@@ -564,9 +598,9 @@ initSound();
 initPeaks();
 initReviews();
 initFilters();
+initAnalytics();
 initOrderForm();
 initLightbox();
-initTourSelectPreset();
 
 if (!reduced) {
   const flying = initFlight();

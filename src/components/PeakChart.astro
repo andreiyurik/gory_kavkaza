@@ -1,7 +1,7 @@
 ---
 import Icon from "./Icon.astro";
-import { tours } from "../lib/media";
 
+const { tours } = Astro.locals.content;
 const peakDefs = [
   { name: "Карстенз", test: (s: string) => s === "pir-car", href: "/tours/pir-car/" },
   { name: "Казбек", test: (s: string) => s.startsWith("kazbek"), href: "/tours/?group=kazbek" },

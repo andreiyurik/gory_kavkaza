@@ -1,37 +1,49 @@
 User-agent: *
 Allow: /
+Disallow: /_emdash/
 
 User-agent: GPTBot
 Allow: /
+Disallow: /_emdash/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /_emdash/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /_emdash/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /_emdash/
 
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /_emdash/
 
 User-agent: Claude-User
 Allow: /
+Disallow: /_emdash/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /_emdash/
 
 User-agent: Perplexity-User
 Allow: /
+Disallow: /_emdash/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /_emdash/
 
 User-agent: YandexBot
 Allow: /
+Disallow: /_emdash/
 
 User-agent: YandexAdditional
 Allow: /
+Disallow: /_emdash/
 
 Sitemap: https://gorykavkaza.ru/sitemap-index.xml
