@@ -1,0 +1,75 @@
+---
+import Icon from "./Icon.astro";
+import Img from "./Img.astro";
+
+const half = "(max-width: 800px) 100vw, 45vw";
+const wide = "(max-width: 800px) 100vw, 66vw";
+---
+<section class="night" aria-labelledby="night-title">
+  <div class="wrap">
+    <header class="night__head">
+      <h2 class="display h-lg" id="night-title" data-split>Одна ночь на Арарате</h2>
+      <p data-reveal>В программе тура это одна строка: «Ночной подъём (около часа ночи)». Вот как она выглядит.</p>
+    </header>
+
+    <article class="night__part night__part--dusk">
+      <div class="night__shot"><div class="night__frame" data-parallax><Img id={1620} alt="Закат над штурмовым лагерем на Арарате" sizes={wide} /></div></div>
+      <div class="night__text" data-reveal>
+        <p class="night__when">Вечер, 4 100 м</p>
+        <h3>Штурмовой лагерь</h3>
+        <p>Обустраиваемся и готовимся к восхождению. Ранний отбой.</p>
+      </div>
+    </article>
+
+    <article class="night__part night__part--dark">
+      <div class="night__text" data-reveal>
+        <p class="night__when">Около часа ночи</p>
+        <h3>Ночной подъём</h3>
+        <p>Выходим на восхождение.</p>
+      </div>
+      <div class="night__shot"><div class="night__frame" data-parallax><Img id={1631} alt="Светящаяся палатка под звёздным небом" sizes={half} /></div></div>
+    </article>
+
+    <article class="night__part night__part--lamp">
+      <div class="night__shot"><div class="night__frame" data-parallax><Img id={1632} alt="Восходитель с налобным фонарём, на горизонте Малый Арарат" sizes={half} /></div></div>
+      <div class="night__text" data-reveal>
+        <p class="night__when">Перед рассветом</p>
+        <h3>5–9 часов вверх</h3>
+        <p>Столько занимает подъём на вершину. На горизонте Малый Арарат, внизу огни города.</p>
+      </div>
+    </article>
+  </div>
+
+  <article class="night__dawn">
+    <div class="night__frame" data-parallax><Img id={1619} alt="Тень Арарата на долине в первых лучах солнца" sizes="100vw" /></div>
+    <div class="wrap night__text" data-reveal>
+      <p class="night__when">Рассвет</p>
+      <h3>Тень Арарата</h3>
+      <p>Она ложится на долину с первыми лучами солнца.</p>
+    </div>
+  </article>
+
+  <div class="wrap">
+    <article class="night__part night__part--top">
+      <div class="night__shot night__shot--walk">
+        <video muted loop playsinline preload="none" poster="/video/IMG_4185_.webp" width="720" height="1280" aria-label="Группа поднимается по склону Арарата" data-loop><source src="/video/IMG_4185_.mp4" type="video/mp4" /></video>
+      </div>
+      <div class="night__shot night__shot--flag"><div class="night__frame" data-parallax><Img id={1634} alt="Группа на вершине Арарата с флагом «Горы Кавказа»" sizes={half} /></div></div>
+      <div class="night__text" data-reveal>
+        <p class="night__when">Утро, 5 165 м</p>
+        <h3>Вершина</h3>
+        <p>Для тех, кто хочет понять, что такое восхождение.</p>
+      </div>
+    </article>
+
+    <article class="night__part night__part--down">
+      <div class="night__text" data-reveal>
+        <p class="night__when">Днём</p>
+        <h3>Вниз</h3>
+        <p>Спуск до штурмового лагеря занимает около 4 часов. Немного отдохнув, сворачиваем его и переносим палатки в первый лагерь. А на следующий день по программе бурное празднование успешного восхождения!</p>
+        <a class="btn" href="/tours/ararat/">Программа Арарата <Icon name="arrow" /></a>
+      </div>
+      <div class="night__shot"><div class="night__frame" data-parallax><Img id={1618} alt="Гребень у вершины Арарата, группа отдыхает на снегу" sizes={wide} /></div></div>
+    </article>
+  </div>
+</section>

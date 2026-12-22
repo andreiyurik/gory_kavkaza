@@ -40,4 +40,4 @@ __pycache__/
 .dev.vars
 .emdash/migrations.json
 
-data/
+/data/

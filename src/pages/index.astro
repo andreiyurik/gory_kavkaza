@@ -5,18 +5,23 @@ import Icon from "../components/Icon.astro";
 import PeakChart from "../components/PeakChart.astro";
 import TourCard from "../components/TourCard.astro";
 import OrderCta from "../components/OrderCta.astro";
-import Stats from "../components/Stats.astro";
+import Voice from "../components/Voice.astro";
 import Team from "../components/Team.astro";
 import Partners from "../components/Partners.astro";
+import Night from "../components/Night.astro";
 import Scale from "../components/Scale.astro";
 import Ready from "../components/Ready.astro";
-import PillarArt from "../components/PillarArt.astro";
 import site from "../data/site.json";
 import terrain from "../data/terrain.json";
 import { orgId } from "../lib/seo";
 import { idFor, priceFrom, tourTitle } from "../lib/media";
 
-const heroId = idFor("main-scaled.jpg");
+const pillarPhotos = [
+  { id: 1594, alt: "Восходители в касках идут в связке по снежному склону" },
+  { id: 1568, alt: "Кружка горячего чая на привале в горах" },
+  { id: 1612, alt: "Восходитель с поднятым ледорубом на вершине" },
+];
+const heroId = idFor("elbm-scaled.jpg");
 const { tours, reviews } = Astro.locals.content;
 const featured = tours.filter((t) => t.featured);
 const paragraphs = (text: string) => text.split("\n");
@@ -31,7 +36,7 @@ const starterDays = starter?.days ?? 9;
 const starterUrl = starter ? `/tours/${starter.slug}/${starter.schedule.dates.length ? "#dates" : ""}` : "/tours/";
 const [startDay, startMonth] = (starter?.schedule.dates[0]?.split("-")[0] ?? "").split(".").map(Number);
 const offer = [
-  ...(starter?.priceFrom ? [{ label: `Тур «${tourTitle(starter)}»`, value: `от ${priceFrom(starter)}` }] : []),
+  ...(starter?.priceFrom ? [{ label: tourTitle(starter), value: `от ${priceFrom(starter)}` }] : []),
   ...(startMonth ? [{ label: "Ближайший выезд", value: `${startDay} ${months[startMonth - 1]}` }] : []),
 ];
 const jsonLd = [
@@ -59,7 +64,7 @@ const jsonLd = [
 >
   <section class="hero" aria-labelledby="hero-title" data-flight>
     <div class="hero__stage" data-flight-stage>
-      <div class="hero__media" data-parallax="hero"><Img id={heroId} alt="Заснеженная вершина в облаках на рассвете" eager sizes="100vw" /></div>
+      <div class="hero__media" data-parallax="hero"><Img id={heroId} alt="Эльбрус с юга: две вершины, приюты и тропа наверх" eager sizes="100vw" /></div>
       <canvas class="hero__canvas" data-flight-canvas aria-hidden="true"></canvas>
       <div class="hero__scrim" data-flight-scrim></div>
       <ol class="flight-stops" aria-hidden="true">
@@ -76,32 +81,37 @@ const jsonLd = [
         </div>
       </div>
       <div class="wrap hero__content" data-flight-intro>
-        <h1 class="display h-xl hero__title" id="hero-title" data-split="load">Эльбрус для новичков: <em>с гидом, за {starterDays} дней</em></h1>
+        <div>
+          <h1 class="display h-xl hero__title" id="hero-title" data-split="load">Ваш первый Эльбрус</h1>
+          <p class="hero__lead" data-reveal data-reveal-delay="0.5">За {starterDays} дней, с теми, кто знает горы изнутри</p>
+        </div>
         <div class="hero__foot">
           <dl class="hero__offer" data-reveal data-reveal-delay="0.6">
             {offer.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
           </dl>
           <div class="hero__actions" data-reveal data-reveal-delay="0.8">
             <a class="btn" href={starterUrl}>Выбрать даты <Icon name="arrow" /></a>
-            <a class="btn btn--ghost" href="#order">Оставить заявку</a>
           </div>
+          <a class="hero__proof" href="#reviews" data-reveal data-reveal-delay="0.9">
+            <Img id={1514} alt="Наша группа на вершине Эльбруса с флагом «Горы Кавказа»" sizes="180px" eager />
+            <span>Организовываем восхождения с 2017 года. 1170 участников успешно поднялись с нашей командой.</span>
+          </a>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="manifesto" aria-labelledby="manifesto-title">
+  <section class="section" id="manifesto" aria-label="Кто мы">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow" id="manifesto-title">Мы делаем горы доступнее</p>
-      </div>
-      <Stats />
+      <Voice />
     </div>
   </section>
 
   <Ready />
 
   <Scale />
+
+  <Night />
 
   <section class="section section--light" aria-labelledby="why-title">
     <div class="wrap">
@@ -112,7 +122,7 @@ const jsonLd = [
       <div class="pillars">
         {site.pillars.map((p, i) => (
           <article class="pillar" data-reveal data-reveal-delay={i * 0.12}>
-            <PillarArt index={i} />
+            <div class="pillar__photo"><div class="pillar__frame" data-parallax><Img id={pillarPhotos[i].id} alt={pillarPhotos[i].alt} sizes="(max-width: 800px) 100vw, 40vw" /></div></div>
             <span class="pillar__n">0{i + 1}</span>
             <h3>{p.title}</h3>
             <p>{p.text}</p>
@@ -151,7 +161,7 @@ const jsonLd = [
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Наша команда</p>
-        <h2 class="display h-lg" id="team-title" data-split>Профессионалы, готовые провести вас по <em>лучшим маршрутам</em></h2>
+        <h2 class="display h-lg" id="team-title" data-split>Профессионалы, готовые провести вас по <em>самым красивым маршрутам</em></h2>
         <p class="lead" data-reveal>КМС, спасатели, медики и психологи. Наши гиды ежегодно проходят обучение в альпинистских лагерях.</p>
       </div>
       <Team />

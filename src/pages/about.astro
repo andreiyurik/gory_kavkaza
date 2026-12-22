@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Img from "../components/Img.astro";
-import Stats from "../components/Stats.astro";
+import Voice from "../components/Voice.astro";
 import Team from "../components/Team.astro";
 import OrderCta from "../components/OrderCta.astro";
 import site from "../data/site.json";
@@ -27,14 +27,14 @@ const hero = idFor("IMG_1044-scaled.jpg");
   <section class="section" aria-label="История">
     <div class="wrap">
       <div class="section-head"><p class="story" data-words>{site.story.text}</p></div>
-      <Stats />
+      <Voice intro={false} />
     </div>
   </section>
   <section class="section section--deep" id="team" aria-labelledby="team-title">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Наша команда</p>
-        <h2 class="display h-lg" id="team-title" data-split>Профессионалы, готовые провести вас по <em>лучшим маршрутам</em></h2>
+        <h2 class="display h-lg" id="team-title" data-split>Профессионалы, готовые провести вас по <em>самым красивым маршрутам</em></h2>
       </div>
       <Team />
     </div>

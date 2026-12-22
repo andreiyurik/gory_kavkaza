@@ -52,18 +52,6 @@ const metres = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")
           <a href={l.href} aria-current={current === l.key ? "page" : undefined}>{l.label}</a>
         ),
       )}
-      <div class="sound-box" data-sound>
-        <button class="sound" type="button" aria-expanded="false" aria-controls="sound-menu" aria-label="Звук" title="Звук" data-sound-toggle>
-          <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-          <span class="sound__label" data-sound-label>Звук</span>
-        </button>
-        <div class="sound-menu" id="sound-menu" role="radiogroup" aria-label="Фоновый звук" data-sound-menu>
-          <button type="button" role="radio" aria-checked="false" data-sound-scene="wind">Ветер</button>
-          <button type="button" role="radio" aria-checked="false" data-sound-scene="fire">Костёр</button>
-          <button type="button" role="radio" aria-checked="false" data-sound-scene="rain">Дождь</button>
-          <button type="button" role="radio" aria-checked="true" data-sound-scene="">Без звука</button>
-        </div>
-      </div>
       <ul class="nav__socials" aria-label="Мы в соцсетях">
         {socials.map((s) => (
           <li><a class:list={["badge", `badge--${s.key}`]} href={s.url} target="_blank" rel="noopener" aria-label={s.label} title={s.label}><Brand name={s.key} /></a></li>
