@@ -2,18 +2,22 @@
 import Icon from "./Icon.astro";
 import Img from "./Img.astro";
 import site from "../data/site.json";
-import { channels } from "../server/leads";
 import { tourTitle, idFor, type ImageRef, type Tour } from "../lib/media";
 
 interface Props {
   bg?: ImageRef;
   tour?: Tour;
 }
-const { tours } = Astro.locals.content;
 const { tour } = Astro.props;
 const c = site.contacts;
 const bg = Astro.props.bg ?? idFor("IMG_1044-scaled.jpg");
-const dates = tour?.schedule.dates.map((range) => `${range.replace("-", " – ")} ${tour.schedule.year}`) ?? [];
+const message = encodeURIComponent(tour ? `Здравствуйте! Интересует тур «${tourTitle(tour)}». Какие есть даты?` : "Здравствуйте! Помогите выбрать восхождение.");
+const rows = [
+  { icon: "telegram", label: "Telegram", detail: `@${c.telegram.handle}`, href: `${c.telegram.url}?text=${message}` },
+  { icon: "whatsapp", label: "WhatsApp", detail: c.whatsapp[0].display, href: `https://wa.me/${c.whatsapp[0].number}?text=${message}` },
+  ...c.phones.map((phone) => ({ icon: "phone", label: `Позвонить (${phone.label})`, detail: phone.display, href: `tel:${phone.href}` })),
+  { icon: "mail", label: "Почта", detail: c.email, href: `mailto:${c.email}` },
+] as const;
 ---
 <section class="cta" id="order" aria-labelledby="order-title">
   <div class="cta__bg" data-parallax><Img id={bg} alt="Группа на вершине Эльбруса с флагом «Горы Кавказа»" sizes="100vw" /></div>
@@ -21,52 +25,18 @@ const dates = tour?.schedule.dates.map((range) => `${range.replace("-", " – ")
     <div>
       <p class="eyebrow" data-reveal>Следующий выезд</p>
       <h2 class="display h-lg" id="order-title" data-split style="margin-top:1.5rem">Ваша вершина <em>ждёт</em></h2>
-      <p class="lead" style="margin-top:1.5rem" data-reveal>Оставьте заявку, и менеджер свяжется с вами, поможет выбрать маршрут и подготовиться к восхождению.</p>
-      <div class="cta__channels" data-reveal>
-        <a class="chip" href={`tel:${c.phones[0].href}`}><Icon name="phone" />{c.phones[0].display}</a>
-        <a class="chip" href={c.telegram.url} rel="noopener"><Icon name="telegram" />@{c.telegram.handle}</a>
-        <a class="chip" href={`https://wa.me/${c.whatsapp[0].number}`} rel="noopener"><Icon name="whatsapp" />WhatsApp {c.whatsapp[0].display}</a>
-        <a class="chip" href={`mailto:${c.email}`}><Icon name="mail" />{c.email}</a>
-      </div>
+      <p class="lead" style="margin-top:1.5rem" data-reveal>Напишите или позвоните. Менеджер поможет выбрать маршрут и подготовиться к восхождению.</p>
     </div>
-    <div class="form" data-reveal>
-      <form class="form__body" method="post" action="/api/lead" data-order-form>
-        <label>Имя<input name="name" type="text" autocomplete="name" maxlength="100" required /></label>
-        <label>Телефон<input name="phone" type="tel" autocomplete="tel" maxlength="40" required /></label>
-        <label>Как с вами связаться
-          <select name="channel">
-            {Object.entries(channels).map(([value, label]) => <option value={value}>{label}</option>)}
-          </select>
-        </label>
-        <label>Тур
-          <select name="tour">
-            <option value="">Пока не выбрал</option>
-            {tours.map((t) => <option value={tourTitle(t)} selected={t.slug === tour?.slug}>{tourTitle(t)}</option>)}
-          </select>
-        </label>
-        {dates.length > 0 && (
-          <label data-order-dates>Дата выезда
-            <select name="date">
-              <option value="">Пока не выбрал</option>
-              {dates.map((date) => <option value={date}>{date}</option>)}
-            </select>
-          </label>
-        )}
-        <label>Комментарий<textarea name="note" rows="2" maxlength="2000"></textarea></label>
-        <div class="form__trap" aria-hidden="true"><label>Сайт<input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
-        <input type="hidden" name="page" value={Astro.url.pathname} />
-        <input type="hidden" name="source" value="" />
-        <label class="form__consent">
-          <input name="consent" type="checkbox" required />
-          <span>Даю <a href="/consent/" target="_blank">согласие на обработку персональных данных</a>. <a href="/privacy/" target="_blank">Политика конфиденциальности</a></span>
-        </label>
-        <button class="btn" type="submit">Отправить заявку <Icon name="arrow" /></button>
-        <p class="form__error" role="alert" data-order-error hidden></p>
-      </form>
-      <div class="form__done" tabindex="-1" data-order-done hidden>
-        <p class="display h-md">Заявка <em>у нас</em></p>
-        <p>Мы свяжемся с вами по указанному номеру. Если вопрос срочный, позвоните: <a href={`tel:${c.phones[0].href}`}>{c.phones[0].display}</a>.</p>
-      </div>
-    </div>
+    <ul class="contact-rows" data-reveal>
+      {rows.map((row) => (
+        <li>
+          <a href={row.href} rel="noopener">
+            <Icon name={row.icon} />
+            <span><b>{row.label}</b><small>{row.detail}</small></span>
+            <Icon name="arrow" />
+          </a>
+        </li>
+      ))}
+    </ul>
   </div>
 </section>

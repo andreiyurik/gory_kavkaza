@@ -3435,7 +3435,7 @@ body:has([data-flight]):has(.site-header:not(.is-solid)) .dock {
 }
 
 .cta__bg::after {
-  background: linear-gradient(90deg, rgba(5, 9, 18, 0.94) 25%, rgba(5, 9, 18, 0.4));
+  background: linear-gradient(90deg, rgba(5, 9, 18, 0.94) 25%, rgba(5, 9, 18, 0.72));
 }
 
 .eyebrow,
@@ -4315,4 +4315,44 @@ body:has(.site-header.is-hidden) .pack__status {
   .social-tiles {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.contact-rows li {
+  border-top: 1px solid var(--line);
+}
+
+.contact-rows li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.contact-rows a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1.25rem;
+  align-items: center;
+  padding-block: 1.15rem;
+  transition: color 0.3s var(--ease);
+}
+
+.contact-rows a:hover {
+  color: var(--glow);
+}
+
+.contact-rows svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.contact-rows span {
+  display: grid;
+}
+
+.contact-rows b {
+  font-size: 1.2rem;
+}
+
+.contact-rows small {
+  color: var(--mist);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
 }

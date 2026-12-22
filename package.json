@@ -7,6 +7,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "media": "node tools/build_media.mjs",
+    "export": "astro build && node tools/export_static.mjs",
     "start": "mkdir -p data && node --env-file-if-exists=.env ./dist/server/entry.mjs",
     "leads": "node tools/export_leads.mjs",
     "content": "node tools/migrate_content.mjs"
