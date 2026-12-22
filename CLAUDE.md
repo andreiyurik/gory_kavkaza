@@ -18,4 +18,4 @@
 - Отзывы только реальные (из админки), шаблонные отзывы старого сайта не переносить.
 
 ## Команды
-`npm run dev`, `npm run build`, `npm run preview`, `npm start` (собранный сайт), `npm run leads` (заявки в CSV), `npm run export` (статическая копия без админки и заявок в `dist-static/`, закрыта от поиска), `npm run content` (первичная загрузка; для облака `EMDASH_URL` и `EMDASH_TOKEN`)
+`npm run dev`, `npm run build`, `npm run preview`, `npm start` (собранный сайт), `npm run leads` (заявки в CSV), `npm run export` (статическая копия без админки и заявок в `dist-static/`, закрыта от поиска; публикация демо: `cd deploy/cloudflare && npx wrangler deploy`), `npm run content` (первичная загрузка; для облака `EMDASH_URL` и `EMDASH_TOKEN`)
