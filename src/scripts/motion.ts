@@ -165,26 +165,6 @@ function initManifesto() {
   });
 }
 
-function runCount(el: HTMLElement) {
-  const target = Number(el.dataset.count);
-  const state = { v: 0 };
-  gsap.to(state, {
-    v: target,
-    duration: 2.2,
-    ease: "power3.out",
-    onUpdate: () => {
-      el.textContent = formatInt(state.v);
-    },
-  });
-}
-
-function initCounters() {
-  all("[data-count]").forEach((el) => {
-    el.textContent = "0";
-    ScrollTrigger.create({ trigger: el, start: "top 90%", once: true, onEnter: () => runCount(el) });
-  });
-}
-
 function canFly() {
   try {
     return Boolean(document.createElement("canvas").getContext("webgl2"));
@@ -246,7 +226,11 @@ function initPeaks() {
   all("[data-peaks]").forEach((chart) => {
     const links = all("[data-peak]", chart);
     const home = chart.dataset.peaksDefault ?? "0";
-    const select = (index: string) => links.forEach((link) => link.classList.toggle("is-active", link.dataset.peak === index));
+    const shapes = all("[data-peak-shape]", chart);
+    const select = (index: string) => {
+      links.forEach((link) => link.classList.toggle("is-active", link.dataset.peak === index));
+      shapes.forEach((shape) => shape.classList.toggle("is-active", shape.dataset.peakShape === index));
+    };
     links.forEach((link) => {
       const index = link.dataset.peak ?? home;
       link.addEventListener("pointerenter", () => select(index));
@@ -255,7 +239,7 @@ function initPeaks() {
     chart.addEventListener("pointerleave", () => select(home));
     if (reduced) return;
     const trigger = { trigger: chart, start: "top 70%", once: true };
-    gsap.from(all(".peak", chart), { scaleY: 0, duration: 1.8, ease: "expo.out", stagger: 0.1, scrollTrigger: trigger });
+    gsap.from(shapes, { opacity: 0, y: 90, duration: 1.6, ease: "expo.out", stagger: 0.08, scrollTrigger: trigger });
     gsap.from(all(".peak-cell", chart), { opacity: 0, y: 24, duration: 0.9, ease: "power3.out", stagger: 0.05, delay: 0.5, scrollTrigger: trigger });
   });
 }
@@ -424,31 +408,33 @@ function initDepth() {
   all("[data-drift]").forEach((el) => {
     gsap.fromTo(el, { xPercent: 4 }, { xPercent: -9, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
   });
-  all<SVGPathElement>("[data-draw]").forEach((path) => {
-    gsap.fromTo(
-      path,
-      { strokeDashoffset: 1 },
-      { strokeDashoffset: 0, duration: 1.8, ease: "power2.inOut", scrollTrigger: { trigger: path.closest("svg"), start: "top 85%", once: true } },
-    );
-  });
 }
 
 function initScale() {
   all("[data-scale]").forEach((section) => {
-    const trigger = { trigger: section.querySelector("svg"), start: "top 75%", once: true };
-    gsap.from(all("[data-scale-ridge]", section), { opacity: 0, y: 60, duration: 1.6, ease: "expo.out", scrollTrigger: trigger });
-    all(".scale__tower", section).forEach((tower, index) => {
-      gsap.from(all("[data-scale-unit]", tower), {
-        opacity: 0,
-        y: -26,
-        duration: 0.5,
-        ease: "power3.out",
-        stagger: 0.07,
-        delay: 0.3 + index * 0.25,
-        scrollTrigger: trigger,
-      });
-      gsap.from(all("text", tower), { opacity: 0, duration: 0.8, delay: 1.2 + index * 0.25, scrollTrigger: trigger });
-    });
+    const trigger = { trigger: section.querySelector(".scale__stage"), start: "top 70%", once: true };
+    gsap.from(all("[data-scale-ridge]", section), { opacity: 0, y: 80, duration: 1.8, ease: "expo.out", scrollTrigger: trigger });
+    gsap.from(all(".scale__level", section), { scaleX: 0, transformOrigin: "0 50%", duration: 1.6, ease: "expo.inOut", scrollTrigger: trigger });
+    gsap.from(all(".scale__tower", section), { opacity: 0, duration: 0.8, stagger: 0.2, delay: 0.5, scrollTrigger: trigger });
+    gsap.fromTo(
+      all(".scale__ruler", section),
+      { clipPath: "inset(100% 0% 0% 0%)" },
+      { clipPath: "inset(0% 0% 0% 0%)", duration: 1.8, ease: "expo.inOut", stagger: 0.2, delay: 0.6, scrollTrigger: trigger },
+    );
+    gsap.from(all(".scale__fact", section), { opacity: 0, y: 24, duration: 0.9, ease: "power3.out", stagger: 0.2, delay: 1.5, scrollTrigger: trigger });
+  });
+}
+
+function initLoops() {
+  all<HTMLVideoElement>("[data-loop]").forEach((video) => {
+    if (reduced) {
+      video.controls = true;
+      return;
+    }
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => (video.controls = true));
+      else video.pause();
+    }, { threshold: 0.25 }).observe(video);
   });
 }
 
@@ -597,6 +583,7 @@ initDock();
 initSound();
 initPeaks();
 initReviews();
+initLoops();
 initFilters();
 initAnalytics();
 initOrderForm();
@@ -611,16 +598,12 @@ if (!reduced) {
   initDepth();
   initScale();
   initManifesto();
-  initCounters();
   initAltimeter(flying);
   initRail();
   initTimeline();
   initCalendar();
   window.addEventListener("load", () => ScrollTrigger.refresh());
 } else {
-  all("[data-count]").forEach((el) => {
-    el.textContent = formatInt(Number(el.dataset.count));
-  });
   all("[data-altimeter]").forEach((el) => el.remove());
   all(".stop").forEach((el) => el.classList.add("is-passed"));
   all(".timeline__fill").forEach((el) => (el.style.transform = "scaleY(1)"));

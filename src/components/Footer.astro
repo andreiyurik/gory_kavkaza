@@ -56,9 +56,20 @@ const c = site.contacts;
         </ul>
       </div>
     </div>
-    <div class="footer__word" aria-hidden="true">Кавказ</div>
     <div class="footer__base">
       <span>© {new Date().getFullYear()} Горы Кавказа. Все права защищены.</span>
+      <div class="sound-box" data-sound>
+        <button class="sound" type="button" aria-expanded="false" aria-controls="sound-menu" aria-label="Звук" title="Звук" data-sound-toggle>
+          <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="sound__label" data-sound-label>Звук</span>
+        </button>
+        <div class="sound-menu" id="sound-menu" role="radiogroup" aria-label="Фоновый звук" data-sound-menu>
+          <button type="button" role="radio" aria-checked="false" data-sound-scene="wind">Ветер</button>
+          <button type="button" role="radio" aria-checked="false" data-sound-scene="fire">Костёр</button>
+          <button type="button" role="radio" aria-checked="false" data-sound-scene="rain">Дождь</button>
+          <button type="button" role="radio" aria-checked="true" data-sound-scene="">Без звука</button>
+        </div>
+      </div>
       <span class="footer__legal"><a href="/privacy/">Политика конфиденциальности</a><span>Организатор горных туров с 2017 года</span></span>
     </div>
   </div>

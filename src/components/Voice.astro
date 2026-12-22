@@ -1,0 +1,28 @@
+---
+import Icon from "./Icon.astro";
+import Img from "./Img.astro";
+
+interface Props {
+  intro?: boolean;
+}
+const { intro = true } = Astro.props;
+const { guides } = Astro.locals.content;
+const lines = [
+  { name: "Артём Ценцевицкий", before: "Артём", after: "был на восьмитысячнике без кислорода." },
+  { name: "Дмитрий Ракицкий", before: "Дмитрий", after: "по образованию спасатель." },
+  { name: "Павел Демахин", before: "Павел", after: "выучился на провизора и психолога и думает, на кого бы ещё отучиться, чтобы начиналось на «П»." },
+  { name: "Александр Грицук", before: "А Александр", after: "считает, что в горах плохих людей нет." },
+].flatMap((line) => {
+  const guide = guides.find((g) => g.name === line.name);
+  return guide ? [{ ...line, photo: guide.photo }] : [];
+});
+---
+<div class="voice" data-reveal>
+  <p class="voice__text">
+    {intro && <Fragment>Наша команда образовалась из-за большой любви к <span class="voice__name">горам.<span class="voice__face voice__face--group"><Img id={1599} alt="" sizes="240px" /></span></span>{" "}</Fragment>}
+    {lines.map((line) => (
+      <Fragment><span class="voice__name">{line.before}{line.photo && <span class="voice__face"><Img id={line.photo} alt="" sizes="96px" /></span>}</span>{` ${line.after} `}</Fragment>
+    ))}
+  </p>
+  <a class="text-link" href="#team">Познакомиться со всеми <Icon name="arrow" /></a>
+</div>

@@ -61,7 +61,7 @@ interface Stop {
 
 const EXAGGERATION = terrain.exaggeration;
 const SIZE = terrain.sizeKm;
-const ROUTE_START = 0.1;
+const ROUTE_START = 0.2;
 const ROUTE_END = 0.86;
 const FINALE_START = 0.84;
 const SEA_LEVEL = 3.25;
@@ -351,7 +351,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
     uTint: { value: new Color(1, 1, 1) },
   };
   const snow = new Points(
-    buildSnow(compact ? 1400 : 4200),
+    buildSnow(compact ? 500 : 1300),
     new ShaderMaterial({
       vertexShader: snowVertex,
       fragmentShader: snowFragment,
@@ -366,8 +366,8 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
   const lastStop = terrain.route[terrain.route.length - 1];
   const summit = worldFromUv(field, lastStop.u, lastStop.v);
   const lift = (km: number) => km * EXAGGERATION;
-  const introEye = new Vector3(summit.x + 5.4, lift(4.05), summit.z + 15.2);
-  const introGaze = new Vector3(summit.x + 0.4, lift(4.9), summit.z);
+  const introEye = new Vector3(summit.x + 1.75, lift(4.15), summit.z + 5.2);
+  const introGaze = new Vector3(summit.x + 0.6, lift(4.8), summit.z);
   const finaleEye = new Vector3(summit.x - 2.5, summit.y + lift(0.42), summit.z - 1.55);
   const finaleGaze = new Vector3(summit.x + 1.6, summit.y - lift(0.16), summit.z + 1.0);
   const chaseEye = new Vector3();
@@ -401,6 +401,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
   shared.uSunDir.value.fromArray(terrain.sun).normalize();
   terrainUniforms.uWindDir.value.set(wind.x, wind.z).normalize();
   let finaleShown = false;
+  let primed = false;
   const maxRatio = Math.min(devicePixelRatio, compact ? 1.25 : 1.5);
   let ratio = maxRatio;
   let slowFrames = 0;
@@ -415,7 +416,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
     camera.aspect = width / height;
     camera.fov = width < height ? 58 : 40;
     camera.updateProjectionMatrix();
-    snowUniforms.uScale.value = size.y * 0.019;
+    snowUniforms.uScale.value = size.y * 0.0105;
     routeUniforms.uThickness.value = (2.6 * renderer.getPixelRatio() * Math.tan((camera.fov * Math.PI) / 360)) / size.y;
     beaconUniforms.uPixels.value = 46 * renderer.getPixelRatio();
   };
@@ -444,7 +445,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
       autoAlpha: 0,
       y: -70,
       ease: "none",
-      scrollTrigger: { trigger: hero, start: "top top", end: () => `+=${innerHeight * 0.55}`, scrub: true },
+      scrollTrigger: { trigger: hero, start: "top top", end: () => `+=${innerHeight * 0.36}`, scrub: true },
     });
   }
   if (scrim) {
@@ -505,11 +506,13 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
     state.progress += (state.target - state.progress) * Math.min(1, delta * 5.5);
     state.velocity = mix(state.velocity, Math.abs(state.progress - previous) / Math.max(delta, 0.001), 0.12);
     const p = state.progress;
+    if (primed && p < 0.0005 && state.target === 0) return;
+    primed = true;
     const gust = clamp01(state.velocity * 6) + (Math.sin(time * 0.37) * 0.5 + 0.5) * 0.35 * (Math.sin(time * 0.11) * 0.5 + 0.5);
 
     const along = clamp01((p - ROUTE_START) / (ROUTE_END - ROUTE_START));
     const finaleMix = clamp01((p - ROUTE_END + 0.04) / (1 - ROUTE_END));
-    const day = 0.3 + smooth(clamp01(p * 1.05)) * 0.5;
+    const day = 0.62 + smooth(clamp01(p * 1.05)) * 0.2;
 
     route.curve.getPointAt(along, head);
     const closeIn = smooth(along);
@@ -574,6 +577,10 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
 
   gsap.ticker.add(frame);
   frame(0, 16);
-  gsap.to(canvas, { opacity: 1, duration: 1.8, ease: "power2.out" });
+  gsap.to(canvas, {
+    opacity: 1,
+    ease: "none",
+    scrollTrigger: { trigger: hero, start: "top top", end: () => `+=${innerHeight * 0.4}`, scrub: true },
+  });
   ScrollTrigger.refresh();
 }

@@ -1,0 +1,78 @@
+{
+  "carstensz": {
+    "w": 540,
+    "h": 286,
+    "summitX": 272,
+    "summitY": 6,
+    "metresPerPixel": 6.666666666666667
+  },
+  "kazbek": {
+    "w": 800,
+    "h": 319,
+    "summitX": 402,
+    "summitY": 6,
+    "metresPerPixel": 6.666666666666667
+  },
+  "ararat": {
+    "w": 920,
+    "h": 340,
+    "summitX": 458,
+    "summitY": 6,
+    "metresPerPixel": 6.666666666666667
+  },
+  "dykhtau": {
+    "w": 720,
+    "h": 348,
+    "summitX": 335,
+    "summitY": 6,
+    "metresPerPixel": 6.666666666666667
+  },
+  "elbrus": {
+    "w": 920,
+    "h": 432,
+    "summitX": 382,
+    "summitY": 6,
+    "metresPerPixel": 6.666666666666667
+  },
+  "kilimanjaro": {
+    "w": 860,
+    "h": 481,
+    "summitX": 429,
+    "summitY": 6,
+    "metresPerPixel": 6.666666666666667
+  },
+  "mera": {
+    "w": 760,
+    "h": 593,
+    "summitX": 432,
+    "summitY": 6,
+    "metresPerPixel": 6.666666666666667
+  },
+  "ama-dablam": {
+    "w": 680,
+    "h": 658,
+    "summitX": 326,
+    "summitY": 6,
+    "metresPerPixel": 6.666666666666667
+  },
+  "khan-tengri": {
+    "w": 720,
+    "h": 696,
+    "summitX": 377,
+    "summitY": 6,
+    "metresPerPixel": 6.666666666666667
+  },
+  "lenin": {
+    "w": 740,
+    "h": 720,
+    "summitX": 370,
+    "summitY": 6,
+    "metresPerPixel": 6.666666666666667
+  },
+  "elbrus-wide": {
+    "w": 1680,
+    "h": 966,
+    "summitX": 762,
+    "summitY": 6
+  }
+}
