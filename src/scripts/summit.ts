@@ -167,33 +167,16 @@ function createPeoplePainting() {
 
 async function drawFlag() {
   const { canvas, context } = createCanvas(1024, 654);
-  const ink = "#15171c";
-  await document.fonts.load('900 200px "Sofia Sans Extra Condensed"', "ГОРЫ КАВКАЗА").catch(() => []);
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, 1024, 654);
-  context.lineJoin = "miter";
-  context.lineCap = "butt";
-  strokePath(context, [[150, 292], [262, 168], [306, 222], [392, 74], [470, 190], [512, 142], [640, 300]], 24, ink);
-  strokePath(context, [[262, 168], [276, 232], [246, 268]], 14, ink);
-  strokePath(context, [[392, 74], [400, 160], [366, 214], [402, 262]], 16, ink);
-  strokePath(context, [[512, 142], [520, 206], [500, 246]], 14, ink);
-  context.fillStyle = ink;
-  context.textBaseline = "alphabetic";
-  context.font = '900 200px "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif';
-  context.fillText("ГОРЫ", 140, 446, 380);
-  context.fillText("КАВКАЗА", 140, 604, 640);
-  context.lineCap = "round";
-  context.lineJoin = "round";
-  strokePath(context, [[776, 300], [770, 390], [784, 470]], 42, ink);
-  strokePath(context, [[806, 300], [846, 366], [836, 452]], 36, ink);
-  strokePath(context, [[796, 200], [788, 300]], 74, ink);
-  strokePath(context, [[812, 194], [868, 168], [884, 96]], 28, ink);
-  strokePath(context, [[768, 206], [734, 262], [760, 306]], 26, ink);
-  strokePath(context, [[872, 128], [894, 48]], 12, ink);
-  strokePath(context, [[850, 62], [894, 48], [934, 70]], 13, ink);
-  context.beginPath();
-  context.arc(798, 132, 30, 0, Math.PI * 2);
-  context.fill();
+  const logo = new Image();
+  logo.src = "/flag-logo.webp";
+  await logo.decode().catch(() => undefined);
+  if (logo.naturalWidth) {
+    const width = 690;
+    const height = (width * logo.naturalHeight) / logo.naturalWidth;
+    context.drawImage(logo, (1024 - width) / 2, (654 - height) / 2, width, height);
+  }
   return toTexture(canvas);
 }
 
