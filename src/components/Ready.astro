@@ -22,7 +22,8 @@ const answers = [
   {
     question: "Сколько всего покупать?",
     title: "Всё уже организовано",
-    text: "Трансфер, жильё и питание включены. Личное снаряжение можно взять в аренду.",
+    text: "Трансфер из Пятигорска и питание на маршруте включены. Личное снаряжение можно взять в аренду.",
+    link: { href: "/equipment/", label: "Список снаряжения" },
   },
 ];
 ---
@@ -42,6 +43,10 @@ const answers = [
         </li>
       ))}
     </ol>
+    <figure class="ready__voice" data-reveal>
+      <blockquote>«Сопровождение было от подготовительного этапа до отъезда участников домой. Если идти в горы с кем-либо, то точно с вами!»</blockquote>
+      <figcaption>Юлия, Казбек с Юга. <a href="/#reviews">Читать отзывы</a></figcaption>
+    </figure>
     <a class="btn" href={tourHref("elbrus-south-comf", "elbrus")} data-reveal>Программа для новичков <Icon name="arrow" /></a>
   </div>
 </section>
