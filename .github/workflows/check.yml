@@ -1,29 +1,21 @@
-name: Публикация сайта
+name: Проверка содержимого
 
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: "20 0 * * *"
-  workflow_dispatch:
-    inputs:
-      payload:
-        description: Заполняет Pages CMS, оставьте пустым
-        required: false
-        type: string
 
 permissions: {}
 
 concurrency:
-  group: publish-site
+  group: check-content
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Сборка и публикация
+  check:
+    name: Проверка
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 5
     permissions:
       contents: read
     outputs:
@@ -40,31 +32,12 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Вернуть готовые фото
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: .cache/astro
-          key: photos-${{ hashFiles('content/photos/**', 'package-lock.json') }}
-          restore-keys: photos-
-
       - name: Установить зависимости
         run: npm ci --no-audit --no-fund
 
       - name: Проверить содержимое
         shell: bash
         run: npm run --silent check 2>&1 | tee "$RUNNER_TEMP/problems.txt"
-
-      - name: Собрать сайт
-        run: npx astro build
-        env:
-          METRIKA_ID: ${{ vars.METRIKA_ID }}
-
-      - name: Опубликовать
-        run: npx --yes wrangler@4.177.0 deploy --config deploy/cloudflare/wrangler.jsonc
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          WRANGLER_SEND_METRICS: "false"
 
       - name: Запомнить ошибки
         id: problems
@@ -81,7 +54,7 @@ jobs:
 
   report:
     name: Сообщить об ошибке
-    needs: publish
+    needs: check
     if: failure()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -94,7 +67,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TITLE: Сайт не обновился
-          PROBLEMS: ${{ needs.publish.outputs.problems }}
+          PROBLEMS: ${{ needs.check.outputs.problems }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           printf '%s\n\n```\n%s\n```\n\n%s\n' "Прежняя версия сайта работает. Последняя правка не опубликована." "$PROBLEMS" "$RUN_URL" > body.md
