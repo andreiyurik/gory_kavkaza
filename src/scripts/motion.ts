@@ -17,10 +17,11 @@ function initHeader() {
   const toggle = document.querySelector<HTMLButtonElement>("[data-menu]");
   if (!header) return;
   let last = window.scrollY;
+  const hideAfter = document.querySelector("[data-flight]") ? 24 : 400;
   const onScroll = () => {
     const y = window.scrollY;
     header.classList.toggle("is-solid", y > 40);
-    const goingDown = y > last && y > 400;
+    const goingDown = y > last && y > hideAfter;
     header.classList.toggle("is-hidden", goingDown && !document.body.classList.contains("menu-open"));
     last = y;
   };

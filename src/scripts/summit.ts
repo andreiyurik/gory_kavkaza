@@ -19,7 +19,10 @@ interface Pose {
   helmet: string;
   leftHand: Point;
   rightHand: Point;
+  stance: number;
+  waves?: "left" | "right" | "both";
   axe?: boolean;
+  pole?: boolean;
 }
 
 interface SummitLight {
@@ -31,21 +34,23 @@ interface SummitLight {
 
 const FIGURE_WIDTH = 128;
 const FIGURE_HEIGHT = 192;
-const FIGURE_SIZE = 0.082;
+const PAINT_SCALE = 1.5;
+const FIGURE_SIZE = 0.084;
 const POLE_HEIGHT = 0.2;
 const FLAG_WIDTH = 0.158;
 const FLAG_HEIGHT = 0.101;
 const PEOPLE_SPREAD = 0.033;
 
+const PEOPLE_FRAME = 1 / 18;
 const poses: Pose[] = [
-  { jacket: "#c8362c", helmet: "#e9e4da", leftHand: [30, 92], rightHand: [98, 90] },
-  { jacket: "#2f62ad", helmet: "#d8462f", leftHand: [26, 26], rightHand: [104, 86] },
-  { jacket: "#e08a2c", helmet: "#e9e4da", leftHand: [34, 96], rightHand: [106, 22], axe: true },
-  { jacket: "#20364f", helmet: "#d8462f", leftHand: [28, 88], rightHand: [92, 100] },
-  { jacket: "#c8362c", helmet: "#f0b93a", leftHand: [22, 34], rightHand: [106, 32] },
-  { jacket: "#3f7f4d", helmet: "#e9e4da", leftHand: [36, 98], rightHand: [104, 78] },
-  { jacket: "#2f62ad", helmet: "#f0b93a", leftHand: [24, 84], rightHand: [100, 28] },
-  { jacket: "#6a4a9c", helmet: "#d8462f", leftHand: [20, 40], rightHand: [96, 96] },
+  { jacket: "#b8382e", helmet: "#e9e4da", leftHand: [42, 100], rightHand: [92, 92], stance: 9, pole: true },
+  { jacket: "#2f62ad", helmet: "#d8462f", leftHand: [34, 22], rightHand: [86, 102], stance: 11, waves: "left" },
+  { jacket: "#d9822b", helmet: "#e9e4da", leftHand: [44, 102], rightHand: [92, 16], stance: 12, waves: "right", axe: true },
+  { jacket: "#20364f", helmet: "#d8462f", leftHand: [40, 92], rightHand: [85, 104], stance: 8 },
+  { jacket: "#b8382e", helmet: "#f0b93a", leftHand: [32, 18], rightHand: [96, 18], stance: 14, waves: "both" },
+  { jacket: "#3f7f4d", helmet: "#e9e4da", leftHand: [46, 104], rightHand: [94, 90], stance: 8, pole: true },
+  { jacket: "#2f62ad", helmet: "#f0b93a", leftHand: [43, 98], rightHand: [95, 24], stance: 10, waves: "right" },
+  { jacket: "#6a4a9c", helmet: "#d8462f", leftHand: [33, 74], rightHand: [84, 100], stance: 9 },
 ];
 
 function createCanvas(width: number, height: number) {
@@ -73,46 +78,91 @@ function strokePath(context: CanvasRenderingContext2D, points: Point[], width: n
   context.stroke();
 }
 
-function drawFigure(context: CanvasRenderingContext2D, pose: Pose) {
-  const trousers = "#161b24";
-  strokePath(context, [[56, 108], [51, 146], [48, 180]], 23, trousers);
-  strokePath(context, [[72, 108], [77, 146], [80, 180]], 23, trousers);
-  strokePath(context, [[48, 184], [40, 185]], 13, trousers);
-  strokePath(context, [[80, 184], [88, 185]], 13, trousers);
-  context.fillStyle = "#2a2f38";
+function fillShape(context: CanvasRenderingContext2D, points: Point[], color: string) {
   context.beginPath();
-  context.roundRect(40, 54, 48, 52, 12);
+  points.forEach(([x, y], index) => {
+    const [nx, ny] = points[(index + 1) % points.length];
+    const middle: Point = [(x + nx) / 2, (y + ny) / 2];
+    if (!index) context.moveTo(...middle);
+    else context.quadraticCurveTo(x, y, ...middle);
+  });
+  const [x, y] = points[0];
+  const [nx, ny] = points[1];
+  context.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2);
+  context.fillStyle = color;
   context.fill();
-  strokePath(context, [[64, 66], [64, 108]], 42, pose.jacket);
-  const elbow = (hand: Point, side: number): Point => [64 + side * 30, (62 + hand[1]) / 2 + (hand[1] < 60 ? 6 : 0)];
-  strokePath(context, [[52, 62], elbow(pose.leftHand, -1), pose.leftHand], 17, pose.jacket);
-  strokePath(context, [[76, 62], elbow(pose.rightHand, 1), pose.rightHand], 17, pose.jacket);
-  context.fillStyle = "#c99a78";
+}
+
+function drawLeg(context: CanvasRenderingContext2D, side: number, stance: number, sway: number) {
+  const hip = 64 + side * 7 + sway;
+  const knee = 64 + side * (7 + stance * 0.55) + sway * 0.4;
+  const foot = 64 + side * (6 + stance);
+  strokePath(context, [[hip, 110], [knee, 143]], 15, "#171b23");
+  strokePath(context, [[knee, 143], [foot, 172]], 11.5, "#171b23");
+  strokePath(context, [[foot, 164], [foot, 178]], 13, "#22262f");
+  strokePath(context, [[foot - side, 182], [foot + side * 7, 183]], 8, "#0e1116");
+}
+
+function drawArm(context: CanvasRenderingContext2D, side: number, hand: Point, sway: number, color: string) {
+  const shoulder: Point = [64 + side * 14 + sway, 63];
+  const raised = hand[1] < 55;
+  const elbow: Point = [(shoulder[0] + hand[0]) / 2 + side * (raised ? 5 : 8), (shoulder[1] + hand[1]) / 2 + (raised ? 5 : 2)];
+  strokePath(context, [shoulder, elbow], 12.5, color);
+  strokePath(context, [elbow, hand], 10, color);
+  strokePath(context, [hand, [hand[0], hand[1] + (raised ? -3 : 3)]], 9.5, "#14171d");
+}
+
+function drawFigure(context: CanvasRenderingContext2D, pose: Pose, time: number, index: number) {
+  const sway = Math.sin(time * 1.1 + index * 1.9) * 1.6;
+  const wave = Math.sin(time * 4.4 + index * 2.3);
+  const waving = (side: "left" | "right") => pose.waves === side || pose.waves === "both";
+  const left: Point = [pose.leftHand[0] + sway + (waving("left") ? wave * 9 : 0), pose.leftHand[1] + (waving("left") ? Math.abs(wave) * 3 : 0)];
+  const right: Point = [pose.rightHand[0] + sway + (waving("right") ? wave * 7 : 0), pose.rightHand[1] + (waving("right") ? Math.abs(wave) * 3 : 0)];
+  if (pose.pole) strokePath(context, [[right[0] + 1, right[1] - 8], [right[0] + 9, 184]], 2.4, "#11151c");
+  drawLeg(context, -1, pose.stance, sway);
+  drawLeg(context, 1, pose.stance, sway);
+  const s = sway;
+  fillShape(context, [[44 + s, 62], [48 + s, 52], [80 + s, 52], [84 + s, 62], [85 + s, 98], [43 + s, 98]], "#272c35");
+  fillShape(context, [[45 + s, 58], [56 + s, 51], [72 + s, 51], [83 + s, 58], [82 + s, 92], [84 + s, 122], [44 + s, 122], [46 + s, 92]], pose.jacket);
+  strokePath(context, [[54 + s, 56], [55 + s, 92]], 3, "#1b1f27");
+  strokePath(context, [[74 + s, 56], [73 + s, 92]], 3, "#1b1f27");
+  strokePath(context, [[49 + s, 104], [79 + s, 104]], 4, "#1b1f27");
+  drawArm(context, -1, left, s, pose.jacket);
+  drawArm(context, 1, right, s, pose.jacket);
+  const tilt = s * 1.3;
+  strokePath(context, [[64 + s, 54], [64 + tilt, 46]], 13, "#20242c");
+  context.fillStyle = "#b98a6b";
   context.beginPath();
-  context.arc(64, 38, 12, 0, Math.PI * 2);
+  context.ellipse(64 + tilt, 38, 8.6, 10.4, 0, 0, Math.PI * 2);
   context.fill();
+  strokePath(context, [[57.5 + tilt, 37], [70.5 + tilt, 37]], 5.5, "#11141a");
   context.fillStyle = pose.helmet;
   context.beginPath();
-  context.arc(64, 34, 15, Math.PI, 0);
+  context.ellipse(64 + tilt, 33.5, 11.4, 11.6, 0, Math.PI, 0);
   context.fill();
   if (pose.axe) {
-    const [x, y] = pose.rightHand;
-    strokePath(context, [[x - 4, y + 22], [x + 6, y - 18]], 5, "#11151c");
-    strokePath(context, [[x - 8, y - 12], [x + 6, y - 18], [x + 18, y - 12]], 5, "#11151c");
+    const [x, y] = right;
+    strokePath(context, [[x - 5, y + 24], [x + 5, y - 10]], 3.4, "#11151c");
+    strokePath(context, [[x - 8, y - 7], [x + 5, y - 11], [x + 16, y - 4]], 3.6, "#11151c");
   }
 }
 
-function drawPeople() {
-  const { canvas, context } = createCanvas(FIGURE_WIDTH * poses.length, FIGURE_HEIGHT);
+function createPeoplePainting() {
+  const { canvas, context } = createCanvas(FIGURE_WIDTH * poses.length * PAINT_SCALE, FIGURE_HEIGHT * PAINT_SCALE);
   context.lineCap = "round";
   context.lineJoin = "round";
-  poses.forEach((pose, index) => {
-    context.save();
-    context.translate(index * FIGURE_WIDTH, 0);
-    drawFigure(context, pose);
-    context.restore();
-  });
-  return toTexture(canvas);
+  const texture = toTexture(canvas);
+  const paint = (time: number) => {
+    context.setTransform(PAINT_SCALE, 0, 0, PAINT_SCALE, 0, 0);
+    context.clearRect(0, 0, FIGURE_WIDTH * poses.length, FIGURE_HEIGHT);
+    poses.forEach((pose, index) => {
+      context.setTransform(PAINT_SCALE, 0, 0, PAINT_SCALE, index * FIGURE_WIDTH * PAINT_SCALE, 0);
+      drawFigure(context, pose, time, index);
+    });
+    texture.needsUpdate = true;
+  };
+  paint(0);
+  return { texture, paint };
 }
 
 async function drawFlag() {
@@ -266,12 +316,14 @@ export async function createSummit(summit: Vector3, forward: Vector3, ground: (x
   const group = new Group();
   group.visible = false;
 
+  const painting = createPeoplePainting();
+  let paintedAt = 0;
   const people = new Mesh(
     buildPeople(summit, right, forward, ground),
     new ShaderMaterial({
       vertexShader: peopleVertex,
       fragmentShader: peopleFragment,
-      uniforms: { ...uniforms, uMap: { value: drawPeople() } },
+      uniforms: { ...uniforms, uMap: { value: painting.texture } },
       transparent: true,
       depthWrite: false,
       side: DoubleSide,
@@ -307,6 +359,11 @@ export async function createSummit(summit: Vector3, forward: Vector3, ground: (x
 
   const update = ({ time, people: presence, flag: raised, sun }: SummitLight) => {
     group.visible = presence > 0.001;
+    if (!group.visible) return;
+    if (Math.abs(time - paintedAt) > PEOPLE_FRAME) {
+      paintedAt = time;
+      painting.paint(time);
+    }
     uniforms.uTime.value = time;
     uniforms.uRaise.value = raised;
     uniforms.uOpacity.value = presence;

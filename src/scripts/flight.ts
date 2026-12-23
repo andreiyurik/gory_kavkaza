@@ -9,6 +9,7 @@ import {
   Color,
   DataTexture,
   DoubleSide,
+  Group,
   LinearFilter,
   LinearMipmapLinearFilter,
   Mesh,
@@ -31,6 +32,7 @@ import {
 import terrain from "../data/terrain.json";
 import { setWindStrength } from "./sound";
 import { createSummit } from "./summit";
+import { createVeil } from "./veil";
 import {
   lampFragment,
   lampVertex,
@@ -63,8 +65,14 @@ interface Stop {
 
 const EXAGGERATION = terrain.exaggeration;
 const SIZE = terrain.sizeKm;
-const APPROACH_START = 0.1;
-const APPROACH_END = 0.34;
+const CLOUD_IN = 0.03;
+const CLOUD_FULL = 0.12;
+const CLOUD_PART = 0.132;
+const CLOUD_OUT = 0.225;
+const WORLD_START = 0.13;
+const IDLE_FRAME = 1 / 32;
+const APPROACH_START = 0.15;
+const APPROACH_END = 0.36;
 const CLIMB_START = 0.44;
 const ROUTE_END = 0.81;
 const FINALE_START = 0.885;
@@ -83,10 +91,10 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const ramp = (from: number, to: number, t: number) => smooth(clamp01((t - from) / (to - from)));
 
 function skyAt(p: number) {
-  const nightfall = ramp(0.05, 0.32, p);
+  const nightfall = ramp(0.12, 0.35, p);
   const firstLight = ramp(0.6, 0.8, p);
   const sunrise = ramp(0.8, 0.93, p);
-  const sunset = 1 - ramp(0.03, 0.22, p);
+  const sunset = 1 - ramp(0.1, 0.29, p);
   return {
     day: 0.62 * (1 - nightfall) + firstLight * 0.2 + sunrise * 0.26,
     glow: 1 - nightfall + firstLight * 0.5 + sunrise * 0.5,
@@ -283,8 +291,12 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
   const compact = matchMedia("(max-width: 820px), (pointer: coarse)").matches;
   const [field, shading] = await Promise.all([loadHeightField(), loadShadingTexture()]);
 
-  const renderer = new WebGLRenderer({ canvas, antialias: !compact, powerPreference: "high-performance" });
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: !compact, powerPreference: "high-performance" });
+  renderer.setClearColor(0x000000, 0);
   const scene = new Scene();
+  const world = new Group();
+  world.visible = false;
+  scene.add(world);
   const camera = new PerspectiveCamera(40, 1, 0.02, 400);
 
   const shared = {
@@ -311,7 +323,10 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
   );
   sky.frustumCulled = false;
   sky.renderOrder = -1;
-  scene.add(sky);
+  world.add(sky);
+  const veil = createVeil(shared.uNoise);
+  scene.add(veil.mesh);
+  const photo = hero.querySelector<HTMLImageElement>("[data-parallax] img");
 
   const terrainUniforms = {
     ...shared,
@@ -335,7 +350,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
     }),
   );
   land.frustumCulled = false;
-  scene.add(land);
+  world.add(land);
 
   const route = buildRoute(field);
   const glow = new Color(getComputedStyle(document.documentElement).getPropertyValue("--sun").trim() || "#ffc766");
@@ -356,7 +371,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
     }),
   );
   trail.frustumCulled = false;
-  scene.add(trail);
+  world.add(trail);
 
   const hutAlong = route.alongs[HUT_STOP];
   const hutStop = terrain.route[HUT_STOP];
@@ -391,7 +406,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
     }),
   );
   lamps.frustumCulled = false;
-  scene.add(lamps);
+  world.add(lamps);
 
   const snowUniforms = {
     uBox: { value: new Vector3(2.4, 1.7, 2.4) },
@@ -421,7 +436,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
   const introGaze = new Vector3(summit.x + 0.6, lift(4.8), summit.z);
   const forward = new Vector3(terrain.sun[0], 0, terrain.sun[2]).normalize();
   const victory = await createSummit(summit, forward, (x, z) => groundY(field, x, z));
-  scene.add(victory.group);
+  world.add(victory.group);
   const finaleEye = new Vector3();
   const finaleGaze = new Vector3();
   const frameFinale = (portrait: boolean) => {
@@ -464,7 +479,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
   terrainUniforms.uWindDir.value.set(wind.x, wind.z).normalize();
   let finaleShown = false;
   let flagRaised = false;
-  let primed = false;
+  let idle = 0;
   const maxRatio = Math.min(devicePixelRatio, compact ? 1.25 : 1.5);
   let ratio = maxRatio;
   let slowFrames = 0;
@@ -509,14 +524,14 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
       autoAlpha: 0,
       y: -70,
       ease: "none",
-      scrollTrigger: { trigger: hero, start: "top top", end: () => `+=${innerHeight * 0.36}`, scrub: true },
+      scrollTrigger: { trigger: hero, start: "top top", end: () => `+=${innerHeight * 0.19}`, scrub: true },
     });
   }
   if (scrim) {
     gsap.to(scrim, {
       opacity: 0,
       ease: "none",
-      scrollTrigger: { trigger: hero, start: "top top", end: () => `+=${innerHeight * 0.8}`, scrub: true },
+      scrollTrigger: { trigger: hero, start: "top top", end: () => `+=${innerHeight * 0.26}`, scrub: true },
     });
   }
   gsap.fromTo(
@@ -601,14 +616,25 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
     state.progress += (state.target - state.progress) * Math.min(1, delta * 5.5);
     state.velocity = mix(state.velocity, Math.abs(state.progress - previous) / Math.max(delta, 0.001), 0.12);
     const p = state.progress;
-    if (primed && p < 0.0005 && state.target === 0) return;
-    primed = true;
+    const inPhoto = p < WORLD_START;
+    if (inPhoto && Math.abs(state.target - p) < 0.0004) {
+      idle += delta;
+      if (idle < IDLE_FRAME) return;
+      idle = 0;
+    }
+    world.visible = !inPhoto;
+    veil.uniforms.uTime.value = time;
+    veil.uniforms.uCover.value = inPhoto ? ramp(CLOUD_IN, CLOUD_FULL, p) : 1 - ramp(CLOUD_PART, CLOUD_OUT, p);
+    veil.uniforms.uDusk.value = ramp(0.05, 0.16, p);
+    veil.uniforms.uPhotoLife.value = inPhoto ? 1 : 0;
+    veil.mesh.visible = p < CLOUD_OUT;
+    if (inPhoto && photo) veil.followPhoto(stage, photo);
     const gust = clamp01(state.velocity * 6) + (Math.sin(time * 0.37) * 0.5 + 0.5) * 0.35 * (Math.sin(time * 0.11) * 0.5 + 0.5);
 
     const approach = clamp01((p - APPROACH_START) / (APPROACH_END - APPROACH_START));
     const climb = clamp01((p - CLIMB_START) / (ROUTE_END - CLIMB_START));
     const along = climb > 0 ? mix(hutAlong, 1, climb) : hutAlong * approach;
-    const atHut = ramp(0.2, 0.38, p) * (1 - ramp(0.46, 0.62, p));
+    const atHut = ramp(0.24, 0.4, p) * (1 - ramp(0.46, 0.62, p));
     const finaleMix = clamp01((p - 0.765) / 0.105);
     const light = skyAt(p);
 
@@ -618,7 +644,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
     chaseEye.lerp(walker.copy(head).add(hutView), atHut);
     chaseGaze.copy(head).lerp(summit, mix(0.22, 0.1, closeIn));
     chaseGaze.y += 0.3;
-    const takeOff = smooth(clamp01(p / 0.24));
+    const takeOff = ramp(WORLD_START, 0.34, p);
     eye.copy(introEye).lerp(chaseEye, takeOff).lerp(finaleEye, smooth(finaleMix));
     gaze.copy(introGaze).lerp(chaseGaze, takeOff).lerp(finaleGaze, smooth(finaleMix));
     state.swayX += (state.pointerX - state.swayX) * Math.min(1, delta * 2.2);
@@ -654,7 +680,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
 
     routeUniforms.uReveal.value = along;
     routeUniforms.uOpacity.value = mix(0.9, 0.22, light.lamps) * (1 - finaleMix);
-    placeLamps(time, along, light.lamps, ramp(0.18, 0.36, p) * (1 - ramp(0.79, 0.89, p)));
+    placeLamps(time, along, light.lamps, ramp(0.2, 0.36, p) * (1 - ramp(0.79, 0.89, p)));
 
     placeStops(along, finaleMix);
     const metres = altitudeAlong(route.alongs, along);
@@ -685,10 +711,23 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
 
   gsap.ticker.add(frame);
   frame(0, 16);
-  gsap.to(canvas, {
-    opacity: 1,
-    ease: "none",
-    scrollTrigger: { trigger: hero, start: "top top", end: () => `+=${innerHeight * 0.4}`, scrub: true },
-  });
+  gsap.to(canvas, { opacity: 1, duration: 1.6, ease: "power1.out" });
+  if (photo) {
+    gsap.to(photo.parentElement, {
+      scale: 1.16,
+      transformOrigin: "57% 34%",
+      ease: "power1.in",
+      scrollTrigger: { trigger: hero, start: "top top", end: () => `+=${innerHeight * WORLD_START * 2}`, scrub: true },
+    });
+  }
+  const hint = hero.querySelector<HTMLElement>("[data-flight-hint]");
+  if (hint) {
+    gsap.fromTo(hint, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1, delay: 1.6 });
+    gsap.fromTo(
+      hint.querySelector("i"),
+      { scaleY: 0, transformOrigin: "top" },
+      { scaleY: 1, duration: 1.3, ease: "power2.inOut", repeat: -1, repeatDelay: 0.5, yoyo: true },
+    );
+  }
   ScrollTrigger.refresh();
 }
