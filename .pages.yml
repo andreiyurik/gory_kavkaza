@@ -1,0 +1,453 @@
+media:
+  - name: photos
+    label: Фотографии
+    icon: Image01
+    input: content/photos
+    output: /photos
+    extensions: [jpg, jpeg, png, webp]
+    rename: random
+    maxsize: 20MB
+
+settings:
+  commit:
+    templates:
+      create: "content: add {path}"
+      update: "content: update {path}"
+      delete: "content: delete {path}"
+      rename: "content: rename {oldPath} to {newPath}"
+
+actions:
+  - name: publish
+    label: Обновить сайт ещё раз
+    icon: Refresh
+    workflow: deploy.yml
+    cancelable: false
+    confirm:
+      title: Обновить сайт?
+      message: Обычно сайт обновляется сам после сохранения. Нажимайте, только если изменение не появилось через 10 минут.
+      button: Обновить
+
+content:
+  - name: tours
+    label: Туры
+    icon: Mountain
+    type: collection
+    path: content/tours
+    format: json
+    filename: "{primary}.json"
+    subfolders: false
+    create:
+      label: Добавить тур
+    operations:
+      rename: false
+    view:
+      primary: title
+      fields: [title, direction, sort]
+      sort: [sort, title, direction]
+      search: [title, direction, region]
+      default:
+        sort: sort
+        order: asc
+    fields:
+      - name: title
+        label: Название
+        description: "Вариант тура пишите в скобках в конце: **Эльбрус с Юга (комфорт)**. Адрес страницы создаётся из названия один раз и потом не меняется."
+        type: string
+        required: true
+        pattern:
+          regex: '^\S.{1,98}\S$'
+          message: "Напишите название: от 3 до 100 знаков, без пробелов в начале и в конце"
+      - name: dates
+        label: Даты выездов
+        description: "Прошедшие выезды исчезают с сайта сами. Если дат нет, на сайте будет «по запросу»."
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{start} — {end}"
+        fields:
+          - name: start
+            label: Начало
+            type: date
+            required: true
+            default: ""
+          - name: end
+            label: Окончание
+            description: "Не раньше даты начала."
+            type: date
+            required: true
+            default: ""
+      - name: prices
+        label: Цены
+        description: "Цена «от» на сайте: самая низкая из списка. Если цен нет, на сайте будет «по запросу»."
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{label}: {amount} {currency}"
+        fields:
+          - name: label
+            label: За что цена
+            description: "Например: Полная стоимость"
+            type: string
+            required: true
+          - name: amount
+            label: Сумма
+            description: "Только цифры, без пробелов: 82000"
+            type: number
+            required: true
+            options:
+              min: 1
+              max: 100000000
+          - name: currency
+            label: Валюта
+            type: select
+            required: true
+            default: "₽"
+            options:
+              values:
+                - value: "₽"
+                  label: "₽ рубли"
+                - value: "$"
+                  label: "$ доллары"
+                - value: "€"
+                  label: "€ евро"
+      - name: blurb
+        label: Коротко о туре
+        description: "Одно-два предложения. Видны в поиске и в описании тура."
+        type: text
+        required: true
+      - name: tagline
+        label: Фраза под названием
+        description: "Крупный текст вверху страницы. Если оставить пустым, там будет «Коротко о туре»."
+        type: text
+      - name: description
+        label: Подробное описание
+        description: "Каждый абзац отдельной записью. Можно оставить пустым."
+        type: text
+        list: true
+      - name: program
+        label: Программа по дням
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "День {day}. {text}"
+        fields:
+          - name: day
+            label: День
+            description: "Номер дня. На сайте дни стоят по порядку номеров."
+            type: number
+            required: true
+            options:
+              min: 1
+              max: 100
+          - name: text
+            label: Что делаем
+            type: text
+            required: true
+      - name: included
+        label: Входит в стоимость
+        type: string
+        list: true
+      - name: excluded
+        label: Не входит в стоимость
+        type: string
+        list: true
+      - name: cover
+        label: Главное фото
+        description: "JPG, PNG или WebP до 20 МБ. Уменьшать не нужно, сайт сделает это сам."
+        type: image
+        required: true
+        options:
+          path: content/photos/tours
+      - name: gallery
+        label: Галерея тура
+        type: image
+        options:
+          path: content/photos/tours
+          multiple: true
+      - name: direction
+        label: Направление
+        description: "Раздел каталога, в котором стоит тур."
+        type: select
+        required: true
+        options:
+          placeholder: Выберите направление
+          values: [Эльбрус, Казбек, Связки, Арарат, Технический альпинизм, Высотный альпинизм, Треккинги, Курсы]
+      - name: region
+        label: Регион
+        description: "Например: Приэльбрусье, Россия"
+        type: string
+        required: true
+      - name: altitude
+        label: Высота, м
+        description: "Только цифры: 5642"
+        type: number
+        required: true
+        options:
+          min: 1
+          max: 8849
+      - name: difficulty
+        label: Сложность
+        type: select
+        required: true
+        options:
+          placeholder: Выберите сложность
+          values: [Лёгкое, Умеренное, Умеренно-среднее, Среднее, Сложное, Профессиональное]
+      - name: duration
+        label: Длительность словами
+        description: "Так она видна на сайте. Например: 8–9 дней"
+        type: string
+        required: true
+      - name: days
+        label: Длительность в днях
+        description: "Одно число: 9"
+        type: number
+        required: true
+        options:
+          min: 1
+          max: 100
+      - name: featured
+        label: Показывать на главной
+        description: "Тур появится в блоке «Популярные туры»."
+        type: boolean
+        default: false
+      - name: sort
+        label: Место в каталоге
+        description: "Меньше число, выше тур. Если оставить пустым, тур встанет в конец."
+        type: number
+        options:
+          min: 1
+          max: 999
+
+  - name: guides
+    label: Гиды
+    icon: UserGroup
+    type: file
+    path: content/guides.json
+    format: json
+    operations: false
+    list:
+      min: 1
+      collapsible:
+        collapsed: true
+        summary: "{name}"
+    fields:
+      - name: name
+        label: Имя и фамилия
+        type: string
+        required: true
+      - name: role
+        label: Роль
+        description: "Например: Гид-эксперт"
+        type: string
+        required: true
+      - name: photo
+        label: Фото
+        description: "Если фото нет, на сайте будут инициалы."
+        type: image
+        options:
+          path: content/photos/guides
+      - name: badges
+        label: Достижения
+        description: "Например: КМС по альпинизму"
+        type: string
+        list: true
+      - name: text
+        label: О гиде
+        type: text
+      - name: motto
+        label: Девиз
+        type: string
+
+  - name: reviews
+    label: Отзывы
+    icon: Comment01
+    type: file
+    path: content/reviews.json
+    format: json
+    operations: false
+    list:
+      min: 1
+      collapsible:
+        collapsed: true
+        summary: "{name}, {tour}"
+    fields:
+      - name: name
+        label: Имя
+        type: string
+        required: true
+      - name: tour
+        label: Тур
+        description: "Например: Эльбрус с Севера"
+        type: string
+        required: true
+      - name: handle
+        label: Ник в соцсети
+        description: "Например: @ivanov"
+        type: string
+      - name: text
+        label: Текст отзыва
+        description: "Только настоящие отзывы участников."
+        type: text
+        required: true
+
+  - name: faq
+    label: Частые вопросы
+    icon: HelpCircle
+    type: file
+    path: content/faq.json
+    format: json
+    operations: false
+    list:
+      min: 1
+      collapsible:
+        collapsed: true
+        summary: "{question}"
+    fields:
+      - name: question
+        label: Вопрос
+        type: string
+        required: true
+      - name: answer
+        label: Ответ
+        type: text
+        required: true
+
+  - name: equipment
+    label: Снаряжение
+    icon: Backpack01
+    type: file
+    path: content/equipment.json
+    format: json
+    operations: false
+    list:
+      min: 1
+      collapsible:
+        collapsed: true
+        summary: "{title}"
+    fields:
+      - name: title
+        label: Название раздела
+        description: "К пяти нынешним разделам на сайте подобраны фото. Если переименовать раздел, его фото пропадёт."
+        type: string
+        required: true
+      - name: items
+        label: Вещи
+        type: string
+        required: true
+        list:
+          min: 1
+
+  - name: gallery
+    label: Галерея
+    icon: Album01
+    type: file
+    path: content/gallery.json
+    format: json
+    operations: false
+    fields:
+      - name: photos
+        label: Фотографии на странице «Галерея»
+        description: "Порядок здесь такой же, как на сайте."
+        type: image
+        options:
+          path: content/photos/gallery
+          multiple: true
+          unique: true
+
+  - name: contacts
+    label: Контакты
+    icon: Call
+    type: file
+    path: content/contacts.json
+    format: json
+    operations: false
+    fields:
+      - name: phones
+        label: Телефоны
+        type: object
+        required: true
+        list:
+          min: 1
+          collapsible:
+            collapsed: true
+            summary: "{label}: {number}"
+        fields:
+          - name: label
+            label: Страна
+            description: "Коротко: РФ или РБ"
+            type: string
+            required: true
+          - name: number
+            label: Номер
+            type: string
+            required: true
+            pattern: &phone
+              regex: '^\+\d[\d ()\-]{8,20}$'
+              message: "Начните с + и кода страны: +7 988 092-36-14"
+      - name: whatsapp
+        label: WhatsApp
+        description: "Кнопки «Написать» ведут на первый номер."
+        type: string
+        required: true
+        list:
+          min: 1
+        pattern: *phone
+      - name: viber
+        label: Viber
+        type: string
+        required: true
+        pattern: *phone
+      - name: telegram
+        label: Telegram
+        description: "Имя без @ и без ссылки: k_kazaryasha"
+        type: string
+        required: true
+        pattern: &handle
+          regex: '^[A-Za-z0-9._]+$'
+          message: "Только имя латиницей, без @ и без ссылки"
+      - name: email
+        label: Почта
+        type: string
+        required: true
+        pattern:
+          regex: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+          message: "Адрес должен быть вида name@example.com"
+      - name: instagram
+        label: Instagram
+        description: "Имя без @ и без ссылки"
+        type: string
+        required: true
+        pattern: *handle
+      - name: vk
+        label: ВКонтакте
+        description: "Имя из адреса страницы, без vk.com/"
+        type: string
+        required: true
+        pattern: *handle
+      - name: offices
+        label: Офисы
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{city}, {address}"
+        fields:
+          - name: city
+            label: Город
+            type: string
+            required: true
+          - name: address
+            label: Адрес
+            type: string
+            required: true
+          - name: map
+            label: Ссылка на карту
+            description: "Откройте адрес в картах, нажмите «Поделиться» и вставьте ссылку."
+            type: string
+            required: true
+            pattern:
+              regex: '^https://\S.*$'
+              message: "Ссылка должна начинаться с https://"

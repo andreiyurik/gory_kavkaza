@@ -1,21 +1,25 @@
 # Горы Кавказа
 
-Сайт горного туризма gorykavkaza.ru: Astro 7 + GSAP (ScrollTrigger) + Lenis. CMS: EmDash на Node (SQLite и файлы в `data/`), админка `/_emdash/admin/`.
+Сайт горного туризма gorykavkaza.ru: статический Astro 7 + GSAP (ScrollTrigger) + Lenis. Редактор: Pages CMS (app.pagescms.org), формы в `.pages.yml`, каждая правка это коммит в `main`.
 
 ## Структура
-- Туры, гиды, отзывы, FAQ, снаряжение и фото галереи: база EmDash. Схема в `seed/seed.json`, чтение в `src/lib/content.ts` (кладётся в `Astro.locals.content` из `src/middleware.ts`)
-- `src/data/site.json`: контакты и тексты оформления (правится вручную); `tours.json`, списки гидов, отзывов, FAQ и снаряжения в JSON нужны только для первичной загрузки (`tools/migrate_content.mjs`)
-- `src/data/media.json` + `public/img/`: фото оформления в WebP трёх размеров (`tools/build_media.mjs`)
-- Контакты: `src/components/OrderCta.astro` (формы нет, пишут в мессенджеры). Приём заявок отключён от страниц: `src/pages/api/lead.ts` → `data/leads.db`, уведомления в `src/server/notify.ts`; настройки в `.env` (образец `.env.example`)
-- Аналитика: `src/scripts/analytics.ts`, Метрика грузится только после согласия
-- Запуск на сервере: `docs/deploy.md`, `Dockerfile`, `compose.yaml`
+- `content/`: всё, что правят люди в редакторе. `tours/<имя>.json`, `guides.json`, `reviews.json`, `faq.json`, `equipment.json`, `gallery.json`, `contacts.json`, фото в `photos/`. Чтение в `src/lib/content.ts` и `src/lib/contacts.ts`
+- Поля в `.pages.yml`, типы в `src/lib/content.ts` и правила в `tools/check_content.mjs` меняются вместе. Направления туров: ещё и `src/data/groups.json`
+- Адрес тура берётся из имени файла, кириллица переводится в латиницу (`src/lib/slug.js`)
+- Pages CMS не записывает пустые поля: необязательное поле может отсутствовать в JSON
+- Фото из `content/photos/` уменьшаются при сборке (`src/lib/media.ts`), готовые лежат в `.cache/astro`
+- `src/data/`: данные оформления, в редактор не выводятся. `site.json` тексты, `media.json` + `public/img/` фото оформления в WebP трёх размеров
+- Ссылки на конкретные туры только через `tourHref`, тур могут удалить
+- Контакты: `src/components/OrderCta.astro`, формы нет, пишут в мессенджеры
+- Аналитика: `src/scripts/analytics.ts`, Метрика грузится только после согласия, номер счётчика в `METRIKA_ID` при сборке
+- Публикация: `.github/workflows/deploy.yml` → Cloudflare Worker `gory-kavkaza-demo` (`deploy/cloudflare/wrangler.jsonc`), настройка в `docs/pages-cms-setup.md`. Закрыто от поиска в `public/_headers`
 - `src/scripts/motion.ts`: все анимации; `src/styles/global.css`: вся стилизация
-- Страницы: `/`, `/tours/`, `/tours/[slug]/`, `/equipment/`
+- Страницы: `/`, `/tours/`, `/tours/[slug]/`, `/equipment/`, `/training/`, `/gallery/`, `/about/`, `/contacts/`, `/privacy/`
 
 ## Правила
 - Без комментариев в коде, без `!important`.
 - Анимации только через GSAP; при `prefers-reduced-motion` всё статично.
-- Отзывы только реальные (из админки), шаблонные отзывы старого сайта не переносить.
+- Отзывы только реальные, шаблонные отзывы старого сайта не переносить.
 
 ## Команды
-`npm run dev`, `npm run build`, `npm run preview`, `npm start` (собранный сайт), `npm run leads` (заявки в CSV), `npm run export` (статическая копия без админки и заявок в `dist-static/`, закрыта от поиска; публикация демо: `cd deploy/cloudflare && npx wrangler deploy`), `npm run content` (первичная загрузка; для облака `EMDASH_URL` и `EMDASH_TOKEN`)
+`npm run dev`, `npm run check` (проверка содержимого), `npm run build` (проверка и сборка в `dist/`), `npm run preview`
