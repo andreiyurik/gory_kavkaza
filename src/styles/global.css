@@ -1072,17 +1072,28 @@ button {
   text-shadow: 0 1px 24px rgba(7, 11, 16, 0.6);
 }
 
-.flight-finale .eyebrow {
-  color: var(--snow);
+.flight-finale::before {
+  content: "";
+  position: absolute;
+  inset: -9rem auto -12rem calc(50% - 50vw);
+  width: 100vw;
+  z-index: -1;
+  background: radial-gradient(ellipse 58% 62% at 24% 58%, rgba(13, 24, 34, 0.6), rgba(13, 24, 34, 0));
+}
+
+.flight-finale__title {
+  max-width: 6.2em;
+  margin: 0;
+  font-size: clamp(4.2rem, 9.2vw, 9.5rem);
+  line-height: 0.88;
+  text-shadow: 0 4px 60px rgba(7, 11, 16, 0.35);
 }
 
 .flight-finale__alt {
-  margin: 0.5rem 0 0;
-  font-size: clamp(6rem, 19vw, 19rem);
-  line-height: 0.8;
-  letter-spacing: 0;
+  margin: 1.1rem 0 0;
+  font-size: clamp(1.15rem, 1.8vw, 1.7rem);
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 4px 60px rgba(7, 11, 16, 0.35);
+  text-shadow: 0 1px 24px rgba(7, 11, 16, 0.6);
 }
 
 .hero__content {
