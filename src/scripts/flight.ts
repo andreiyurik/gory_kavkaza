@@ -25,13 +25,14 @@ import {
   TubeGeometry,
   Vector2,
   Vector3,
+  Vector4,
   WebGLRenderer,
 } from "three";
 import terrain from "../data/terrain.json";
 import { setWindStrength } from "./sound";
 import {
-  beaconFragment,
-  beaconVertex,
+  lampFragment,
+  lampVertex,
   routeFragment,
   routeVertex,
   skyFragment,
@@ -61,15 +62,38 @@ interface Stop {
 
 const EXAGGERATION = terrain.exaggeration;
 const SIZE = terrain.sizeKm;
-const ROUTE_START = 0.2;
+const APPROACH_START = 0.1;
+const APPROACH_END = 0.34;
+const CLIMB_START = 0.44;
 const ROUTE_END = 0.86;
-const FINALE_START = 0.84;
+const FINALE_START = 0.9;
+const HUT_STOP = terrain.route.findIndex((stop) => stop.id === "priyut");
+const PARTY = 8;
+const WINDOWS = 6;
+const LAMPS = PARTY + 1;
+const PARTY_SPACING = 0.125;
 const SEA_LEVEL = 3.25;
 const ROUTE_RADIUS = 0.016;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
+const ramp = (from: number, to: number, t: number) => smooth(clamp01((t - from) / (to - from)));
+
+function skyAt(p: number) {
+  const nightfall = ramp(0.05, 0.32, p);
+  const firstLight = ramp(0.64, 0.86, p);
+  const sunrise = ramp(0.85, 0.98, p);
+  const sunset = 1 - ramp(0.03, 0.22, p);
+  return {
+    day: 0.62 * (1 - nightfall) + firstLight * 0.2 + sunrise * 0.26,
+    glow: 1 - nightfall + firstLight * 0.5 + sunrise * 0.5,
+    sun: sunset + sunrise,
+    moon: nightfall * (1 - firstLight * 0.85),
+    sunHeight: p < 0.5 ? mix(-0.05, 0.1, sunset) : mix(-0.05, 0.022, sunrise),
+    lamps: nightfall * (1 - sunrise),
+  };
+}
 
 async function loadBitmap(url: string) {
   const response = await fetch(url);
@@ -220,8 +244,9 @@ function buildRoute(field: HeightField) {
   for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + points[i].distanceTo(points[i - 1]));
   const total = lengths[lengths.length - 1];
   const curve = new CatmullRomCurve3(points, false, "centripetal");
+  curve.arcLengthDivisions = 600;
   const alongs = marks.map((mark) => lengths[mark] / total);
-  return { curve, alongs };
+  return { curve, alongs, total };
 }
 
 function altitudeAlong(alongs: number[], along: number) {
@@ -263,6 +288,9 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
   const shared = {
     uSunDir: { value: new Vector3() },
     uDay: { value: 0 },
+    uSun: { value: 1 },
+    uGlow: { value: 1 },
+    uMoon: { value: 0 },
     uTime: { value: 0 },
     uWindOffset: { value: new Vector2() },
     uSeaLevel: { value: SEA_LEVEL * EXAGGERATION },
@@ -290,6 +318,9 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
     uFogBase: { value: (SEA_LEVEL - 0.25) * EXAGGERATION },
     uFogDensity: { value: 0.5 },
     uWindDir: { value: new Vector2() },
+    uMoonDir: { value: new Vector3(-0.8, 0.42, 0.42).normalize() },
+    uLampZone: { value: new Vector4() },
+    uLamps: { value: Array.from({ length: LAMPS }, () => new Vector4()) },
   };
   const land = new Mesh(
     buildTerrainGeometry(field, compact ? 224 : 400),
@@ -297,6 +328,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
       vertexShader: terrainVertex,
       fragmentShader: terrainFragment,
       uniforms: terrainUniforms,
+      defines: { LAMPS },
       side: DoubleSide,
     }),
   );
@@ -324,23 +356,40 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
   trail.frustumCulled = false;
   scene.add(trail);
 
-  const beaconGeometry = new BufferGeometry();
-  beaconGeometry.setAttribute("position", new BufferAttribute(new Float32Array(3), 3));
-  const beaconUniforms = { uPixels: { value: 46 }, uColor: { value: glow }, uOpacity: { value: 0 } };
-  const beacon = new Points(
-    beaconGeometry,
+  const hutAlong = route.alongs[HUT_STOP];
+  const hutStop = terrain.route[HUT_STOP];
+  const hut = worldFromUv(field, hutStop.u, hutStop.v, 0.03);
+  const lampCount = PARTY + WINDOWS;
+  const lampPositions = new BufferAttribute(new Float32Array(lampCount * 3), 3);
+  const lampPowers = new BufferAttribute(new Float32Array(lampCount), 1);
+  const lampSizes = new BufferAttribute(
+    Float32Array.from({ length: lampCount }, (_, i) => (i === 0 ? 1.25 : i < PARTY ? 0.9 : 0.75)),
+    1,
+  );
+  for (let i = 0; i < WINDOWS; i++) {
+    const x = hut.x + (i - (WINDOWS - 1) / 2) * 0.038 - 0.05;
+    const z = hut.z + (i % 2) * 0.03 + 0.02;
+    lampPositions.setXYZ(PARTY + i, x, groundY(field, x, z) + 0.022, z);
+  }
+  const lampGeometry = new BufferGeometry();
+  lampGeometry.setAttribute("position", lampPositions);
+  lampGeometry.setAttribute("aPower", lampPowers);
+  lampGeometry.setAttribute("aSize", lampSizes);
+  const lampUniforms = { uPixels: { value: 46 }, uColor: { value: glow } };
+  const lamps = new Points(
+    lampGeometry,
     new ShaderMaterial({
-      vertexShader: beaconVertex,
-      fragmentShader: beaconFragment,
-      uniforms: beaconUniforms,
+      vertexShader: lampVertex,
+      fragmentShader: lampFragment,
+      uniforms: lampUniforms,
       transparent: true,
       depthWrite: false,
       depthTest: false,
       blending: AdditiveBlending,
     }),
   );
-  beacon.frustumCulled = false;
-  scene.add(beacon);
+  lamps.frustumCulled = false;
+  scene.add(lamps);
 
   const snowUniforms = {
     uBox: { value: new Vector3(2.4, 1.7, 2.4) },
@@ -372,6 +421,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
   const finaleGaze = new Vector3(summit.x + 1.6, summit.y - lift(0.16), summit.z + 1.0);
   const chaseEye = new Vector3();
   const chaseGaze = new Vector3();
+  const hutView = new Vector3(0.75, 0.42, 1.9);
 
   const stops: Stop[] = Array.from(hero.querySelectorAll<HTMLElement>("[data-flight-stop]")).map((element, index) => {
     const stop = terrain.route[index];
@@ -398,7 +448,8 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
   const wind = new Vector3(0.9, -0.16, -0.38).normalize();
   const windView = new Vector3();
   const head = new Vector3();
-  shared.uSunDir.value.fromArray(terrain.sun).normalize();
+  const walker = new Vector3();
+  const sunBearing = new Vector2(terrain.sun[0], terrain.sun[2]).normalize();
   terrainUniforms.uWindDir.value.set(wind.x, wind.z).normalize();
   let finaleShown = false;
   let primed = false;
@@ -418,7 +469,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
     camera.updateProjectionMatrix();
     snowUniforms.uScale.value = size.y * 0.0105;
     routeUniforms.uThickness.value = (2.6 * renderer.getPixelRatio() * Math.tan((camera.fov * Math.PI) / 360)) / size.y;
-    beaconUniforms.uPixels.value = 46 * renderer.getPixelRatio();
+    lampUniforms.uPixels.value = 54 * renderer.getPixelRatio();
   };
   new ResizeObserver(resize).observe(stage);
   resize();
@@ -476,16 +527,47 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
     );
   }
 
+  const placeLamps = (time: number, along: number, strength: number, windows: number) => {
+    const spacing = (PARTY_SPACING / route.total) * mix(1, 0.4, ramp(0.94, 1, along));
+    for (let i = 0; i < PARTY; i++) {
+      const at = clamp01(along - i * spacing);
+      const outside = clamp01((at - hutAlong) / (spacing * 0.8));
+      const power = outside * strength * (0.9 + 0.1 * Math.sin(time * 2.1 + i * 1.7));
+      route.curve.getPointAt(Math.max(at, hutAlong), walker);
+      walker.x += Math.sin(i * 2.4) * 0.008;
+      walker.y += 0.006 * Math.sin(time * 3.2 + i * 2.1);
+      lampPositions.setXYZ(i, walker.x, walker.y, walker.z);
+      lampPowers.setX(i, power);
+      terrainUniforms.uLamps.value[i].set(walker.x, walker.y, walker.z, power * (i === 0 ? 0.8 : 0.5));
+    }
+    for (let i = 0; i < WINDOWS; i++) lampPowers.setX(PARTY + i, clamp01(windows * WINDOWS - i));
+    terrainUniforms.uLamps.value[PARTY].set(hut.x - 0.05, hut.y + 0.02, hut.z + 0.05, windows * 1.5);
+    const zone = terrainUniforms.uLampZone.value;
+    const tail = clamp01(along - (PARTY - 1) * spacing);
+    route.curve.getPointAt(Math.max((along + tail) / 2, hutAlong), walker);
+    const nearHut = windows > 0 && along < hutAlong + PARTY * spacing * 2;
+    if (nearHut) walker.lerp(hut, 0.5);
+    zone.set(walker.x, walker.y, walker.z, strength + windows > 0 ? 0.5 + PARTY_SPACING * PARTY * (nearHut ? 1.2 : 0.55) : 0);
+    lampPositions.needsUpdate = true;
+    lampPowers.needsUpdate = true;
+  };
+
   const placeStops = (along: number, finaleMix: number) => {
     const reached = stops.reduce((count, stop) => (along >= stop.along - 0.004 ? count + 1 : count), 0);
     stops.forEach((stop, index) => {
       projected.copy(stop.position).project(camera);
       const inFrame = projected.z < 1 && Math.abs(projected.x) < 0.92 && projected.y > -0.8 && projected.y < 0.86;
-      const recent = index <= reached && index >= reached - 2;
+      const recent =
+        along > hutAlong
+          ? index >= HUT_STOP && index <= reached && along < stop.along + 0.006
+          : index <= reached && index >= reached - 2;
       const visible = recent && inFrame && finaleMix < 0.5 && along > 0;
       const x = (projected.x * 0.5 + 0.5) * stage.clientWidth;
       const y = (-projected.y * 0.5 + 0.5) * stage.clientHeight;
-      stop.element.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      const width = stop.element.offsetWidth;
+      const flipped = x + width > stage.clientWidth - 12;
+      stop.element.classList.toggle("is-flipped", flipped);
+      stop.element.style.transform = `translate3d(${(flipped ? x - width : x).toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       if (visible !== stop.shown) {
         stop.shown = visible;
         gsap.to(stop.element, { autoAlpha: visible ? 1 : 0, duration: visible ? 0.7 : 0.35, ease: "power2.out", overwrite: true });
@@ -510,13 +592,17 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
     primed = true;
     const gust = clamp01(state.velocity * 6) + (Math.sin(time * 0.37) * 0.5 + 0.5) * 0.35 * (Math.sin(time * 0.11) * 0.5 + 0.5);
 
-    const along = clamp01((p - ROUTE_START) / (ROUTE_END - ROUTE_START));
+    const approach = clamp01((p - APPROACH_START) / (APPROACH_END - APPROACH_START));
+    const climb = clamp01((p - CLIMB_START) / (ROUTE_END - CLIMB_START));
+    const along = climb > 0 ? mix(hutAlong, 1, climb) : hutAlong * approach;
+    const atHut = ramp(0.2, 0.38, p) * (1 - ramp(0.46, 0.62, p));
     const finaleMix = clamp01((p - ROUTE_END + 0.04) / (1 - ROUTE_END));
-    const day = 0.62 + smooth(clamp01(p * 1.05)) * 0.2;
+    const light = skyAt(p);
 
     route.curve.getPointAt(along, head);
     const closeIn = smooth(along);
     chaseEye.set(head.x + mix(1.9, 1.15, closeIn), head.y + mix(1.15, 0.7, closeIn), head.z + mix(4.3, 2.5, closeIn));
+    chaseEye.lerp(walker.copy(head).add(hutView), atHut);
     chaseGaze.copy(head).lerp(summit, mix(0.22, 0.1, closeIn));
     chaseGaze.y += 0.3;
     const takeOff = smooth(clamp01(p / 0.24));
@@ -535,11 +621,15 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
     sky.position.copy(eye);
 
     shared.uTime.value = time;
-    shared.uDay.value = day;
+    shared.uDay.value = light.day;
+    shared.uSun.value = light.sun;
+    shared.uGlow.value = light.glow;
+    shared.uMoon.value = light.moon;
+    shared.uSunDir.value.set(sunBearing.x, light.sunHeight, sunBearing.y).normalize();
     const push = delta * (0.16 + gust * 0.5);
     shared.uWindOffset.value.x -= wind.x * push;
     shared.uWindOffset.value.y -= wind.z * push;
-    terrainUniforms.uFogDensity.value = mix(0.55, 0.42, day);
+    terrainUniforms.uFogDensity.value = mix(0.4, 0.46, light.day);
 
     const flurry = delta * (0.5 + gust * 1.6);
     snowUniforms.uDrift.value.addScaledVector(wind, flurry);
@@ -547,13 +637,11 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
     windView.copy(wind).transformDirection(camera.matrixWorldInverse);
     const streak = Math.hypot(windView.x, windView.y) || 1;
     snowUniforms.uStreak.value.set(windView.x / streak, -windView.y / streak);
-    snowUniforms.uTint.value.setRGB(1, mix(0.86, 0.96, day), mix(0.78, 0.92, day));
+    snowUniforms.uTint.value.setRGB(mix(0.42, 1, light.day), mix(0.5, 0.95, light.day), mix(0.68, 0.9, light.day));
 
     routeUniforms.uReveal.value = along;
-    beaconGeometry.attributes.position.setXYZ(0, head.x, head.y, head.z);
-    beaconGeometry.attributes.position.needsUpdate = true;
-    beaconUniforms.uOpacity.value = clamp01(along * 40) * (1 - finaleMix);
-    routeUniforms.uOpacity.value = 1 - finaleMix;
+    routeUniforms.uOpacity.value = mix(0.9, 0.22, light.lamps) * (1 - finaleMix);
+    placeLamps(time, along, light.lamps, ramp(0.18, 0.36, p) * (1 - ramp(0.84, 0.94, p)));
 
     placeStops(along, finaleMix);
     const metres = altitudeAlong(route.alongs, along);

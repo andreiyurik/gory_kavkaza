@@ -1023,6 +1023,17 @@ button {
   box-shadow: 0 0 0 4px rgba(255, 199, 102, 0.24);
 }
 
+.flight-stop.is-flipped {
+  padding: 0 1.1rem 0.55rem 0;
+  border-left: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.flight-stop.is-flipped i {
+  left: auto;
+  right: -4px;
+}
+
 .flight-stop b {
   font-family: var(--mono);
   font-weight: 500;
