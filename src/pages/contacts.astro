@@ -3,11 +3,11 @@ import Layout from "../layouts/Layout.astro";
 import Img from "../components/Img.astro";
 import Icon from "../components/Icon.astro";
 import OrderCta from "../components/OrderCta.astro";
-import site from "../data/site.json";
+import { contacts } from "../lib/contacts";
 import { breadcrumbs } from "../lib/seo";
 import { idFor } from "../lib/media";
 
-const c = site.contacts;
+const c = contacts;
 const hero = idFor("main2sec-scaled.jpg");
 ---
 <Layout

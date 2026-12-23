@@ -4,10 +4,11 @@ import Icon from "../components/Icon.astro";
 import Img from "../components/Img.astro";
 import OrderCta from "../components/OrderCta.astro";
 import { breadcrumbs } from "../lib/seo";
+import { content } from "../lib/content";
 
 const hero = 2471;
 const weekMs = 7 * 24 * 60 * 60 * 1000;
-const { tours } = Astro.locals.content;
+const { tours } = content;
 const tour = tours.find((t) => t.slug === "elbrus-south-easy") ?? tours.find((t) => t.group === "elbrus");
 
 const goals = [

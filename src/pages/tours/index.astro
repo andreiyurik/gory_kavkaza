@@ -6,8 +6,9 @@ import OrderCta from "../../components/OrderCta.astro";
 import site from "../../data/site.json";
 import { groups, tourTitle, idFor } from "../../lib/media";
 import { breadcrumbs, tourUrl } from "../../lib/seo";
+import { content } from "../../lib/content";
 
-const { tours } = Astro.locals.content;
+const { tours } = content;
 const intros: Record<string, string> = site.groupIntros;
 const months = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
 const monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];

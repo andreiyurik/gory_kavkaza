@@ -1,5 +1,6 @@
 ---
 import Icon from "./Icon.astro";
+import { tourHref } from "../lib/content";
 
 const answers = [
   {
@@ -41,6 +42,6 @@ const answers = [
         </li>
       ))}
     </ol>
-    <a class="btn" href="/tours/elbrus-south-comf/" data-reveal>Программа для новичков <Icon name="arrow" /></a>
+    <a class="btn" href={tourHref("elbrus-south-comf", "elbrus")} data-reveal>Программа для новичков <Icon name="arrow" /></a>
   </div>
 </section>

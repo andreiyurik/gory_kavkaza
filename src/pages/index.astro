@@ -14,6 +14,7 @@ import Ready from "../components/Ready.astro";
 import site from "../data/site.json";
 import terrain from "../data/terrain.json";
 import { orgId } from "../lib/seo";
+import { content } from "../lib/content";
 import { idFor, priceFrom, tourTitle } from "../lib/media";
 
 const pillarPhotos = [
@@ -22,7 +23,7 @@ const pillarPhotos = [
   { id: 1612, alt: "Восходитель с поднятым ледорубом на вершине" },
 ];
 const heroId = idFor("elbm-scaled.jpg");
-const { tours, reviews } = Astro.locals.content;
+const { tours, reviews } = content;
 const featured = tours.filter((t) => t.featured);
 const paragraphs = (text: string) => text.split("\n");
 const metres = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");

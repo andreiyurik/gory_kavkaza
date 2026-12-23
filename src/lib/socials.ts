@@ -1,6 +1,4 @@
-import site from "../data/site.json";
-
-const c = site.contacts;
+import { contacts as c } from "./contacts";
 
 export interface Social {
   key: "telegram" | "whatsapp" | "instagram" | "vk";

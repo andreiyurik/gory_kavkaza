@@ -124,9 +124,7 @@ ol {
 }
 
 button,
-input,
-select,
-textarea {
+input {
   font: inherit;
   color: inherit;
 }
@@ -2410,87 +2408,6 @@ html.motion .manifesto .mw {
   color: var(--night);
 }
 
-.form {
-  display: grid;
-  gap: 1.1rem;
-  padding: clamp(1.5rem, 3vw, 2.5rem);
-  background: rgba(7, 11, 16, 0.72);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--line);
-}
-
-.form label {
-  display: grid;
-  gap: 0.4rem;
-  font-size: 0.7rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--mist);
-}
-
-.form input,
-.form select,
-.form textarea {
-  width: 100%;
-  padding: 0.85rem 0;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  font-size: 1rem;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--snow);
-  transition: border-color 0.3s;
-}
-
-.form select option {
-  color: var(--ink);
-}
-
-.form input:focus,
-.form select:focus,
-.form textarea:focus {
-  outline: none;
-  border-color: var(--glow);
-}
-
-.form .btn {
-  justify-content: center;
-}
-
-.form__note {
-  font-size: 0.75rem;
-  color: var(--mist);
-}
-
-.form .form__consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.7rem;
-  font-size: 0.82rem;
-  line-height: 1.45;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--mist);
-  cursor: pointer;
-}
-
-.form .form__consent input {
-  flex: none;
-  width: 1.1rem;
-  height: 1.1rem;
-  margin: 0.15rem 0 0;
-  padding: 0;
-  accent-color: var(--btn-bg);
-}
-
-.form__consent a {
-  color: var(--snow);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
 .faq-layout {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
@@ -3452,9 +3369,7 @@ body:has([data-flight]):has(.site-header:not(.is-solid)) .dock {
 }
 
 .guide__more p,
-.calendar__name small,
-.form label,
-.form__note {
+.calendar__name small {
   font-size: 0.95rem;
 }
 
@@ -3687,47 +3602,8 @@ body:has([data-flight]):has(.site-header:not(.is-solid)) .dock {
   }
 }
 
-.form__body,
-.form__done {
-  display: grid;
-  gap: 1.1rem;
-}
-
-.form__body[hidden],
-.form__done[hidden],
-.form__error[hidden],
-.form__body label[hidden],
 .cookie-bar[hidden] {
   display: none;
-}
-
-.form__trap {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.form__error {
-  padding: 0.8rem 1rem;
-  border-left: 2px solid var(--glow);
-  background: rgba(255, 255, 255, 0.08);
-  font-size: 0.95rem;
-}
-
-.form__done:focus {
-  outline: none;
-}
-
-.form__done a {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.form .btn:disabled {
-  opacity: 0.6;
-  cursor: progress;
 }
 
 #dates {

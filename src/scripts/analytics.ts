@@ -1,5 +1,5 @@
 type Metrika = ((...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
-type Goal = "lead_sent" | "lead_failed" | "messenger_click" | "phone_click" | "email_click";
+type Goal = "messenger_click" | "phone_click" | "email_click";
 
 declare global {
   interface Window {
@@ -8,7 +8,6 @@ declare global {
 }
 
 const CHOICE_KEY = "analytics-consent";
-const SOURCE_KEY = "lead-source";
 const bar = document.querySelector<HTMLElement>("[data-analytics]");
 const counter = Number(bar?.dataset.analytics);
 
@@ -34,24 +33,11 @@ function loadMetrika() {
   queue(counter, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false });
 }
 
-export function trackGoal(goal: Goal) {
+function trackGoal(goal: Goal) {
   if (counter) window.ym?.(counter, "reachGoal", goal);
 }
 
-function rememberSource() {
-  const params = new URLSearchParams(location.search);
-  const parts = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]
-    .filter((key) => params.get(key))
-    .map((key) => `${key}=${params.get(key)}`);
-  const referrer = attempt(() => new URL(document.referrer).hostname);
-  if (referrer && referrer !== location.hostname) parts.push(`referrer=${referrer}`);
-  if (parts.length) attempt(() => sessionStorage.setItem(SOURCE_KEY, parts.join("; ").slice(0, 500)));
-}
-
-export const leadSource = () => attempt(() => sessionStorage.getItem(SOURCE_KEY)) ?? "";
-
 export function initAnalytics() {
-  rememberSource();
   document.addEventListener("click", (event) => {
     const href = (event.target as Element | null)?.closest?.("a")?.getAttribute("href") ?? "";
     if (href.startsWith("tel:")) trackGoal("phone_click");

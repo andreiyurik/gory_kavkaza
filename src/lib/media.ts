@@ -1,9 +1,10 @@
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
 import media from "../data/media.json";
-import type { MediaValue } from "emdash";
 import type { Tour } from "./content";
 
-export type MediaEntry = { w: number; h: number; widths: number[]; name: string; post: number };
-export type ImageRef = string | number | MediaValue | undefined;
+type MediaEntry = { w: number; h: number; widths: number[]; name: string };
+export type ImageRef = string | number | undefined;
 const entries = media as Record<string, MediaEntry>;
 
 const idByName = new Map<string, string>();
@@ -13,18 +14,29 @@ for (const [id, entry] of Object.entries(entries)) {
 
 export const idFor = (name: string) => idByName.get(name);
 
-export function image(id: ImageRef) {
+const PHOTO_PREFIX = "/photos/";
+const PHOTO_WIDTHS = [320, 640, 1280, 2000];
+const PHOTO_MAX_WIDTH = 2000;
+const photos = import.meta.glob<ImageMetadata>("/content/photos/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", { eager: true, import: "default" });
+
+async function contentPhoto(path: string) {
+  const original = photos[`/content${path}`];
+  if (!original) throw new Error(`Не найдено фото ${path}`);
+  const width = Math.min(original.width, PHOTO_MAX_WIDTH);
+  const height = Math.round((original.height * width) / original.width);
+  const widths = [...PHOTO_WIDTHS.filter((w) => w < width), width];
+  const resized = await getImage({ src: original, width, height, widths, format: "webp", quality: 80 });
+  return { src: resized.src, srcset: resized.srcSet.attribute, width, height };
+}
+
+export async function image(id: ImageRef) {
   if (id === undefined) return undefined;
-  if (typeof id === "object") {
-    const src = id.src ?? `/_emdash/api/media/file/${id.meta?.storageKey ?? id.id}`;
-    return { id: id.id, src, srcset: undefined, width: id.width, height: id.height };
-  }
+  if (typeof id === "string" && id.startsWith(PHOTO_PREFIX)) return contentPhoto(id);
   const entry = entries[String(id)];
   if (!entry) return undefined;
   const sorted = [...entry.widths].sort((a, b) => a - b);
   const largest = sorted[sorted.length - 1];
   return {
-    id: String(id),
     src: `/img/${id}-${largest}.webp`,
     srcset: sorted.map((w) => `/img/${id}-${w}.webp ${w}w`).join(", "),
     width: entry.w,

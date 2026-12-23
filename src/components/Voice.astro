@@ -1,12 +1,13 @@
 ---
 import Icon from "./Icon.astro";
 import Img from "./Img.astro";
+import { content } from "../lib/content";
 
 interface Props {
   intro?: boolean;
 }
 const { intro = true } = Astro.props;
-const { guides } = Astro.locals.content;
+const { guides } = content;
 const lines = [
   { name: "Артём Ценцевицкий", before: "Артём", after: "был на восьмитысячнике без кислорода." },
   { name: "Дмитрий Ракицкий", before: "Дмитрий", after: "по образованию спасатель." },

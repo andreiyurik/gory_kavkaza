@@ -1,7 +1,7 @@
 ---
 import Icon from "./Icon.astro";
 import Img from "./Img.astro";
-import site from "../data/site.json";
+import { contacts } from "../lib/contacts";
 import { tourTitle, idFor, type ImageRef, type Tour } from "../lib/media";
 
 interface Props {
@@ -9,7 +9,7 @@ interface Props {
   tour?: Tour;
 }
 const { tour } = Astro.props;
-const c = site.contacts;
+const c = contacts;
 const bg = Astro.props.bg ?? idFor("IMG_1044-scaled.jpg");
 const message = encodeURIComponent(tour ? `Здравствуйте! Интересует тур «${tourTitle(tour)}». Какие есть даты?` : "Здравствуйте! Помогите выбрать восхождение.");
 const rows = [

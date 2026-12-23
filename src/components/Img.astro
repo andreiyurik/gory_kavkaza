@@ -1,5 +1,4 @@
 ---
-import { Image as CmsImage } from "emdash/ui";
 import { image, type ImageRef } from "../lib/media";
 
 interface Props {
@@ -10,10 +9,8 @@ interface Props {
   class?: string;
 }
 const { id, alt, sizes = "100vw", eager = false, class: className } = Astro.props;
-const media = typeof id === "object" ? id : undefined;
-const img = media ? undefined : image(id);
+const img = await image(id);
 ---
-{media && <CmsImage image={media} alt={alt} class={className} sizes={sizes} priority={eager} placeholder={false} />}
 {img && (
   <img
     src={img.src}

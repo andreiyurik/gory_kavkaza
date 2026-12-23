@@ -1,0 +1,34 @@
+[
+  {
+    "id": "elbrus",
+    "label": "Эльбрус"
+  },
+  {
+    "id": "kazbek",
+    "label": "Казбек"
+  },
+  {
+    "id": "combo",
+    "label": "Связки"
+  },
+  {
+    "id": "ararat",
+    "label": "Арарат"
+  },
+  {
+    "id": "technical",
+    "label": "Технический альпинизм"
+  },
+  {
+    "id": "high",
+    "label": "Высотный альпинизм"
+  },
+  {
+    "id": "trek",
+    "label": "Треккинги"
+  },
+  {
+    "id": "course",
+    "label": "Курсы"
+  }
+]

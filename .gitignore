@@ -3,10 +3,11 @@ node_modules/
 
 # Build output
 dist/
-dist-static/
+
 
 # Astro generated files
 .astro/
+.cache/
 
 # Environment variables
 .env
@@ -39,6 +40,3 @@ __pycache__/
 .wrangler/
 .cloudflare/
 .dev.vars
-.emdash/migrations.json
-
-/data/

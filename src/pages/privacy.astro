@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import site from "../data/site.json";
+import { contacts } from "../lib/contacts";
 
 const p = site.privacy;
 ---
@@ -21,7 +22,7 @@ const p = site.privacy;
           {s.list && <ul>{s.list.map((i) => <li>{i}</li>)}</ul>}
         </section>
       ))}
-      <p>Электронная почта: <a class="text-link" href={`mailto:${site.contacts.email}`}>{site.contacts.email}</a></p>
+      <p>Электронная почта: <a class="text-link" href={`mailto:${contacts.email}`}>{contacts.email}</a></p>
     </div>
   </section>
 </Layout>

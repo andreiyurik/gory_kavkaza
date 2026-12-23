@@ -1,4 +1,5 @@
 import site from "../data/site.json";
+import { contacts } from "./contacts";
 import { groups, tourTitle, money, type Tour } from "./media";
 import type { Content } from "./content";
 
@@ -28,7 +29,7 @@ export const faqPage = (faq: Content["faq"]) => ({
 });
 
 const contactLines = () => {
-  const c = site.contacts;
+  const c = contacts;
   return [
     ...c.phones.map((p) => `- Телефон (${p.label}): ${p.display}`),
     ...c.whatsapp.map((w) => `- WhatsApp: +${w.number}`),
@@ -82,7 +83,7 @@ export const llmsTxt = ({ tours, faq }: Content) =>
     "",
     `> ${site.manifesto}`,
     "",
-    `Сайт: ${origin}/. Язык: русский. Работаем с ${site.founded} года. Офисы: ${site.contacts.offices.map((o) => o.city).join(", ")}.`,
+    `Сайт: ${origin}/. Язык: русский. Работаем с ${site.founded} года. Офисы: ${contacts.offices.map((o) => o.city).join(", ")}.`,
     "",
     "## Основные страницы",
     `- [Каталог туров](${abs("/tours/")}): все маршруты, цены и календарь выездов`,
