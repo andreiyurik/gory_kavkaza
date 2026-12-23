@@ -1037,16 +1037,14 @@ button {
 .flight-stop b {
   font-family: var(--mono);
   font-weight: 500;
-  font-size: clamp(0.95rem, 1.2vw, 1.2rem);
+  font-size: clamp(1.05rem, 1.45vw, 2.6rem);
   line-height: 1;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
 }
 
 .flight-stop span {
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: clamp(1rem, 1.2vw, 2.1rem);
   color: var(--snow);
 }
 
@@ -1131,6 +1129,35 @@ button {
   height: 5.4rem;
   object-fit: cover;
   object-position: 45% 60%;
+}
+
+.hero__hint {
+  display: none;
+}
+
+@media (min-width: 801px) {
+  .hero.is-flying .hero__hint {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.9rem;
+    transform: translateX(-50%);
+    visibility: hidden;
+  }
+
+  .hero.is-flying .hero__hint i {
+    width: 1px;
+    height: 1.9rem;
+    background: var(--sun);
+  }
+
+  .hero.is-flying .hero__content {
+    padding-bottom: clamp(4.5rem, 9.5vh, 7rem);
+  }
 }
 
 .hero__offer {

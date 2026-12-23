@@ -162,6 +162,13 @@ void main() {
   float snow = smoothstep(snowLine - 0.12, snowLine + 0.3, altitude);
   snow *= 1.0 - smoothstep(0.3, 0.52, steepness + (fine - 0.5) * 0.16);
   snow = max(snow, smoothstep(4.3, 4.9, altitude) * (1.0 - smoothstep(0.62, 0.85, steepness)));
+  float drifts = fbm(vWorld.xz * 4.2) - 0.5;
+  float grit = fbm(vWorld.xz * 46.0) - 0.5;
+  float rib = 1.0 - abs(fbm(vWorld.xz * vec2(5.2, 2.6) + drifts * 0.7) * 2.0 - 1.0);
+  float belt = smoothstep(0.5, 0.68, coarse + steepness * 0.35);
+  float crag = (rib - 0.86) * 1.5 + grit * 1.15 + (fine - 0.5) * 0.7 + steepness * 0.3;
+  float outcrop = smoothstep(0.06, 0.3, crag) * belt * (1.0 - smoothstep(5.0, 5.4, altitude));
+  snow *= 1.0 - outcrop * 0.8;
 
   vec3 rock = mix(vec3(0.075, 0.07, 0.07), vec3(0.24, 0.2, 0.17), fine * 0.7 + coarse * 0.3);
   vec3 meadow = mix(vec3(0.06, 0.085, 0.045), vec3(0.13, 0.15, 0.07), fine);
@@ -171,8 +178,9 @@ void main() {
   vec2 crossWind = vec2(-uWindDir.y, uWindDir.x);
   vec2 grain = vec2(dot(vWorld.xz, uWindDir) * 5.0, dot(vWorld.xz, crossWind) * 34.0);
   float sastrugi = snow > 0.0 ? fbm(grain) - 0.5 : 0.0;
-  float drifts = fbm(vWorld.xz * 4.2) - 0.5;
-  vec3 relief = vec3(fine - 0.5, 0.0, coarse - 0.5) * 0.5 * (1.0 - snow);
+  float fineLit = fine - fbm((vWorld.xz + vec2(0.0, 0.016)) * 14.0);
+  vec3 relief = vec3(fine - 0.5, 0.0, coarse - 0.5) * 0.9 * (1.0 - snow);
+  relief += vec3(0.35, 0.0, 1.0) * fineLit * mix(3.2, 0.9, snow);
   relief += vec3(crossWind.x, 0.0, crossWind.y) * (sastrugi * 0.16 + drifts * 0.12) * snow;
   normal = normalize(normal + relief);
   albedo *= mix(1.0, 0.9 + drifts * 0.24, snow);
