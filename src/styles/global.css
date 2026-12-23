@@ -1106,6 +1106,20 @@ button {
   line-height: 1.25;
 }
 
+.hero__included {
+  max-width: 34rem;
+  margin: 0.6rem 0 0;
+  font-size: clamp(0.95rem, 1.1vw, 1.1rem);
+  line-height: 1.45;
+}
+
+.hero__included a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--sun);
+  text-underline-offset: 0.2em;
+}
+
 .hero__foot {
   display: flex;
   flex-wrap: wrap;
@@ -1891,6 +1905,22 @@ html.motion .manifesto .mw {
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--line);
+}
+
+.ready__voice {
+  max-width: 46rem;
+  margin: 0 0 clamp(2rem, 4vw, 3rem);
+}
+
+.ready__voice blockquote {
+  margin: 0;
+  font-size: clamp(1.2rem, 1.8vw, 1.6rem);
+  line-height: 1.4;
+}
+
+.ready__voice figcaption {
+  margin-top: 0.8rem;
+  color: var(--mist);
 }
 
 .ready__card {
