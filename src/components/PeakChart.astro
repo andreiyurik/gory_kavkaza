@@ -1,8 +1,9 @@
 ---
 import Icon from "./Icon.astro";
 import reliefs from "../data/peaks.json";
+import { content } from "../lib/content";
 
-const { tours } = Astro.locals.content;
+const { tours } = content;
 const peakDefs: { id: keyof typeof reliefs; name: string; test: (slug: string) => boolean; href: string }[] = [
   { id: "carstensz", name: "Карстенз", test: (s) => s === "pir-car", href: "/tours/pir-car/" },
   { id: "kazbek", name: "Казбек", test: (s) => s.startsWith("kazbek"), href: "/tours/?group=kazbek" },

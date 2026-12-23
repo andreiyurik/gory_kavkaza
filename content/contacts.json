@@ -1,0 +1,33 @@
+{
+  "phones": [
+    {
+      "label": "РФ",
+      "number": "+7 988 092-36-14"
+    },
+    {
+      "label": "РБ",
+      "number": "+375 33 378-28-03"
+    }
+  ],
+  "whatsapp": [
+    "+375 29 874-16-04",
+    "+375 33 378-28-03"
+  ],
+  "viber": "+375 33 378-28-03",
+  "telegram": "k_kazaryasha",
+  "email": "gory.kavkaza.ge@gmail.com",
+  "instagram": "gory.kavkaza.ge",
+  "vk": "gory_kavkaza_ru",
+  "offices": [
+    {
+      "city": "Пятигорск",
+      "address": "переулок Танкистов, 11",
+      "map": "https://www.google.com/maps/dir/?api=1&destination=Пятигорск, переулок Танкистов 11"
+    },
+    {
+      "city": "Минск",
+      "address": "Партизанский проспект, 2/1",
+      "map": "https://www.google.com/maps/dir/?api=1&destination=Минск, Партизанский проспект 2"
+    }
+  ]
+}

@@ -1,16 +1,19 @@
 ---
+import type { GetStaticPaths } from "astro";
 import Layout from "../../layouts/Layout.astro";
 import Img from "../../components/Img.astro";
 import Icon from "../../components/Icon.astro";
 import TourCard from "../../components/TourCard.astro";
 import OrderCta from "../../components/OrderCta.astro";
-import site from "../../data/site.json";
+import { contacts } from "../../lib/contacts";
+import { content, type Tour } from "../../lib/content";
 import { breadcrumbs, faqPage, tourUrl, currencyCode, abs, orgId } from "../../lib/seo";
 import { groups, image, tourTitle, priceFrom, money } from "../../lib/media";
 
-const { tours, faq } = Astro.locals.content;
-const tour = tours.find((t) => t.slug === Astro.params.slug);
-if (!tour) return Astro.rewrite("/404");
+export const getStaticPaths = (() => content.tours.map((tour) => ({ params: { slug: tour.slug }, props: { tour } }))) satisfies GetStaticPaths;
+
+const { tour } = Astro.props as { tour: Tour };
+const { tours, faq } = content;
 const title = tourTitle(tour);
 const groupLabel = groups.find((g) => g.id === tour.group)?.label ?? "";
 const related = tours.filter((t) => t.group === tour.group && t.slug !== tour.slug).concat(tours.filter((t) => t.group !== tour.group && t.slug !== tour.slug)).slice(0, 3);
@@ -18,7 +21,7 @@ const months = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "И�
 const activeMonths = new Set(tour.schedule.dates.flatMap((d) => [Number(d.slice(3, 5)), Number(d.slice(9, 11))]));
 const hasSeason = activeMonths.size > 0;
 const description = `${title}: ${tour.blurb} ${tour.duration}, высота ${tour.altitude} м, сложность: ${tour.difficulty.toLowerCase()}${tour.priceFrom ? `, от ${priceFrom(tour)}` : ""}.`;
-const cover = image(tour.cover);
+const cover = await image(tour.cover);
 const hasDates = tour.schedule.dates.length > 0;
 const jsonLd = [
   {
@@ -135,7 +138,7 @@ const pips = [1, 2, 3, 4, 5];
           <ul>{tour.prices.map((p) => <li style="display:flex;justify-content:space-between;gap:1rem;font-size:0.9rem;padding-block:0.3rem"><span style="color:var(--mist)">{p.label}</span><b>{money(p.amount, p.currency)}</b></li>)}</ul>
         )}
         <a class="btn" href="#order">Забронировать <Icon name="arrow" /></a>
-        <a class="btn btn--ghost" href={`https://wa.me/${site.contacts.whatsapp[0].number}?text=${encodeURIComponent(`Здравствуйте! Интересует тур «${title}»`)}`} rel="noopener"><Icon name="whatsapp" />Спросить в WhatsApp</a>
+        <a class="btn btn--ghost" href={`https://wa.me/${contacts.whatsapp[0].number}?text=${encodeURIComponent(`Здравствуйте! Интересует тур «${title}»`)}`} rel="noopener"><Icon name="whatsapp" />Спросить в WhatsApp</a>
       </aside>
     </div>
   </section>

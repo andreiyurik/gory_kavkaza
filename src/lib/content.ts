@@ -1,8 +1,13 @@
-import { getEmDashCollection } from "emdash";
-import tourData from "../data/tours.json";
+import groupData from "../data/groups.json";
+import equipmentFile from "../../content/equipment.json";
+import faqFile from "../../content/faq.json";
+import galleryFile from "../../content/gallery.json";
+import guidesFile from "../../content/guides.json";
+import reviewsFile from "../../content/reviews.json";
 import type { ImageRef } from "./media";
+import { slugFromFile } from "./slug.js";
 
-export const groups = tourData.groups;
+export const groups = groupData;
 
 export type Tour = {
   slug: string;
@@ -39,7 +44,30 @@ export type Content = {
   photos: ImageRef[];
 };
 
-type Data = Record<string, any>;
+type TourFile = {
+  title: string;
+  dates?: { start: string; end: string }[];
+  prices?: Tour["prices"];
+  blurb: string;
+  tagline?: string;
+  description?: string[];
+  program?: Tour["program"];
+  included?: string[];
+  excluded?: string[];
+  cover: string;
+  gallery?: string[];
+  direction: string;
+  region: string;
+  altitude: number;
+  difficulty: string;
+  duration: string;
+  days: number;
+  featured?: boolean;
+  sort?: number;
+};
+type GuideFile = { name: string; role: string; photo?: string; badges?: string[]; text?: string; motto?: string };
+type ReviewFile = { name: string; tour: string; handle?: string; text: string };
+type GalleryFile = { photos?: string[] };
 
 const levels: Record<string, number> = {
   "Лёгкое": 1,
@@ -50,69 +78,59 @@ const levels: Record<string, number> = {
   "Профессиональное": 5,
 };
 
-const lines = (value: unknown) =>
-  String(value ?? "")
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-
+const LAST = 1000;
+const today = new Date().toISOString().slice(0, 10);
 const dayMonth = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}`;
 
-const toTour = (slug: string, d: Data): Tour => {
-  const today = new Date().toISOString().slice(0, 10);
-  const upcoming = (d.dates ?? []).filter((range: Data) => String(range.start).slice(0, 10) > today);
-  const dates: Data[] = [...upcoming].sort((a, b) => String(a.start).localeCompare(String(b.start)));
-  const prices: Tour["prices"] = d.prices ?? [];
-  const variant = /\s*\(([^()]+)\)$/.exec(d.title);
+const toTour = (path: string, file: TourFile): Tour => {
+  const dates = (file.dates ?? []).filter((range) => range.start > today).sort((a, b) => a.start.localeCompare(b.start));
+  const prices = file.prices ?? [];
+  const variant = /\s*\(([^()]+)\)$/.exec(file.title);
   const cheapest = [...prices].sort((a, b) => a.amount - b.amount)[0];
   return {
-    slug,
-    group: groups.find((g) => g.label === d.direction)?.id ?? "",
-    name: variant ? d.title.slice(0, variant.index) : d.title,
+    slug: slugFromFile(path),
+    group: groups.find((g) => g.label === file.direction)?.id ?? "",
+    name: variant ? file.title.slice(0, variant.index) : file.title,
     variant: variant?.[1] ?? "",
-    region: d.region ?? "",
-    difficulty: d.difficulty ?? "",
-    level: levels[d.difficulty] ?? 1,
-    duration: d.duration ?? "",
-    days: d.days,
-    altitude: d.altitude ?? 0,
-    blurb: d.blurb ?? "",
-    tagline: d.tagline ?? "",
-    description: lines(d.description),
-    cover: d.cover ?? undefined,
-    gallery: (d.gallery ?? []).map((item: Data) => item.photo).filter(Boolean),
-    program: [...(d.program ?? [])].sort((a, b) => a.day - b.day),
+    region: file.region,
+    difficulty: file.difficulty,
+    level: levels[file.difficulty] ?? 1,
+    duration: file.duration,
+    days: file.days,
+    altitude: file.altitude,
+    blurb: file.blurb,
+    tagline: file.tagline ?? "",
+    description: file.description ?? [],
+    cover: file.cover,
+    gallery: file.gallery ?? [],
+    program: [...(file.program ?? [])].sort((a, b) => a.day - b.day),
     schedule: {
-      year: dates[0] ? Number(String(dates[0].start).slice(0, 4)) : undefined,
-      dates: dates.map((r) => `${dayMonth(String(r.start))}-${dayMonth(String(r.end))}`),
+      year: dates[0] ? Number(dates[0].start.slice(0, 4)) : undefined,
+      dates: dates.map((range) => `${dayMonth(range.start)}-${dayMonth(range.end)}`),
     },
     prices,
     priceFrom: cheapest?.amount ?? null,
     currency: cheapest?.currency ?? null,
-    included: lines(d.included),
-    excluded: lines(d.excluded),
-    featured: Boolean(d.featured),
+    included: file.included ?? [],
+    excluded: file.excluded ?? [],
+    featured: file.featured ?? false,
   };
 };
 
-export async function loadContent(cache: { set: (hint: any) => void }): Promise<Content> {
-  const read = async (collection: string) => {
-    const { entries, error, cacheHint } = await getEmDashCollection(collection, { limit: 200 });
-    if (error) throw error;
-    cache.set(cacheHint);
-    return entries
-      .map((entry) => ({ slug: entry.id, data: entry.data as Data }))
-      .sort((a, b) => (a.data.sort ?? 1000) - (b.data.sort ?? 1000));
-  };
-  const [tours, guides, reviews, faq, equipment, photos] = await Promise.all(
-    ["tours", "guides", "reviews", "faq", "equipment", "photos"].map(read),
-  );
-  return {
-    tours: tours.map((e) => toTour(e.slug, e.data)),
-    guides: guides.map(({ data: d }) => ({ name: d.title, role: d.role ?? "", photo: d.photo ?? undefined, badges: lines(d.badges), text: d.text ?? "", motto: d.motto ?? "" })),
-    reviews: reviews.map(({ data: d }) => ({ name: d.title, tour: d.tour ?? "", handle: d.handle ?? "", text: d.text ?? "" })),
-    faq: faq.map(({ data: d }) => ({ q: d.title, a: d.answer ?? "" })),
-    equipment: equipment.map(({ data: d }) => ({ title: d.title, items: lines(d.items) })),
-    photos: photos.flatMap(({ data: d }) => (d.photos ?? []).map((item: Data) => item.photo).filter(Boolean)),
-  };
-}
+const tourFiles = import.meta.glob<TourFile>("/content/tours/*.json", { eager: true, import: "default" });
+
+export const content: Content = {
+  tours: Object.entries(tourFiles)
+    .sort(([pathA, a], [pathB, b]) => (a.sort ?? LAST) - (b.sort ?? LAST) || pathA.localeCompare(pathB))
+    .map(([path, file]) => toTour(path, file)),
+  guides: (guidesFile as GuideFile[]).map((g) => ({ name: g.name, role: g.role, photo: g.photo, badges: g.badges ?? [], text: g.text ?? "", motto: g.motto ?? "" })),
+  reviews: (reviewsFile as ReviewFile[]).map((r) => ({ name: r.name, tour: r.tour, handle: r.handle ?? "", text: r.text })),
+  faq: faqFile.map((f) => ({ q: f.question, a: f.answer })),
+  equipment: equipmentFile,
+  photos: (galleryFile as GalleryFile).photos ?? [],
+};
+
+export const tourHref = (slug: string, group: string) => {
+  if (content.tours.some((t) => t.slug === slug)) return `/tours/${slug}/`;
+  return content.tours.some((t) => t.group === group) ? `/tours/?group=${group}` : "/tours/";
+};

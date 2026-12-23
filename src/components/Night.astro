@@ -1,6 +1,7 @@
 ---
 import Icon from "./Icon.astro";
 import Img from "./Img.astro";
+import { tourHref } from "../lib/content";
 
 const half = "(max-width: 800px) 100vw, 45vw";
 const wide = "(max-width: 800px) 100vw, 66vw";
@@ -67,7 +68,7 @@ const wide = "(max-width: 800px) 100vw, 66vw";
         <p class="night__when">Днём</p>
         <h3>Вниз</h3>
         <p>Спуск до штурмового лагеря занимает около 4 часов. Немного отдохнув, сворачиваем его и переносим палатки в первый лагерь. А на следующий день по программе бурное празднование успешного восхождения!</p>
-        <a class="btn" href="/tours/ararat/">Программа Арарата <Icon name="arrow" /></a>
+        <a class="btn" href={tourHref("ararat", "ararat")}>Программа Арарата <Icon name="arrow" /></a>
       </div>
       <div class="night__shot"><div class="night__frame" data-parallax><Img id={1618} alt="Гребень у вершины Арарата, группа отдыхает на снегу" sizes={wide} /></div></div>
     </article>

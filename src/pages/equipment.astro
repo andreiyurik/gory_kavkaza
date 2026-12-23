@@ -5,8 +5,9 @@ import Img from "../components/Img.astro";
 import OrderCta from "../components/OrderCta.astro";
 import site from "../data/site.json";
 import { breadcrumbs } from "../lib/seo";
+import { content } from "../lib/content";
 
-const { equipment: groups } = Astro.locals.content;
+const { equipment: groups } = content;
 const { note } = site.equipment;
 const hero = 1097;
 const shots: Record<string, { id: number; alt: string }> = {

@@ -1,7 +1,8 @@
 ---
 import Img from "./Img.astro";
+import { content } from "../lib/content";
 
-const { guides } = Astro.locals.content;
+const { guides } = content;
 const initials = (name: string) => name.split(" ").map((p) => p[0]).join("");
 ---
 <div class="team">

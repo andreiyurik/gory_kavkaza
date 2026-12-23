@@ -2,17 +2,12 @@
 import Layout from "../layouts/Layout.astro";
 import Img from "../components/Img.astro";
 import OrderCta from "../components/OrderCta.astro";
-import media from "../data/media.json";
 import videos from "../data/videos.json";
 import { breadcrumbs } from "../lib/seo";
+import { content } from "../lib/content";
 import { idFor, image } from "../lib/media";
 
-const guideNames = new Set(["арт2.jpg", "рак.jpg", "буд.jpg", "den.jpg", "гриц.jpg", "зах.jpg", "дем.jpg", "бур-e1744353312330.jpg", "kir.jpg", "ann.jpg", "art.jpg", "Dim.jpg"]);
-const ids = Object.entries(media as Record<string, { w: number; h: number; name: string }>)
-  .filter(([, m]) => m.w >= 600 && !guideNames.has(m.name))
-  .map(([id]) => id);
-const { photos } = Astro.locals.content;
-const shots = [...photos, ...ids];
+const shots = await Promise.all(content.photos.map(async (id) => ({ id, full: (await image(id))?.src })));
 const hero = idFor("main2sec-scaled.jpg");
 ---
 <Layout
@@ -48,16 +43,13 @@ const hero = idFor("main2sec-scaled.jpg");
     <div class="wrap">
       <div class="section-head"><h2 class="display h-lg" id="photos-title" data-split>Фотографии</h2></div>
       <div class="gallery gallery--wide" data-lightbox>
-        {shots.map((id, i) => {
-          const full = image(id)!;
-          return (
-            <figure>
-              <button type="button" class="gallery__open" data-full={full.src} aria-label={`Открыть фото ${i + 1}`}>
-                <Img id={id} alt={`Фото восхождения ${i + 1}`} sizes="(min-width: 900px) 24vw, 90vw" />
-              </button>
-            </figure>
-          );
-        })}
+        {shots.map(({ id, full }, i) => (
+          <figure>
+            <button type="button" class="gallery__open" data-full={full} aria-label={`Открыть фото ${i + 1}`}>
+              <Img id={id} alt={`Фото восхождения ${i + 1}`} sizes="(min-width: 900px) 24vw, 90vw" />
+            </button>
+          </figure>
+        ))}
       </div>
     </div>
   </section>

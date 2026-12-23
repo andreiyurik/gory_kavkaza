@@ -1,13 +1,14 @@
 ---
 import Brand from "./Brand.astro";
 import { socials } from "../lib/socials";
+import { content } from "../lib/content";
 import { groups, tourTitle } from "../lib/media";
 
 interface Props {
   current?: string;
 }
 const { current } = Astro.props;
-const { tours } = Astro.locals.content;
+const { tours } = content;
 const links = [
   { href: "/tours/", label: "Туры", key: "tours" },
   { href: "/about/", label: "О нас", key: "about" },
@@ -19,7 +20,7 @@ const links = [
 const menu = groups
   .map((group) => ({ ...group, tours: tours.filter((t) => t.group === group.id) }))
   .filter((group) => group.tours.length);
-const orderHref = ["/privacy/", "/consent/", "/thanks/"].includes(Astro.url.pathname) ? "/#order" : "#order";
+const orderHref = Astro.url.pathname === "/privacy/" ? "/#order" : "#order";
 const metres = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 ---
 <header class="site-header" data-header>

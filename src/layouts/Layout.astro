@@ -6,6 +6,7 @@ import SocialDock from "../components/SocialDock.astro";
 import AnalyticsConsent from "../components/AnalyticsConsent.astro";
 import { image, type ImageRef } from "../lib/media";
 import site from "../data/site.json";
+import { contacts } from "../lib/contacts";
 import { orgId, abs } from "../lib/seo";
 
 interface Props {
@@ -21,8 +22,9 @@ interface Props {
 
 const { title, description, ogImage, current, jsonLd = [], altimeter, noindex = false, ogType = "website" } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const og = image(ogImage);
-const c = site.contacts;
+const og = await image(ogImage);
+const ldJson = (block: Record<string, unknown>) => JSON.stringify(block).replaceAll("<", "\\u003c");
+const c = contacts;
 const org = {
   "@context": "https://schema.org",
   "@type": "TouristInformationCenter",
@@ -68,9 +70,9 @@ const webSite = { "@context": "https://schema.org", "@type": "WebSite", "@id": a
       document.documentElement.classList.add("js");
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
     </script>
-    <script type="application/ld+json" set:html={JSON.stringify(org)} />
-    <script type="application/ld+json" set:html={JSON.stringify(webSite)} />
-    {jsonLd.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
+    <script type="application/ld+json" set:html={ldJson(org)} />
+    <script type="application/ld+json" set:html={ldJson(webSite)} />
+    {jsonLd.map((block) => <script type="application/ld+json" set:html={ldJson(block)} />)}
   </head>
   <body data-altitude-label={altimeter?.label} data-altitude-max={altimeter?.max}>
     <a class="skip-link" href="#content">К содержимому</a>

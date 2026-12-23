@@ -1,11 +1,11 @@
 ---
 import Icon from "./Icon.astro";
 import Brand from "./Brand.astro";
-import site from "../data/site.json";
+import { contacts } from "../lib/contacts";
 import { groups } from "../lib/media";
 import { socials } from "../lib/socials";
 
-const c = site.contacts;
+const c = contacts;
 ---
 <footer class="site-footer">
   <div class="wrap">
