@@ -349,7 +349,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
-  padding-block: 1.5rem;
+  padding-block: 0.9rem;
   transition: padding 0.5s var(--ease);
 }
 
@@ -360,7 +360,7 @@ button {
 }
 
 .site-header.is-solid .site-header__bar {
-  padding-block: 0.9rem;
+  padding-block: 0.6rem;
 }
 
 .site-header.is-hidden {
@@ -369,21 +369,38 @@ button {
 
 .brand {
   flex: none;
-  white-space: nowrap;
   display: inline-flex;
-  align-items: center;
-  gap: 0.8rem;
-  font-family: var(--display);
-  font-size: 1.55rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
-.brand svg {
-  width: 2.2rem;
-  height: 1.6rem;
-  color: var(--glow);
+.logo {
+  display: block;
+  height: var(--logo-height, 4rem);
+  aspect-ratio: 990 / 756;
+  background: currentColor;
+  mask: url("/logo.webp") center / contain no-repeat;
+  transition: height 0.5s var(--ease);
+}
+
+.site-header:not(.is-solid) .brand {
+  filter: drop-shadow(0 0 0.7rem rgba(13, 24, 34, 0.5));
+}
+
+@media (max-width: 1120px) {
+  .site-header .logo {
+    --logo-height: 3.4rem;
+  }
+}
+
+.site-header.is-solid .logo {
+  --logo-height: 3.1rem;
+}
+
+.footer__brand .brand {
+  color: var(--snow);
+}
+
+.footer__brand .logo {
+  --logo-height: 9rem;
 }
 
 .nav {
@@ -781,10 +798,10 @@ button {
     inset: 0;
     z-index: -1;
     flex-direction: column;
-    justify-content: center;
+    justify-content: safe center;
     align-items: flex-start;
-    gap: 1.5rem;
-    padding: 6rem var(--gutter) 3rem;
+    gap: 1.25rem;
+    padding: 7rem var(--gutter) 2rem;
     background: var(--night);
     clip-path: inset(0 0 100% 0);
     transition: clip-path 0.7s var(--ease);

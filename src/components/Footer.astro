@@ -1,6 +1,7 @@
 ---
 import Icon from "./Icon.astro";
 import Brand from "./Brand.astro";
+import Logo from "./Logo.astro";
 import { contacts } from "../lib/contacts";
 import { groups } from "../lib/media";
 import { socials } from "../lib/socials";
@@ -26,7 +27,7 @@ const c = contacts;
     </div>
     <div class="footer__grid">
       <div class="footer__brand">
-        <a class="brand" href="/">Горы Кавказа</a>
+        <a class="brand" href="/" aria-label="Горы Кавказа, на главную"><Logo /></a>
         <p>Горный туризм и альпинизм с 2017 года: от Эльбруса до Эвереста.</p>
       </div>
       <div>
