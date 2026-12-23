@@ -7,12 +7,12 @@
 - Поля в `.pages.yml`, типы в `src/lib/content.ts` и правила в `tools/check_content.mjs` меняются вместе. Направления туров: ещё и `src/data/groups.json`
 - Адрес тура берётся из имени файла, кириллица переводится в латиницу (`src/lib/slug.js`)
 - Pages CMS не записывает пустые поля: необязательное поле может отсутствовать в JSON
-- Фото из `content/photos/` уменьшаются при сборке (`src/lib/media.ts`), готовые лежат в `.cache/astro`
+- Фото из `content/photos/` уменьшаются при сборке (`src/lib/media.ts`), готовые лежат в `node_modules/.astro`
 - `src/data/`: данные оформления, в редактор не выводятся. `site.json` тексты, `media.json` + `public/img/` фото оформления в WebP трёх размеров
 - Ссылки на конкретные туры только через `tourHref`, тур могут удалить
 - Контакты: `src/components/OrderCta.astro`, формы нет, пишут в мессенджеры
 - Аналитика: `src/scripts/analytics.ts`, Метрика грузится только после согласия, номер счётчика в `METRIKA_ID` при сборке
-- Публикация: `.github/workflows/deploy.yml` → Cloudflare Worker `gory-kavkaza-demo` (`deploy/cloudflare/wrangler.jsonc`), настройка в `docs/pages-cms-setup.md`. Закрыто от поиска в `public/_headers`
+- Публикация: Cloudflare Workers Builds собирает `main` и выкладывает в Worker `gory-kavkaza-demo` (`wrangler.jsonc`), ключи в GitHub не нужны; ошибки содержимого `.github/workflows/check.yml` пишет в Issues; настройка в `docs/pages-cms-setup.md`. Закрыто от поиска в `public/_headers`
 - `src/scripts/motion.ts`: все анимации; `src/styles/global.css`: вся стилизация
 - Страницы: `/`, `/tours/`, `/tours/[slug]/`, `/equipment/`, `/training/`, `/gallery/`, `/about/`, `/contacts/`, `/privacy/`
 

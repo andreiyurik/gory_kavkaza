@@ -16,17 +16,6 @@ settings:
       delete: "content: delete {path}"
       rename: "content: rename {oldPath} to {newPath}"
 
-actions:
-  - name: publish
-    label: Обновить сайт ещё раз
-    icon: Refresh
-    workflow: deploy.yml
-    cancelable: false
-    confirm:
-      title: Обновить сайт?
-      message: Обычно сайт обновляется сам после сохранения. Нажимайте, только если изменение не появилось через 10 минут.
-      button: Обновить
-
 content:
   - name: tours
     label: Туры
