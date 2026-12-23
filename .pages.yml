@@ -59,12 +59,12 @@ content:
           message: "Напишите название: от 3 до 100 знаков, без пробелов в начале и в конце"
       - name: dates
         label: Даты выездов
-        description: "Прошедшие выезды исчезают с сайта сами. Если дат нет, на сайте будет «по запросу»."
+        description: "Чтобы добавить выезд, нажмите **Add item**, затем на новую строку: она раскроется. Прошедшие выезды исчезают с сайта сами. Если дат нет, на сайте будет «по запросу»."
         type: object
         list:
           collapsible:
             collapsed: true
-            summary: "{start} — {end}"
+            summary: "Выезд: {start} — {end}"
         fields:
           - name: start
             label: Начало
@@ -83,7 +83,7 @@ content:
         type: object
         list:
           collapsible:
-            collapsed: true
+            collapsed: false
             summary: "{label}: {amount} {currency}"
         fields:
           - name: label
