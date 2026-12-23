@@ -30,6 +30,7 @@ import {
 } from "three";
 import terrain from "../data/terrain.json";
 import { setWindStrength } from "./sound";
+import { createSummit } from "./summit";
 import {
   lampFragment,
   lampVertex,
@@ -65,8 +66,9 @@ const SIZE = terrain.sizeKm;
 const APPROACH_START = 0.1;
 const APPROACH_END = 0.34;
 const CLIMB_START = 0.44;
-const ROUTE_END = 0.86;
-const FINALE_START = 0.9;
+const ROUTE_END = 0.81;
+const FINALE_START = 0.885;
+const FLAG_START = 0.865;
 const HUT_STOP = terrain.route.findIndex((stop) => stop.id === "priyut");
 const PARTY = 8;
 const WINDOWS = 6;
@@ -82,8 +84,8 @@ const ramp = (from: number, to: number, t: number) => smooth(clamp01((t - from) 
 
 function skyAt(p: number) {
   const nightfall = ramp(0.05, 0.32, p);
-  const firstLight = ramp(0.64, 0.86, p);
-  const sunrise = ramp(0.85, 0.98, p);
+  const firstLight = ramp(0.6, 0.8, p);
+  const sunrise = ramp(0.8, 0.93, p);
   const sunset = 1 - ramp(0.03, 0.22, p);
   return {
     day: 0.62 * (1 - nightfall) + firstLight * 0.2 + sunrise * 0.26,
@@ -417,8 +419,17 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
   const lift = (km: number) => km * EXAGGERATION;
   const introEye = new Vector3(summit.x + 1.75, lift(4.15), summit.z + 5.2);
   const introGaze = new Vector3(summit.x + 0.6, lift(4.8), summit.z);
-  const finaleEye = new Vector3(summit.x - 2.5, summit.y + lift(0.42), summit.z - 1.55);
-  const finaleGaze = new Vector3(summit.x + 1.6, summit.y - lift(0.16), summit.z + 1.0);
+  const forward = new Vector3(terrain.sun[0], 0, terrain.sun[2]).normalize();
+  const victory = await createSummit(summit, forward, (x, z) => groundY(field, x, z));
+  scene.add(victory.group);
+  const finaleEye = new Vector3();
+  const finaleGaze = new Vector3();
+  const frameFinale = (portrait: boolean) => {
+    finaleEye.copy(summit).addScaledVector(forward, portrait ? -1.5 : -1.25);
+    finaleEye.y += portrait ? 0.2 : 0.16;
+    finaleGaze.copy(summit).addScaledVector(victory.right, portrait ? 0 : -0.3);
+    finaleGaze.y += portrait ? -0.14 : -0.02;
+  };
   const chaseEye = new Vector3();
   const chaseGaze = new Vector3();
   const hutView = new Vector3(0.75, 0.42, 1.9);
@@ -440,7 +451,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
   const scrim = hero.querySelector<HTMLElement>("[data-flight-scrim]");
   if (finale) gsap.set(finale, { autoAlpha: 0, y: 40 });
 
-  const state = { target: 0, progress: 0, velocity: 0, pointerX: 0, pointerY: 0, swayX: 0, swayY: 0, active: true };
+  const state = { target: 0, progress: 0, velocity: 0, pointerX: 0, pointerY: 0, swayX: 0, swayY: 0, active: true, flag: 0 };
   const size = new Vector2();
   const eye = new Vector3();
   const gaze = new Vector3();
@@ -452,6 +463,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
   const sunBearing = new Vector2(terrain.sun[0], terrain.sun[2]).normalize();
   terrainUniforms.uWindDir.value.set(wind.x, wind.z).normalize();
   let finaleShown = false;
+  let flagRaised = false;
   let primed = false;
   const maxRatio = Math.min(devicePixelRatio, compact ? 1.25 : 1.5);
   let ratio = maxRatio;
@@ -467,6 +479,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
     camera.aspect = width / height;
     camera.fov = width < height ? 58 : 40;
     camera.updateProjectionMatrix();
+    frameFinale(width < height);
     snowUniforms.uScale.value = size.y * 0.0105;
     routeUniforms.uThickness.value = (2.6 * renderer.getPixelRatio() * Math.tan((camera.fov * Math.PI) / 360)) / size.y;
     lampUniforms.uPixels.value = 54 * renderer.getPixelRatio();
@@ -559,7 +572,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
       const inFrame = projected.z < 1 && Math.abs(projected.x) < 0.92 && projected.y > -0.8 && projected.y < 0.86;
       const recent =
         along > hutAlong
-          ? index >= HUT_STOP && index <= reached && along < stop.along + 0.006
+          ? index >= HUT_STOP && index <= reached && along < Math.min(stop.along + 0.006, 0.97)
           : index <= reached && index >= reached - 2;
       const visible = recent && inFrame && finaleMix < 0.5 && along > 0;
       const x = (projected.x * 0.5 + 0.5) * stage.clientWidth;
@@ -596,7 +609,7 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
     const climb = clamp01((p - CLIMB_START) / (ROUTE_END - CLIMB_START));
     const along = climb > 0 ? mix(hutAlong, 1, climb) : hutAlong * approach;
     const atHut = ramp(0.2, 0.38, p) * (1 - ramp(0.46, 0.62, p));
-    const finaleMix = clamp01((p - ROUTE_END + 0.04) / (1 - ROUTE_END));
+    const finaleMix = clamp01((p - 0.765) / 0.105);
     const light = skyAt(p);
 
     route.curve.getPointAt(along, head);
@@ -641,12 +654,19 @@ export async function mountFlight(hero: HTMLElement, hooks: FlightHooks) {
 
     routeUniforms.uReveal.value = along;
     routeUniforms.uOpacity.value = mix(0.9, 0.22, light.lamps) * (1 - finaleMix);
-    placeLamps(time, along, light.lamps, ramp(0.18, 0.36, p) * (1 - ramp(0.84, 0.94, p)));
+    placeLamps(time, along, light.lamps, ramp(0.18, 0.36, p) * (1 - ramp(0.79, 0.89, p)));
 
     placeStops(along, finaleMix);
     const metres = altitudeAlong(route.alongs, along);
     hooks.onAltitude(metres, along);
     setWindStrength(0.25 + along * 0.4 + gust * 0.35);
+
+    const raise = p > FLAG_START;
+    if (raise !== flagRaised) {
+      flagRaised = raise;
+      gsap.to(state, { flag: raise ? 1 : 0, duration: raise ? 2.2 : 0.5, ease: raise ? "power2.inOut" : "power2.in", overwrite: "auto" });
+    }
+    victory.update({ time, people: ramp(0.848, 0.868, p), flag: state.flag, sun: light.sun });
 
     const showFinale = p > FINALE_START;
     if (finale && showFinale !== finaleShown) {
