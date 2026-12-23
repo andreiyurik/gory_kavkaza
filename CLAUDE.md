@@ -12,7 +12,7 @@
 - Ссылки на конкретные туры только через `tourHref`, тур могут удалить
 - Контакты: `src/components/OrderCta.astro`, формы нет, пишут в мессенджеры
 - Аналитика: `src/scripts/analytics.ts`, Метрика грузится только после согласия, номер счётчика в `METRIKA_ID` при сборке
-- Публикация: Cloudflare Workers Builds собирает `main` и выкладывает в Worker `gory-kavkaza-demo` (`wrangler.jsonc`), ключи в GitHub не нужны; ошибки содержимого `.github/workflows/check.yml` пишет в Issues; настройка в `docs/pages-cms-setup.md`. Закрыто от поиска в `public/_headers`
+- Публикация: Cloudflare Workers Builds собирает `main` и выкладывает в Worker `gory-kavkaza-demo` (`wrangler.jsonc`), ключи в GitHub не нужны; ошибки содержимого видны в журнале сборки Cloudflare; настройка в `docs/pages-cms-setup.md`. Закрыто от поиска в `public/_headers`
 - `src/scripts/motion.ts`: все анимации; `src/styles/global.css`: вся стилизация
 - Страницы: `/`, `/tours/`, `/tours/[slug]/`, `/equipment/`, `/training/`, `/gallery/`, `/about/`, `/contacts/`, `/privacy/`
 
