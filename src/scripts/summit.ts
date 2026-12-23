@@ -236,9 +236,10 @@ varying vec2 vUv;
 varying float vSlope;
 void main() {
   vec3 cloth = texture2D(uMap, vUv).rgb;
-  float fold = 0.88 + vSlope * 0.24;
-  vec3 light = mix(vec3(0.3, 0.36, 0.52), vec3(1.08, 1.0, 0.9), uSun);
-  gl_FragColor = vec4(cloth * light * fold, uOpacity);
+  float fold = clamp(0.93 + vSlope * 0.2, 0.0, 1.0);
+  vec3 daylight = mix(vec3(0.8, 0.84, 0.92), vec3(1.0), smoothstep(0.78, 0.96, fold));
+  vec3 light = mix(vec3(0.3, 0.36, 0.52), daylight, smoothstep(0.0, 0.6, uSun));
+  gl_FragColor = vec4(cloth * light, uOpacity);
 }
 `;
 
