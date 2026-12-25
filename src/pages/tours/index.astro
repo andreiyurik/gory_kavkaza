@@ -47,8 +47,7 @@ const jsonLd = [
   <section class="page-hero" aria-labelledby="catalog-title">
     <div class="page-hero__bg" data-parallax><Img id={hero} alt="" eager sizes="100vw" /></div>
     <div class="wrap" style="display:grid;gap:1.5rem">
-      <p class="eyebrow">Каталог</p>
-      <h1 class="display h-xl" id="catalog-title" data-split="load">Выберите своё <em>приключение</em></h1>
+      <h1 class="display h-xl" id="catalog-title" data-split="load">Выберите своё приключение</h1>
       <p class="lead" data-reveal data-reveal-delay="0.5">{tours.length} маршрутов: от комфортного первого пятитысячника до экспедиций в Гималаи.</p>
     </div>
   </section>
@@ -76,8 +75,7 @@ const jsonLd = [
   <section class="section section--deep" id="calendar" aria-labelledby="cal-title">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">Календарь выездов{year ? ` ${year}` : ""}</p>
-        <h2 class="display h-lg" id="cal-title" data-split>Когда <em>идём</em></h2>
+        <h2 class="display h-lg" id="cal-title" data-split>Когда идём{year ? ` в ${year}` : ""}</h2>
         <p class="lead" data-reveal>Каждая полоса — выезд группы. Наведите на неё, чтобы увидеть точные даты, и нажмите, чтобы открыть тур.</p>
       </div>
       <div class="calendar" data-bars>

@@ -24,7 +24,6 @@ const pillarPhotos = [
 ];
 const heroId = idFor("elbm-scaled.jpg");
 const { tours, reviews } = content;
-const featured = tours.filter((t) => t.featured);
 const paragraphs = (text: string) => text.split("\n");
 const metres = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 const summit = terrain.route[terrain.route.length - 1];
@@ -33,6 +32,7 @@ const elbrus = tours.filter((t) => t.group === "elbrus");
 const months = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
 const beginnerTours = elbrus.filter((t) => t.level === 1).sort((a, b) => (a.priceFrom ?? Infinity) - (b.priceFrom ?? Infinity));
 const starter = beginnerTours.find((t) => t.schedule.dates.length) ?? beginnerTours[0] ?? elbrus[0];
+const featured = [...(starter ? [starter] : []), ...tours.filter((t) => t.featured && t.slug !== starter?.slug)];
 const starterDays = starter?.days ?? 9;
 const starterUrl = starter ? `/tours/${starter.slug}/${starter.schedule.dates.length ? "#dates" : ""}` : "/tours/";
 const [startDay, startMonth] = (starter?.schedule.dates[0]?.split("-")[0] ?? "").split(".").map(Number);
@@ -119,14 +119,12 @@ const jsonLd = [
   <section class="section section--light" aria-labelledby="why-title">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">Почему выбирают нас</p>
-        <h2 class="display h-lg" id="why-title" data-split>Три причины <em>доверить</em> нам гору</h2>
+        <h2 class="display h-lg" id="why-title" data-split>Три причины доверить нам гору</h2>
       </div>
       <div class="pillars">
         {site.pillars.map((p, i) => (
           <article class="pillar" data-reveal data-reveal-delay={i * 0.12}>
             <div class="pillar__photo"><div class="pillar__frame" data-parallax><Img id={pillarPhotos[i].id} alt={pillarPhotos[i].alt} sizes="(max-width: 800px) 100vw, 40vw" /></div></div>
-            <span class="pillar__n">0{i + 1}</span>
             <h3>{p.title}</h3>
             <p>{p.text}</p>
           </article>
@@ -138,8 +136,7 @@ const jsonLd = [
   <section class="section peaks" aria-labelledby="peaks-title">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">Карта высот</p>
-        <h2 class="display h-lg" id="peaks-title" data-split>От Кавказа до <em>Гималаев</em></h2>
+        <h2 class="display h-lg" id="peaks-title" data-split>От Кавказа до Гималаев</h2>
       </div>
       <PeakChart />
     </div>
@@ -150,8 +147,7 @@ const jsonLd = [
       <div class="rail__scroller">
         <div class="rail__track" data-rail-track>
           <div class="rail__intro">
-            <p class="eyebrow">Популярные туры</p>
-            <h2 class="display h-lg" id="rail-title" data-split>Лучшие приключения <em>в горах</em></h2>
+            <h2 class="display h-lg" id="rail-title" data-split>Лучшие приключения в горах</h2>
             <a class="text-link" href="/tours/">Весь каталог <Icon name="arrow" /></a>
           </div>
           {featured.map((t) => <TourCard tour={t} />)}
@@ -163,8 +159,7 @@ const jsonLd = [
   <section class="section section--deep" id="team" aria-labelledby="team-title">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">Наша команда</p>
-        <h2 class="display h-lg" id="team-title" data-split>Профессионалы, готовые провести вас по <em>самым красивым маршрутам</em></h2>
+        <h2 class="display h-lg" id="team-title" data-split>Профессионалы, готовые провести вас по самым красивым маршрутам</h2>
         <p class="lead" data-reveal>КМС, спасатели, медики и психологи. Наши гиды ежегодно проходят обучение в альпинистских лагерях.</p>
       </div>
       <Team />
@@ -174,8 +169,7 @@ const jsonLd = [
   <section class="section section--light" id="reviews" aria-labelledby="reviews-title">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">Отзывы клиентов</p>
-        <h2 class="display h-lg" id="reviews-title" data-split>Что говорят <em>участники</em></h2>
+        <h2 class="display h-lg" id="reviews-title" data-split>Что говорят участники</h2>
       </div>
       <div class="reviews" data-reviews>
         <div class="reviews__nav" role="tablist" aria-label="Отзывы">
