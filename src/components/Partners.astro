@@ -3,7 +3,7 @@ import site from "../data/site.json";
 ---
 <section class="partners" aria-labelledby="partners-title">
   <div class="wrap">
-    <p class="eyebrow" id="partners-title" data-reveal>Наши партнёры</p>
+    <p class="note" id="partners-title" data-reveal>Наши партнёры</p>
     <ul class="partners__list">
       {site.partners.map((p, i) => (
         <li data-reveal data-reveal-delay={i * 0.1}><img src={`/partners/${p.file}.webp`} alt={p.name} height="48" loading="lazy" decoding="async" /></li>

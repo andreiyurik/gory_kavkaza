@@ -1,0 +1,30 @@
+---
+import Icon from "./Icon.astro";
+import { channels, dateMessage, readableRange } from "../lib/order";
+
+interface Props {
+  title: string;
+  dates: string[];
+}
+const { title, dates } = Astro.props;
+const options = dates.map(readableRange).map((label) => ({ label, message: dateMessage(title, label) }));
+const [first] = options;
+---
+<div class="departures" data-departures data-reveal>
+  <ul class="dates">
+    {options.map((option, i) => (
+      <li><button type="button" data-departure={option.label} data-message={option.message} aria-pressed={i === 0 ? "true" : "false"}>{option.label}</button></li>
+    ))}
+  </ul>
+  <div class="departures__ask">
+    <p aria-live="polite">Написать про выезд <b data-departure-label>{first.label}</b></p>
+    <div class="departures__links">
+      <a class="btn" href={channels.telegram(first.message)} data-order-link target="_blank" rel="noopener"><Icon name="telegram" />Telegram</a>
+      <a class="btn btn--ghost" href={channels.whatsapp(first.message)} data-order-link target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a>
+    </div>
+  </div>
+</div>
+<script>
+  import { initDepartures } from "../scripts/departures";
+  initDepartures();
+</script>
