@@ -29,6 +29,8 @@
 
 Сейчас сайт закрыт от поисковых систем. Когда он переедет на `gorykavkaza.ru`, удалить в `public/_headers` строку `X-Robots-Tag: noindex`.
 
+Ссылки старого сайта (`/anna_trac/`, `/aboutus/` и другие) уже переадресуются на новые страницы, список в `public/_redirects`.
+
 ## Проверить на своём компьютере
 
 `npm ci`, `npm run check` (только содержимое), `npm run build` (проверка и сборка в `dist/`), `npm run preview`.
