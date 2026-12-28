@@ -2,6 +2,7 @@ import site from "../data/site.json";
 import { contacts } from "./contacts";
 import { groups, tourTitle, money, type Tour } from "./media";
 import type { Content } from "./content";
+import { listSections } from "./text";
 
 export const origin = "https://gorykavkaza.ru";
 export const abs = (path: string) => new URL(path, origin).href;
@@ -69,7 +70,7 @@ export const tourMarkdown = (t: Tour) =>
     ...tourFacts(t),
     ...(t.program.length ? ["", "## Программа по дням", ...t.program.map((p) => `${p.day}. ${p.text}`)] : []),
     ...(t.included.length ? ["", "## Входит в тур", ...t.included.map((i) => `- ${i}`)] : []),
-    ...(t.excluded.length ? ["", "## Не входит в тур", ...t.excluded.map((i) => `- ${i}`)] : []),
+    ...listSections("Не входит в тур", t.excluded).flatMap((section) => ["", `## ${section.title}`, ...section.items.map((i) => `- ${i}`)]),
     "",
     "## Как забронировать",
     "Свяжитесь с менеджером:",

@@ -21,7 +21,7 @@ const links = [
 const menu = groups
   .map((group) => ({ ...group, tours: tours.filter((t) => t.group === group.id) }))
   .filter((group) => group.tours.length);
-const orderHref = Astro.url.pathname === "/privacy/" ? "/#order" : "#order";
+const orderHref = /^\/(privacy|404)/.test(Astro.url.pathname) ? "/#order" : "#order";
 const metres = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 ---
 <header class="site-header" data-header>
