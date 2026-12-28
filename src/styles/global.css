@@ -116,6 +116,15 @@ dd {
   margin: 0;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 ul,
 ol {
   padding: 0;
@@ -2832,7 +2841,7 @@ body:has(.site-header:not(.is-solid)) .dock {
   gap: 3rem;
 }
 
-.footer__grid h4 {
+.footer__grid h2 {
   margin-bottom: 1.25rem;
   font-size: 0.7rem;
   letter-spacing: 0.22em;
@@ -3338,6 +3347,35 @@ body:has(.site-header:not(.is-solid)) .dock {
   color: #ff7a6b;
 }
 
+.lists .extra svg {
+  color: var(--mist);
+}
+
+.about-course {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.about-course ul {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 0.25rem 1rem;
+}
+
+.about-course li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.9rem;
+}
+
+.about-course svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.25rem;
+  color: var(--ice);
+}
+
 @media (max-width: 700px) {
   .lists {
     grid-template-columns: 1fr;
@@ -3572,7 +3610,7 @@ body:has(.site-header:not(.is-solid)) .dock {
 .fact dt,
 .calendar__months > div span,
 .season span,
-.footer__grid h4,
+.footer__grid h2,
 .review__who span,
 .stop__day {
   font-size: max(0.78rem, 12px);

@@ -31,13 +31,13 @@ const c = contacts;
         <p>Горный туризм и альпинизм с 2017 года: от Эльбруса до Эвереста.</p>
       </div>
       <div>
-        <h4>Направления</h4>
+        <h2>Направления</h2>
         <ul>
           {groups.slice(0, 6).map((g) => <li><a href={`/tours/?group=${g.id}`}>{g.label}</a></li>)}
         </ul>
       </div>
       <div>
-        <h4>Компания</h4>
+        <h2>Компания</h2>
         <ul>
           <li><a href="/about/">О компании</a></li>
           <li><a href="/#team">Гиды</a></li>
@@ -50,7 +50,7 @@ const c = contacts;
         </ul>
       </div>
       <div>
-        <h4>Контакты</h4>
+        <h2>Контакты</h2>
         <ul>
           {c.phones.map((p) => <li><a href={`tel:${p.href}`}>{p.display} <small>({p.label})</small></a></li>)}
           <li><a href={`mailto:${c.email}`}>{c.email}</a></li>
