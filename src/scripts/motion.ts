@@ -47,7 +47,9 @@ function initHeader() {
 }
 
 function initSmoothScroll() {
-  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9 });
+  const isScrollableMenu = (node: HTMLElement) =>
+    node.id === "nav" && document.body.classList.contains("menu-open") && node.scrollHeight > node.clientHeight;
+  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, prevent: isScrollableMenu });
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((time) => lenis?.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
