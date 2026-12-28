@@ -10,6 +10,8 @@
 - Фото из `content/photos/` уменьшаются при сборке (`src/lib/media.ts`), готовые лежат в `node_modules/.astro`
 - `src/data/`: данные оформления, в редактор не выводятся. `site.json` тексты, `media.json` + `public/img/` фото оформления в WebP трёх размеров
 - Ссылки на конкретные туры только через `tourHref`, тур могут удалить
+- Строки описания тура с «— » в начале выводятся списком, строка с «:» на конце в «Не входит» начинает отдельный блок (`src/lib/text.ts`)
+- `public/_redirects`: переадресация со старых адресов gorykavkaza.ru
 - Контакты: `src/components/OrderCta.astro`, формы нет, пишут в мессенджеры
 - Аналитика: `src/scripts/analytics.ts`, Метрика грузится только после согласия, номер счётчика в `METRIKA_ID` при сборке
 - Публикация: Cloudflare Workers Builds собирает `main` и выкладывает в Worker `gory-kavkaza-demo` (`wrangler.jsonc`), ключи в GitHub не нужны; ошибки содержимого видны в журнале сборки Cloudflare; настройка в `docs/pages-cms-setup.md`. Закрыто от поиска в `public/_headers`
