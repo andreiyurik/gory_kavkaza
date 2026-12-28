@@ -15,7 +15,7 @@ interface Props {
   ogImage?: ImageRef;
   current?: string;
   jsonLd?: Record<string, unknown>[];
-  altimeter?: { label: string; max: number };
+  altimeter?: string;
   noindex?: boolean;
   ogType?: string;
 }
@@ -74,12 +74,12 @@ const webSite = { "@context": "https://schema.org", "@type": "WebSite", "@id": a
     <script type="application/ld+json" set:html={ldJson(webSite)} />
     {jsonLd.map((block) => <script type="application/ld+json" set:html={ldJson(block)} />)}
   </head>
-  <body data-altitude-label={altimeter?.label} data-altitude-max={altimeter?.max}>
+  <body>
     <a class="skip-link" href="#content">К содержимому</a>
     <Header current={current} />
     {altimeter && (
       <aside class="altimeter" aria-hidden="true" data-altimeter>
-        <div class="altimeter__readout"><strong data-altimeter-value>0</strong>м · {altimeter.label}</div>
+        <div class="altimeter__readout"><strong data-altimeter-value>0</strong>м · {altimeter}</div>
         <div class="altimeter__track"><div class="altimeter__ticks"></div><div class="altimeter__fill" data-altimeter-fill></div></div>
       </aside>
     )}

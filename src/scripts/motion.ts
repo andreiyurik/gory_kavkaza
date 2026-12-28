@@ -185,7 +185,7 @@ function initFlight() {
     ScrollTrigger.create({
       trigger: hero,
       start: "top top",
-      end: "bottom top",
+      end: "bottom 82%",
       onRefresh: (self) => gsap.set(meter, { autoAlpha: self.isActive ? 1 : 0 }),
       onToggle: (self) => gsap.to(meter, { autoAlpha: self.isActive ? 1 : 0, duration: 0.5, overwrite: true }),
     });
@@ -201,26 +201,14 @@ function initFlight() {
     )
     .catch(() => {
       hero.classList.remove("is-flying");
+      removeAltimeter();
       ScrollTrigger.refresh();
     });
   return true;
 }
 
-function initAltimeter(flying: boolean) {
-  const meter = document.querySelector<HTMLElement>("[data-altimeter]");
-  if (!meter || flying) return;
-  const fill = meter.querySelector<HTMLElement>("[data-altimeter-fill]");
-  const value = meter.querySelector<HTMLElement>("[data-altimeter-value]");
-  const max = Number(document.body.dataset.altitudeMax ?? 5000);
-  ScrollTrigger.create({
-    trigger: document.body,
-    start: "top top",
-    end: "bottom bottom",
-    onUpdate: (self) => {
-      if (fill) fill.style.transform = `scaleY(${self.progress})`;
-      if (value) value.textContent = formatInt(self.progress * max);
-    },
-  });
+function removeAltimeter() {
+  document.querySelector("[data-altimeter]")?.remove();
 }
 
 function initPeaks() {
@@ -313,6 +301,30 @@ function initCalendar() {
   });
 }
 
+function keepClearOf(control: HTMLElement, covered: Set<Element>, onChange: () => void) {
+  const targets = all("[data-keep-clear]");
+  if (!targets.length) return;
+  const gap = 8;
+  let observer: IntersectionObserver | null = null;
+  const watch = () => {
+    const { clientWidth, clientHeight } = document.documentElement;
+    const box = control.getBoundingClientRect();
+    const insets = [box.top, clientWidth - box.right, clientHeight - box.bottom, box.left];
+    observer?.disconnect();
+    covered.clear();
+    observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => (entry.isIntersecting ? covered.add(entry.target) : covered.delete(entry.target)));
+        onChange();
+      },
+      { rootMargin: insets.map((inset) => `${-Math.max(0, Math.floor(inset - gap))}px`).join(" ") },
+    );
+    targets.forEach((target) => observer?.observe(target));
+  };
+  new ResizeObserver(watch).observe(control);
+  window.addEventListener("resize", watch);
+}
+
 function initDock() {
   const dock = document.querySelector<HTMLElement>("[data-dock]");
   const toggle = dock?.querySelector<HTMLButtonElement>("[data-dock-toggle]");
@@ -323,12 +335,17 @@ function initDock() {
     .timeline({ paused: true, defaults: { duration: reduced ? 0 : 0.45, ease: "expo.out" } })
     .set(list, { visibility: "visible" })
     .fromTo(items, { autoAlpha: 0, y: 18, scale: 0.92 }, { autoAlpha: 1, y: 0, scale: 1, stagger: { each: reduced ? 0 : 0.06, from: "end" } });
+  const covered = new Set<Element>();
+  let nearContacts = false;
+  const syncAside = () => dock.classList.toggle("is-aside", nearContacts || (covered.size > 0 && !dock.classList.contains("is-open")));
   const setOpen = (open: boolean) => {
     dock.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
     if (open) reveal.play();
     else reveal.reverse();
+    syncAside();
   };
+  keepClearOf(toggle, covered, syncAside);
   const hoverable = matchMedia("(hover: hover)").matches;
   toggle.addEventListener("click", () => setOpen(hoverable || !dock.classList.contains("is-open")));
   document.addEventListener("click", (event) => {
@@ -345,11 +362,14 @@ function initDock() {
   if (footer) {
     ScrollTrigger.create({
       trigger: document.querySelector("#order") ?? footer,
-      endTrigger: footer,
       start: "top 80%",
-      onToggle: (self) => {
-        if (self.isActive) setOpen(false);
-        gsap.to(dock, { autoAlpha: self.isActive ? 0 : 1, duration: 0.4, overwrite: true });
+      onEnter: () => {
+        nearContacts = true;
+        setOpen(false);
+      },
+      onLeaveBack: () => {
+        nearContacts = false;
+        syncAside();
       },
     });
   }
@@ -492,6 +512,25 @@ function initFilters() {
   if (initial && buttons.some((b) => b.dataset.filter === initial)) apply(initial);
 }
 
+function initGallery() {
+  const gallery = document.querySelector<HTMLElement>("[data-gallery]");
+  const more = document.querySelector<HTMLElement>("[data-gallery-more]");
+  const button = more?.querySelector("button");
+  const shown = more?.querySelector<HTMLElement>("[data-gallery-shown]");
+  if (!gallery || !more || !button || !shown) return;
+  const waiting = all("[data-gallery-batch]:not(.is-open)", gallery);
+  button.addEventListener("click", () => {
+    const batch = waiting.shift();
+    if (!batch) return;
+    batch.classList.add("is-open");
+    shown.textContent = String(all(".is-open [data-full]", gallery).length);
+    if (!reduced) gsap.from(all("figure", batch), { opacity: 0, y: 30, duration: 0.7, stagger: 0.03, ease: "power3.out", clearProps: "opacity,transform" });
+    batch.querySelector<HTMLElement>("[data-full]")?.focus({ preventScroll: true });
+    button.hidden = !waiting.length;
+    ScrollTrigger.refresh();
+  });
+}
+
 function initLightbox() {
   const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox-dialog]");
   if (!dialog) return;
@@ -530,10 +569,11 @@ initReviews();
 initLoops();
 initFilters();
 initAnalytics();
+initGallery();
 initLightbox();
 
 if (!reduced) {
-  const flying = initFlight();
+  if (!initFlight()) removeAltimeter();
   initSmoothScroll();
   initSplitHeadings();
   initReveals();
@@ -541,13 +581,12 @@ if (!reduced) {
   initDepth();
   initScale();
   initManifesto();
-  initAltimeter(flying);
   initRail();
   initTimeline();
   initCalendar();
   window.addEventListener("load", () => ScrollTrigger.refresh());
 } else {
-  all("[data-altimeter]").forEach((el) => el.remove());
+  removeAltimeter();
   all(".stop").forEach((el) => el.classList.add("is-passed"));
   all(".timeline__fill").forEach((el) => (el.style.transform = "scaleY(1)"));
 }

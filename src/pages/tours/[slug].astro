@@ -60,7 +60,7 @@ const gallery = tour.gallery;
 const lead = tour.tagline || tour.blurb;
 const pips = [1, 2, 3, 4, 5];
 ---
-<Layout title={`${title}: тур с гидами | Горы Кавказа`} description={description} ogImage={tour.cover} current="tours" ogType="article" jsonLd={jsonLd} altimeter={{ label: tour.name, max: tour.altitude }}>
+<Layout title={`${title}: тур с гидами | Горы Кавказа`} description={description} ogImage={tour.cover} current="tours" ogType="article" jsonLd={jsonLd}>
   <section class="tour-hero" aria-labelledby="tour-title">
     <div class="tour-hero__bg" data-parallax="hero"><Img id={tour.cover} alt={`${title}, ${tour.region}`} eager sizes="100vw" /></div>
     <div class="wrap tour-hero__content">
@@ -68,7 +68,7 @@ const pips = [1, 2, 3, 4, 5];
       <p class="note">{tour.region}</p>
       <h1 class="display h-xl" id="tour-title" data-split="load">{tour.name}{tour.variant && <> <em>{tour.variant}</em></>}</h1>
       <p class="lead" data-reveal data-reveal-delay="0.5">{lead}</p>
-      <dl class="facts" data-reveal data-reveal-delay="0.7">
+      <dl class="facts" data-keep-clear data-reveal data-reveal-delay="0.7">
         <div class="fact"><dt>Высота</dt><dd>{tour.altitude.toLocaleString("ru-RU")} м</dd></div>
         <div class="fact"><dt>Длительность</dt><dd>{tour.duration}</dd></div>
         <div class="fact"><dt>Сложность</dt><dd>{tour.difficulty}<div class="pips" data-pips aria-hidden="true">{pips.map((n) => <i class={n <= tour.level ? "on" : ""}></i>)}</div></dd></div>
@@ -128,7 +128,7 @@ const pips = [1, 2, 3, 4, 5];
           </div>
         )}
       </div>
-      <aside class="booking" aria-label="Бронирование">
+      <aside class="booking" data-keep-clear aria-label="Бронирование">
         <div class="booking__price">
           <small>{tour.priceFrom ? "Стоимость от" : "Стоимость"}</small>
           <strong>{priceFrom(tour)}</strong>

@@ -21,6 +21,7 @@
 .guide,
 .cta,
 .dock,
+.lightbox,
 .site-header,
 .site-footer {
   --night: #0d1822;
@@ -495,7 +496,7 @@ button {
 .nav .mega a.mega__group {
   padding: 0;
   font-family: var(--display);
-  font-size: 1.7rem;
+  font-size: clamp(1.45rem, 2vw, 1.7rem);
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.01em;
@@ -528,6 +529,10 @@ button {
 
 .nav .mega a::after {
   content: none;
+}
+
+.mega__tour span {
+  white-space: normal;
 }
 
 .mega__tour small {
@@ -1038,6 +1043,13 @@ button {
 .flight-stop.is-flipped i {
   left: auto;
   right: -4px;
+}
+
+@media (max-width: 600px) {
+  .flight-stop {
+    grid-template-columns: auto;
+    row-gap: 0.35rem;
+  }
 }
 
 .flight-stop b {
@@ -2003,8 +2015,24 @@ html.motion .manifesto .mw {
   width: min(32rem, 80vw);
   display: grid;
   align-content: center;
+  justify-items: start;
   gap: 1.5rem;
   flex: none;
+  margin-right: clamp(2rem, 6vw, 6rem);
+}
+
+.rail__cards {
+  display: contents;
+}
+
+.rail__cards .tour-card {
+  width: clamp(18rem, 27vw, 27rem);
+  aspect-ratio: auto;
+  height: min(72svh, 42rem);
+}
+
+html:not(.motion) .rail__scroller {
+  overflow-x: auto;
 }
 
 .tour-card {
@@ -2122,17 +2150,33 @@ html.motion .manifesto .mw {
     padding-block: 5rem;
   }
 
-  .rail {
-    overflow: visible;
+  .rail__track {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    width: auto;
+    padding-inline: 0;
   }
 
-  .rail__scroller {
+  .rail__intro {
+    width: auto;
+    margin-right: 0;
+    padding-inline: var(--gutter);
+  }
+
+  .rail__cards {
+    display: flex;
+    gap: 1rem;
     overflow-x: auto;
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
+    overscroll-behavior-x: contain;
   }
 
-  .rail__track > * {
+  .rail__cards .tour-card {
+    height: min(62svh, 30rem);
     scroll-snap-align: start;
   }
 }
@@ -2299,7 +2343,33 @@ html.motion .manifesto .mw {
   quotes: "«" "»";
 }
 
-@media (hover: none) {
+@media (hover: none), (max-width: 900px) {
+  .guide {
+    aspect-ratio: auto;
+    align-content: start;
+    padding: 0 0 1.5rem;
+    background: var(--deep);
+  }
+
+  .guide::after {
+    content: none;
+  }
+
+  .guide__img {
+    position: relative;
+    aspect-ratio: 5 / 4;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+
+  .guide .guide__img img {
+    object-position: 50% 45%;
+  }
+
+  .guide > :not(.guide__img) {
+    margin-inline: 1.5rem;
+  }
+
   .guide__more {
     grid-template-rows: 1fr;
   }
@@ -2647,7 +2717,8 @@ html.motion .story .mw {
   visibility: hidden;
 }
 
-body:has([data-flight]):has(.site-header:not(.is-solid)) .dock {
+.dock.is-aside,
+body:has(.site-header:not(.is-solid)) .dock {
   opacity: 0;
   visibility: hidden;
 }
@@ -3442,16 +3513,6 @@ body:has([data-flight]):has(.site-header:not(.is-solid)) .dock {
   filter: saturate(0.88) contrast(1.05);
 }
 
-.rail__track .tour-card {
-  width: clamp(18rem, 27vw, 27rem);
-  aspect-ratio: auto;
-  height: min(72svh, 42rem);
-}
-
-.rail__intro {
-  margin-right: clamp(2rem, 6vw, 6rem);
-}
-
 .team {
   grid-template-columns: repeat(3, 1fr);
 }
@@ -3589,11 +3650,63 @@ body:has([data-flight]):has(.site-header:not(.is-solid)) .dock {
 }
 
 .gallery--wide {
-  columns: 4 16rem;
+  columns: auto;
+  display: grid;
+  gap: 1rem;
+}
+
+.gallery__batch {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.js .gallery__batch:not(.is-open),
+.gallery__more,
+.gallery__more .btn[hidden] {
+  display: none;
+}
+
+.gallery__column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.gallery__column figure {
+  display: grid;
+  margin: 0;
+}
+
+.gallery__column img {
+  height: 100%;
+  object-fit: cover;
+}
+
+.js .gallery__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 2rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--mist);
+}
+
+@media (max-width: 1000px) {
+  .gallery__batch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gallery--wide,
+  .gallery__batch,
+  .gallery__column {
+    gap: 0.5rem;
+  }
 }
 
 .gallery__open {
-  display: block;
+  display: grid;
   width: 100%;
   padding: 0;
   border: 0;
@@ -3633,7 +3746,7 @@ body:has([data-flight]):has(.site-header:not(.is-solid)) .dock {
   place-items: center;
   width: 3.25rem;
   height: 3.25rem;
-  background: none;
+  background: rgba(7, 11, 16, 0.66);
   border: 1px solid var(--line);
   font-size: 2rem;
   line-height: 1;
@@ -3712,12 +3825,6 @@ body:has([data-flight]):has(.site-header:not(.is-solid)) .dock {
 
 .partners__list li:hover img {
   opacity: 1;
-}
-
-@media (max-width: 1900px) {
-  body:not(:has(.is-flying)) .altimeter__readout {
-    display: none;
-  }
 }
 
 @media (max-width: 800px) {
