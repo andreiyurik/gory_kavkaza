@@ -7,7 +7,33 @@ import { breadcrumbs } from "../lib/seo";
 import { content } from "../lib/content";
 import { idFor, image } from "../lib/media";
 
-const shots = await Promise.all(content.photos.map(async (id) => ({ id, full: (await image(id))?.src })));
+const BATCH_SIZE = 24;
+const COLUMN_COUNT = 4;
+
+const shots = await Promise.all(
+  content.photos.map(async (id, index) => {
+    const full = await image(id);
+    return { id, index, src: full?.src, ratio: full ? full.height / full.width : 1 };
+  }),
+);
+type Shot = (typeof shots)[number];
+
+const balance = (batch: Shot[]) => {
+  const columns = Array.from({ length: COLUMN_COUNT }, () => ({ height: 0, shots: [] as Shot[] }));
+  for (const shot of [...batch].sort((a, b) => b.ratio - a.ratio)) {
+    const shortest = columns.reduce((low, column) => (column.height < low.height ? column : low));
+    shortest.shots.push(shot);
+    shortest.height += shot.ratio;
+  }
+  return columns
+    .map((column) => column.shots.sort((a, b) => a.index - b.index))
+    .filter((column) => column.length)
+    .sort((a, b) => a[0].index - b[0].index);
+};
+
+const batchCount = Math.max(1, Math.round(shots.length / BATCH_SIZE));
+const batchLength = Math.ceil(shots.length / batchCount);
+const batches = Array.from({ length: batchCount }, (_, i) => balance(shots.slice(i * batchLength, (i + 1) * batchLength)));
 const hero = idFor("main2sec-scaled.jpg");
 ---
 <Layout
@@ -41,15 +67,29 @@ const hero = idFor("main2sec-scaled.jpg");
   <section class="section" aria-labelledby="photos-title" style="padding-block:clamp(4rem,8vw,8rem)">
     <div class="wrap">
       <div class="section-head"><h2 class="display h-lg" id="photos-title" data-split>Фотографии</h2></div>
-      <div class="gallery gallery--wide" data-lightbox>
-        {shots.map(({ id, full }, i) => (
-          <figure>
-            <button type="button" class="gallery__open" data-full={full} aria-label={`Открыть фото ${i + 1}`}>
-              <Img id={id} alt={`Фото восхождения ${i + 1}`} sizes="(min-width: 900px) 24vw, 90vw" />
-            </button>
-          </figure>
+      <div class="gallery gallery--wide" data-gallery>
+        {batches.map((columns, i) => (
+          <div class:list={["gallery__batch", { "is-open": i === 0 }]} data-gallery-batch>
+            {columns.map((column) => (
+              <div class="gallery__column">
+                {column.map((shot) => (
+                  <figure style={`flex-grow:${shot.ratio.toFixed(3)}`}>
+                    <button type="button" class="gallery__open" data-full={shot.src} aria-label={`Открыть фото ${shot.index + 1}`}>
+                      <Img id={shot.id} alt={`Фото восхождения ${shot.index + 1}`} sizes="(min-width: 1000px) 24vw, 46vw" />
+                    </button>
+                  </figure>
+                ))}
+              </div>
+            ))}
+          </div>
         ))}
       </div>
+      {batches.length > 1 && (
+        <div class="gallery__more" data-gallery-more>
+          <button class="btn btn--dark" type="button">Показать ещё</button>
+          <p aria-live="polite"><span data-gallery-shown>{batches[0].flat().length}</span> из {shots.length}</p>
+        </div>
+      )}
     </div>
   </section>
   <dialog class="lightbox" data-lightbox-dialog aria-label="Просмотр фото">

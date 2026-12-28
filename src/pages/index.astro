@@ -60,7 +60,7 @@ const jsonLd = [
   title="Горы Кавказа: восхождения на Эльбрус, Казбек, Арарат и вершины мира"
   description="Организуем восхождения и треккинги с 2017 года: Эльбрус, Казбек, Арарат, Пик Ленина, Гималаи. Опытные гиды, безопасные маршруты, более 1000 довольных туристов."
   ogImage={heroId}
-  altimeter={{ label: "Эльбрус", max: 5642 }}
+  altimeter="Эльбрус"
   jsonLd={jsonLd}
 >
   <section class="hero" aria-labelledby="hero-title" data-flight>
@@ -150,7 +150,9 @@ const jsonLd = [
             <h2 class="display h-lg" id="rail-title" data-split>Лучшие приключения в горах</h2>
             <a class="text-link" href="/tours/">Весь каталог <Icon name="arrow" /></a>
           </div>
-          {featured.map((t) => <TourCard tour={t} />)}
+          <div class="rail__cards">
+            {featured.map((t) => <TourCard tour={t} />)}
+          </div>
         </div>
       </div>
     </div>

@@ -15,6 +15,6 @@ const { tour, sizes = "(min-width: 900px) 30vw, 85vw", class: className } = Astr
   <div class="tour-card__body">
     <div class="tour-card__meta"><span>{tour.difficulty}</span><span>{tour.duration}</span></div>
     <h3 class="tour-card__title">{tour.name}{tour.variant && <small>{tour.variant}</small>}</h3>
-    <div class="tour-card__foot"><span>{tour.region}</span><span class="tour-card__price">{tour.priceFrom ? `от ${priceFrom(tour)}` : "по запросу"}</span></div>
+    <div class="tour-card__foot"><span>{tour.region}</span><span class="tour-card__price" data-keep-clear>{tour.priceFrom ? `от ${priceFrom(tour)}` : "по запросу"}</span></div>
   </div>
 </a>
