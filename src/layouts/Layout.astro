@@ -1,5 +1,7 @@
 ---
 import "../styles/global.css";
+import displayFont from "@fontsource/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-cyrillic-800-normal.woff2?url";
+import textFont from "@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2?url";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import SocialDock from "../components/SocialDock.astro";
@@ -51,6 +53,7 @@ const webSite = { "@context": "https://schema.org", "@type": "WebSite", "@id": a
     <meta name="description" content={description} />
     <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large"} />
     <meta name="theme-color" content="#faf6ef" />
+    {[displayFont, textFont].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />)}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <meta property="og:type" content={ogType} />

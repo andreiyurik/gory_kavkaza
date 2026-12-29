@@ -17,7 +17,7 @@ const message = tour ? `Здравствуйте! Интересует тур «
 const rows = [
   { icon: "telegram", label: "Telegram", detail: `@${c.telegram.handle}`, href: channels.telegram(message), order: true },
   { icon: "whatsapp", label: "WhatsApp", detail: c.whatsapp[0].display, href: channels.whatsapp(message), order: true },
-  ...c.phones.map((phone) => ({ icon: "phone", label: `Позвонить (${phone.label})`, detail: phone.display, href: `tel:${phone.href}`, order: false })),
+  ...c.phones.map((phone) => ({ icon: "phone" as const, label: `Позвонить (${phone.label})`, detail: phone.display, href: `tel:${phone.href}`, order: false })),
   { icon: "mail", label: "Почта", detail: c.email, href: `mailto:${c.email}`, order: false },
 ] as const;
 ---

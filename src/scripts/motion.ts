@@ -10,6 +10,8 @@ const all = <T extends Element = HTMLElement>(selector: string, root: ParentNode
   Array.from(root.querySelectorAll<T>(selector));
 const formatInt = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
+const SWIPE_DISTANCE = 45;
+
 let lenis: Lenis | null = null;
 
 function initHeader() {
@@ -28,22 +30,26 @@ function initHeader() {
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  toggle?.addEventListener("click", () => {
-    const open = !header.classList.contains("menu-open");
+  const isOpen = () => header.classList.contains("menu-open");
+  const setOpen = (open: boolean) => {
+    if (open === isOpen()) return;
     header.classList.toggle("menu-open", open);
     document.body.classList.toggle("menu-open", open);
-    toggle.setAttribute("aria-expanded", String(open));
+    toggle?.setAttribute("aria-expanded", String(open));
+    all("main, .site-footer, [data-dock], .skip-link").forEach((el) => (el.inert = open));
     if (open) lenis?.stop();
     else lenis?.start();
+  };
+  toggle?.addEventListener("click", () => setOpen(!isOpen()));
+  all("a", header).forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !isOpen()) return;
+    setOpen(false);
+    toggle?.focus();
   });
-  all("a", header).forEach((a) =>
-    a.addEventListener("click", () => {
-      header.classList.remove("menu-open");
-      document.body.classList.remove("menu-open");
-      toggle?.setAttribute("aria-expanded", "false");
-      lenis?.start();
-    }),
-  );
+  matchMedia("(min-width: 1121px)").addEventListener("change", (event) => {
+    if (event.matches) setOpen(false);
+  });
 }
 
 function initSmoothScroll() {
@@ -156,8 +162,11 @@ function initParallax() {
 }
 
 function initManifesto() {
-  all("[data-words]").forEach((el) => {
+  all("[data-words]").forEach(async (el) => {
+    const { fontWeight, fontSize, fontFamily } = getComputedStyle(el);
+    await document.fonts.load(`${fontWeight} ${fontSize} ${fontFamily}`, el.textContent ?? "").catch(() => []);
     splitWords(el, "mw");
+    el.classList.add("is-split");
     const words = all(".mw", el);
     gsap.to(words, {
       opacity: 1,
@@ -207,6 +216,21 @@ function initFlight() {
       ScrollTrigger.refresh();
     });
   return true;
+}
+
+function keepAnchor() {
+  const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  const target = document.querySelector(":target");
+  if (!target || navigation?.type !== "navigate") return () => {};
+  const listening = new AbortController();
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach((type) =>
+    window.addEventListener(type, () => listening.abort(), { passive: true, signal: listening.signal }),
+  );
+  return () => {
+    if (listening.signal.aborted) return;
+    listening.abort();
+    target.scrollIntoView({ behavior: "instant" });
+  };
 }
 
 function removeAltimeter() {
@@ -509,7 +533,19 @@ function initFilters() {
     if (!reduced) gsap.fromTo(shown, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.05, ease: "power3.out", clearProps: "opacity,transform" });
     ScrollTrigger.refresh();
   };
-  buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.filter ?? "all")));
+  const remember = (group: string) => {
+    const url = new URL(location.href);
+    if (group === "all") url.searchParams.delete("group");
+    else url.searchParams.set("group", group);
+    history.replaceState(history.state, "", url);
+  };
+  buttons.forEach((b) =>
+    b.addEventListener("click", () => {
+      const group = b.dataset.filter ?? "all";
+      apply(group);
+      remember(group);
+    }),
+  );
   const initial = new URLSearchParams(location.search).get("group");
   if (initial && buttons.some((b) => b.dataset.filter === initial)) apply(initial);
 }
@@ -541,7 +577,9 @@ function initLightbox() {
   let index = 0;
   const show = (i: number) => {
     index = (i + buttons.length) % buttons.length;
-    if (img) img.src = buttons[index].dataset.full ?? "";
+    if (!img) return;
+    img.src = buttons[index].dataset.full ?? "";
+    img.alt = buttons[index].querySelector("img")?.alt ?? "";
   };
   buttons.forEach((b, i) =>
     b.addEventListener("click", () => {
@@ -561,6 +599,17 @@ function initLightbox() {
   dialog.addEventListener("click", (e) => {
     if (e.target === dialog) dialog.close();
   });
+  let swipeStart: Touch | null = null;
+  dialog.addEventListener("touchstart", (e) => (swipeStart = e.touches.length === 1 ? e.touches[0] : null), { passive: true });
+  dialog.addEventListener("touchend", (e) => {
+    if (!swipeStart) return;
+    const dx = e.changedTouches[0].clientX - swipeStart.clientX;
+    const dy = e.changedTouches[0].clientY - swipeStart.clientY;
+    swipeStart = null;
+    const zoomed = (window.visualViewport?.scale ?? 1) > 1.01;
+    if (zoomed || Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    show(index + (dx < 0 ? 1 : -1));
+  });
 }
 
 initHeader();
@@ -575,6 +624,7 @@ initGallery();
 initLightbox();
 
 if (!reduced) {
+  const alignToAnchor = keepAnchor();
   if (!initFlight()) removeAltimeter();
   initSmoothScroll();
   initSplitHeadings();
@@ -586,7 +636,10 @@ if (!reduced) {
   initRail();
   initTimeline();
   initCalendar();
-  window.addEventListener("load", () => ScrollTrigger.refresh());
+  window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+    requestAnimationFrame(alignToAnchor);
+  });
 } else {
   removeAltimeter();
   all(".stop").forEach((el) => el.classList.add("is-passed"));

@@ -49,7 +49,7 @@ const c = contacts;
           <li><a href="/tours/#calendar">Календарь выездов</a></li>
         </ul>
       </div>
-      <div>
+      <div class="footer__contacts">
         <h2>Контакты</h2>
         <ul>
           {c.phones.map((p) => <li><a href={`tel:${p.href}`}>{p.display} <small>({p.label})</small></a></li>)}
