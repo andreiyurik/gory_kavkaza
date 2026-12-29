@@ -2,6 +2,20 @@
 @import "@fontsource/sofia-sans-extra-condensed/700.css";
 @import "@fontsource/sofia-sans-extra-condensed/800.css";
 
+@font-face {
+  font-family: "Display Fallback";
+  font-weight: 700 800;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"), local("Roboto-Bold");
+  size-adjust: 62.5%;
+}
+
+@font-face {
+  font-family: "Text Fallback";
+  font-weight: 100 900;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Roboto"), local("Roboto-Regular");
+  size-adjust: 102.5%;
+}
+
 :root,
 .site-header.is-solid {
   --night: #faf6ef;
@@ -48,8 +62,8 @@
   --sun: #ffc766;
   --btn-bg: #ffc83d;
   --btn-ink: #14222e;
-  --display: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
-  --sans: "Onest Variable", system-ui, sans-serif;
+  --display: "Sofia Sans Extra Condensed", "Display Fallback", "Arial Narrow", sans-serif;
+  --sans: "Onest Variable", "Text Fallback", system-ui, sans-serif;
   --gutter: clamp(1.25rem, 4vw, 4rem);
   --max: 1440px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -196,11 +210,15 @@ button {
 }
 
 .h-xl {
-  font-size: clamp(3.5rem, min(9.6vw, 15.5vh), 11.5rem);
+  font-size: clamp(min(3.5rem, 16vw), min(9.6vw, 15.5vh), 11.5rem);
 }
 
 .h-lg {
-  font-size: clamp(3.1rem, 8.4vw, 9rem);
+  font-size: clamp(min(3.1rem, 14.6vw), 8.4vw, 9rem);
+}
+
+.h-long {
+  font-size: min(10.6vw, clamp(3.1rem, 8.4vw, 9rem));
 }
 
 .h-md {
@@ -821,7 +839,8 @@ button {
     border-top: 5.8rem solid var(--night);
     background: var(--night);
     clip-path: inset(0 0 100% 0);
-    transition: clip-path 0.7s var(--ease);
+    visibility: hidden;
+    transition: clip-path 0.7s var(--ease), visibility 0.7s;
   }
 
   .nav__socials {
@@ -891,6 +910,7 @@ button {
 
   .menu-open .nav {
     clip-path: inset(0 0 0 0);
+    visibility: visible;
   }
 }
 
@@ -2142,6 +2162,7 @@ html:not(.motion) .rail__scroller {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.75rem;
   padding-top: 0.9rem;
   border-top: 1px solid var(--line);
   font-size: 0.85rem;
@@ -2149,6 +2170,7 @@ html:not(.motion) .rail__scroller {
 
 .tour-card__price {
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .tour-card__alt {
@@ -2603,6 +2625,7 @@ html:not(.motion) .rail__scroller {
   font-weight: 400;
 }
 
+html.motion .story:not(.is-split),
 html.motion .story .mw {
   opacity: 0.16;
 }
@@ -2837,7 +2860,7 @@ body:has(.site-header:not(.is-solid)) .dock {
 
 .footer__grid {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  grid-template-columns: 1.2fr 1fr 1fr 1.35fr;
   gap: 3rem;
 }
 
@@ -2892,12 +2915,13 @@ body:has(.site-header:not(.is-solid)) .dock {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .footer__grid {
     grid-template-columns: 1fr 1fr;
   }
 
-  .footer__brand {
+  .footer__brand,
+  .footer__contacts {
     grid-column: 1 / -1;
   }
 }
@@ -3104,6 +3128,7 @@ body:has(.site-header:not(.is-solid)) .dock {
 
 .tour-hero__content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   padding-block: 9rem 4rem;
 }
@@ -3123,7 +3148,7 @@ body:has(.site-header:not(.is-solid)) .dock {
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   border-top: 1px solid var(--line);
   margin-top: 1rem;
 }
@@ -3174,7 +3199,7 @@ body:has(.site-header:not(.is-solid)) .dock {
 
 @media (max-width: 900px) {
   .facts {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .fact,
@@ -4226,7 +4251,7 @@ body:has(.site-header.is-hidden) .pack__status {
   display: grid;
   align-items: end;
   min-height: min(100svh, 60rem);
-  padding-block: 8rem clamp(3rem, 7vw, 6rem);
+  padding-block: 8rem clamp(7rem, 9vw, 8rem);
   overflow: hidden;
   background: var(--night);
   color: var(--snow);
@@ -4525,4 +4550,79 @@ body:has(.site-header.is-hidden) .pack__status {
   color: var(--mist);
   font-size: 0.95rem;
   overflow-wrap: anywhere;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero__scrim {
+    background: linear-gradient(to right, rgba(13, 24, 34, 0.82), rgba(13, 24, 34, 0.45) 70%), linear-gradient(to top, rgba(13, 24, 34, 0.85), rgba(13, 24, 34, 0.2));
+  }
+
+  .hero__content,
+  .hero.is-flying .hero__content {
+    gap: 1rem;
+    padding-block: 4.75rem 1rem;
+  }
+
+  .hero__content .hero__title {
+    font-size: 3rem;
+  }
+
+  .hero__lead {
+    margin-top: 0.6rem;
+  }
+
+  .hero__foot {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 1.5rem;
+  }
+
+  .hero__actions .btn {
+    width: auto;
+    white-space: nowrap;
+  }
+
+  .hero__offer {
+    flex: none;
+    flex-wrap: nowrap;
+    gap: 1.25rem;
+    white-space: nowrap;
+  }
+
+  .hero__actions {
+    flex: none;
+    width: auto;
+  }
+
+  .hero__proof {
+    max-width: 15rem;
+    font-size: 0.75rem;
+  }
+
+  .hero__proof img {
+    width: 4.5rem;
+    height: 3.4rem;
+  }
+
+  .hero.is-flying .hero__hint {
+    display: none;
+  }
+}
+
+@media (max-height: 500px) and (max-width: 900px) and (orientation: landscape) {
+  .hero__proof img {
+    display: none;
+  }
+}
+
+@media (max-height: 500px) and (max-width: 800px) and (orientation: landscape) {
+  .hero__proof {
+    display: none;
+  }
+}
+
+@media (max-height: 340px) and (orientation: landscape) {
+  .hero__included {
+    display: none;
+  }
 }
