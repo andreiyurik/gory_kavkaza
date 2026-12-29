@@ -3148,7 +3148,7 @@ body:has(.site-header:not(.is-solid)) .dock {
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(5, 1fr);
   border-top: 1px solid var(--line);
   margin-top: 1rem;
 }
@@ -3200,6 +3200,10 @@ body:has(.site-header:not(.is-solid)) .dock {
 @media (max-width: 900px) {
   .facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fact:nth-child(3) {
+    grid-column: 1 / -1;
   }
 
   .fact,
